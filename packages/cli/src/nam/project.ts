@@ -1,9 +1,11 @@
 import { cpSync, existsSync, mkdirSync, statSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { decodeStagePlan } from '@naive-art-mation/stage/schema'
-import { build, createServer } from 'vite'
+import { execFileSync } from 'node:child_process'
+import cli from '../../package.json'
 import assert from 'node:assert/strict'
+
+export const templateFiles = ['src', 'index.html', 'studio.html', 'public', 'receipt.json', 'playtest.ts']
 
 const workspace = resolve(import.meta.dir, '../../../..')
 export const root = existsSync('src/plan.json') ? process.cwd() : join(workspace, 'games/freeze')
@@ -20,9 +22,9 @@ export function create(directory: string) {
   const copy = (from: string, name: string) =>
     cpSync(join(from, name), join(target, name), {
       recursive: true,
-      filter: (path) => !['node_modules', '.scratch', 'dist', '.git'].includes(basename(path)),
+      filter: (path) => !['node_modules', '.scratch', 'dist', '.git', '.DS_Store'].includes(basename(path)),
     })
-  // Copy the portrait authoring tools only. The sibling CLI owns a separate distribution.
+  // Keep the editable portrait tools independent of story templates and their dependencies.
   for (const item of [
     'packages/engine',
     'packages/stage',
@@ -30,39 +32,51 @@ export function create(directory: string) {
     'packages/cli/src/nam',
     'packages/cli/art',
     'tsconfig.json',
-    '.gitignore',
     'LICENSE',
   ])
     copy(workspace, item)
-  const cli = JSON.parse(readFileSync(join(workspace, 'packages/cli/package.json'), 'utf8'))
-  for (const name of ['gltf-validator', 'sculta-3d', 'qrcode']) delete cli.dependencies[name]
-  delete cli.scripts
-  delete cli.devDependencies
-  writeFileSync(join(target, 'packages/cli/package.json'), JSON.stringify(cli, null, 2) + '\n')
-  for (const item of ['src', 'index.html', 'studio.html', 'public', 'receipt.json', 'playtest.ts'])
-    copy(template, item)
-  const manifest = JSON.parse(readFileSync(join(workspace, 'package.json'), 'utf8'))
-  manifest.name = 'nam-game'
-  for (const key of ['@biomejs/biome', 'oxlint', '@oxlint/plugins', 'sharp', 'jsqr'])
-    delete manifest.devDependencies[key]
-  manifest.workspaces = ['packages/*']
-  manifest.dependencies = {
-    '@naive-art-mation/engine': 'workspace:*',
-    '@naive-art-mation/stage': 'workspace:*',
-    three: manifest.devDependencies.three ?? manifest.dependencies.three,
+  writeFileSync(join(target, '.gitignore'), 'node_modules/\ndist/\n.scratch/\n.env*\n*.tsbuildinfo\n')
+  const { effect, gltfpack, playwright, sharp, three, vite } = cli.dependencies
+  const tools = {
+    name: cli.name,
+    private: true,
+    type: cli.type,
+    bin: { nam: 'src/index.ts' },
+    dependencies: { effect, gltfpack, playwright, sharp, three, vite },
+    devDependencies: {
+      '@types/bun': cli.devDependencies['@types/bun'],
+      '@types/three': cli.devDependencies['@types/three'],
+      typescript: cli.devDependencies.typescript,
+    },
   }
-  for (const key of Object.keys(manifest.dependencies)) delete manifest.devDependencies[key]
-  manifest.scripts = { nam: 'bun packages/cli/src/index.ts', typecheck: 'tsc --noEmit' }
+  writeFileSync(join(target, 'packages/cli/package.json'), JSON.stringify(tools, null, 2) + '\n')
+  for (const item of templateFiles) copy(template, item)
+  const scripts: Record<string, string> = { nam: 'bun packages/cli/src/index.ts', typecheck: 'tsc --noEmit' }
   for (const key of ['dev', 'studio', 'build', 'playtest', 'doctor', 'values', 'bake'])
-    manifest.scripts[key] = 'bun run nam ' + key
-  manifest.scripts.verify = 'bun run typecheck && bun run nam verify'
+    scripts[key] = 'bun run nam ' + key
+  scripts.verify = 'bun run typecheck && bun run nam verify'
+  const manifest = {
+    name: 'nam-game',
+    private: true,
+    type: 'module',
+    license: 'MIT',
+    packageManager: 'bun@' + Bun.version,
+    workspaces: ['packages/*'],
+    dependencies: {
+      '@naive-art-mation/engine': 'workspace:*',
+      '@naive-art-mation/stage': 'workspace:*',
+      three,
+    },
+    devDependencies: { ...tools.devDependencies, effect, playwright, vite },
+    scripts,
+  }
   writeFileSync(join(target, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
-  const install = Bun.spawnSync(['bun', 'install'], { cwd: target, stdout: 'inherit', stderr: 'inherit' })
-  assert.equal(install.exitCode, 0, 'Run bun install in ' + target)
+  execFileSync(process.execPath, ['install'], { cwd: target, stdio: ['ignore', 2, 2] })
   return { target, next: 'bun run dev' }
 }
 
-export function validate() {
+async function validate() {
+  const { decodeStagePlan } = await import('../../../stage/src/schema.ts')
   return decodeStagePlan(JSON.parse(readFileSync(join(root, 'src/plan.json'), 'utf8')))
 }
 
@@ -87,12 +101,14 @@ export function budget(dir: string) {
   return { raw, gzip, files }
 }
 export async function production() {
-  validate()
+  await validate()
+  const { build } = await import('vite')
   await build({ root, base: './', logLevel: 'error', configFile: false, build: { outDir: 'dist' } })
   return budget(join(root, 'dist'))
 }
 export async function serve(studio: boolean, headless = false) {
-  validate()
+  await validate()
+  const { createServer } = await import('vite')
   const server = await createServer({
     root,
     configFile: false,

@@ -1,12 +1,11 @@
-import { Effect } from 'effect'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
-import { create, installSkill, runBun, project } from './project.ts'
 const help = `Naivemation • run naivemation inside your game after creation
 
   naivemation init                              Install local Codex and Claude Code skills
   naivemation create <directory> [--2d|--3d] [--no-install]
                                                 Start The handoff, or Chomp! with an explicit mode
+  naivemation portrait <command>                Create and run FREEZE (portrait --help)
   naivemation asset inspect <file>              Read image or GLB metadata
   naivemation asset import <file>               Set the active character
   naivemation cast list                         List the character library
@@ -57,6 +56,7 @@ async function main() {
     },
   })
   if (!verb || v.help) return console.log(help)
+  const { create, installSkill, runBun, project } = await import('./project.ts')
   const file = args[0]
   const valid: Record<string, string[]> = {
     create: ['2d', '3d', 'no-install'],
@@ -134,18 +134,26 @@ async function main() {
     )
   }
 }
-const command = Effect.tryPromise({
-  try: main,
-  catch: (cause) => (cause instanceof Error ? cause : new Error(String(cause))),
-})
-await Effect.runPromise(
-  Effect.match(command, {
-    onSuccess: (result) => {
-      if (result !== undefined) console.log(JSON.stringify(result, null, 2))
-    },
-    onFailure: (error) => {
-      console.error('naivemation:', error.message)
-      process.exitCode = 1
-    },
-  }),
-)
+if (Bun.argv[2] === 'portrait') {
+  const { portrait } = await import('./index.ts')
+  await portrait(Bun.argv.slice(3))
+} else if (!Bun.argv[2] || (Bun.argv.length === 3 && ['--help', '-h'].includes(Bun.argv[2]))) {
+  console.log(help)
+} else {
+  const { Effect } = await import('effect')
+  const command = Effect.tryPromise({
+    try: main,
+    catch: (cause) => (cause instanceof Error ? cause : new Error(String(cause))),
+  })
+  await Effect.runPromise(
+    Effect.match(command, {
+      onSuccess: (result) => {
+        if (result !== undefined) console.log(JSON.stringify(result, null, 2))
+      },
+      onFailure: (error) => {
+        console.error('naivemation:', error.message)
+        process.exitCode = 1
+      },
+    }),
+  )
+}
