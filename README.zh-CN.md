@@ -1,6 +1,6 @@
 # Naiveit
 
-*Make a puppet, then naive it.*
+*naive it*（动词）：把它雕出来，涂上鲜亮的颜色，再扔到房间另一头。
 
 [![Naiveit 木偶剧场](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 

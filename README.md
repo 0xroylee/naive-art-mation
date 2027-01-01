@@ -1,6 +1,6 @@
 # Naiveit
 
-*Make a puppet, then naive it.*
+*naive it* (verb): to carve it, paint it bright, and throw it across the room.
 
 [![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 

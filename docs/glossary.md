@@ -54,7 +54,7 @@ This page explains each name in Naiveit in plain words. The groups follow the or
 
 | Word | Meaning |
 | --- | --- |
-| **Naiveit** | The whole project. Write it as one word: never "NaiveIT" or "Naive IT". |
+| **Naiveit** | The whole project. Write it as one word, never "NaiveIT" or "Naive IT". The name also reads as a verb, *naive it*: to carve something, paint it bright and throw it across the room. |
 | **Web Game Lab** | The default toolkit behind `naiveit`: carved puppets, skits and *Chomp!*. |
 | **Puppet SDK** | The package that puts Naiveit puppets in your own Three.js app. See [Build your own app](advanced.md#build-your-own-app). |
 | **Bun**, **Node.js** | Programs that run Naiveit's JavaScript. You install them once. |
