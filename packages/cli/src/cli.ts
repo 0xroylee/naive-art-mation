@@ -5,8 +5,9 @@ import { create, installSkill, runBun, project } from './project.ts'
 const help = `Web Game Lab • run wgl inside your game after creation
 
   wgl init                              Install local Codex and Claude Code skills
-  wgl create <directory> [--2d|--3d] [--no-install]
-                                        Start The handoff, or Chomp! with an explicit mode
+  wgl create <directory> [--scene skit|flair] [--2d|--3d] [--no-install]
+                                        Start The handoff (default) or The Flair Booth
+                                        Use --2d or --3d alone for Chomp!
   wgl asset inspect <file>              Read image or GLB metadata
   wgl asset import <file>               Set the active character
   wgl cast list                         List the character library
@@ -43,6 +44,7 @@ async function main() {
       help: { ...flag, short: 'h' },
       '2d': flag,
       '3d': flag,
+      scene: { ...arg, multiple: true },
       'no-install': flag,
       base: arg,
       out: arg,
@@ -59,7 +61,7 @@ async function main() {
   if (!verb || v.help) return console.log(help)
   const file = args[0]
   const valid: Record<string, string[]> = {
-    create: ['2d', '3d', 'no-install'],
+    create: ['2d', '3d', 'scene', 'no-install'],
     character: file === 'create' ? ['base', 'no-install'] : [],
     dev: ['lan', 'port'],
     model: ['out'],
@@ -70,7 +72,13 @@ async function main() {
   if (Object.keys(v).some((k) => !valid[verb]?.includes(k))) throw Error('Invalid option for ' + verb)
   if (verb === 'create' && v['2d'] && v['3d']) throw Error('Choose --2d or --3d.')
   if (verb === 'create' && args.length === 1) {
-    return create(file, v['3d'] ? '3d' : v['2d'] ? '2d' : 'skit', !v['no-install'])
+    const legacy = v['3d'] ? '3d' : v['2d'] ? '2d' : undefined
+    if (v.scene && legacy) throw Error('Cannot combine --scene with --2d or --3d.')
+    const scene = v.scene?.[0] ?? 'skit'
+    if ((v.scene && v.scene.length > 1) || (scene !== 'skit' && scene !== 'flair')) {
+      throw Error('Choose one --scene value: skit or flair.')
+    }
+    return create(file, legacy ?? scene, !v['no-install'])
   }
   if (verb === 'init' && !args.length) {
     installSkill('.')

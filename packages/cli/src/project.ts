@@ -49,20 +49,21 @@ export function installSkill(dir: string) {
   }
 }
 
-export function create(path: string, mode: 'skit' | LegacyMode, install: boolean) {
+export function create(path: string, mode: 'skit' | 'flair' | LegacyMode, install: boolean) {
   const dir = resolve(path)
   if (existsSync(dir) && readdirSync(dir).length) throw Error('Choose an empty directory for the game.')
-  const template = join(root, mode === 'skit' ? 'examples/skit' : 'packages/game')
+  const story = mode === 'skit' || mode === 'flair'
+  const template = story ? join(root, 'examples', mode) : join(root, 'packages/game')
   const models = join(template, 'public/models')
   cpSync(template, dir, {
     recursive: true,
     filter: (source) =>
-      (mode !== 'skit' || source !== models) &&
+      (!story || source !== models) &&
       !['node_modules', 'dist', '.scratch', '.DS_Store', 'bun.lock'].includes(basename(source)) &&
-      !/^\.env(?:\.|$)/.test(basename(source)),
+      !basename(source).startsWith('.env'),
   })
-  if (mode !== 'skit') writeFileSync(join(dir, 'src/settings.json'), JSON.stringify({ mode }) + '\n')
-  const generatedArt = mode === 'skit' ? '/public/models/\n' : ''
+  if (!story) writeFileSync(join(dir, 'src/settings.json'), JSON.stringify({ mode }) + '\n')
+  const generatedArt = story ? '/public/models/\n' : ''
   writeFileSync(join(dir, '.gitignore'), generatedArt + 'node_modules/\ndist/\n.scratch/\n.env*\n')
   cpSync(join(root, 'LICENSE'), join(dir, 'LICENSE'))
   installSkill(dir)

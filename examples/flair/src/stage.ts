@@ -2,6 +2,7 @@ import { aimStream, arc, handoffSpace, parabolicFlight, recoil, sampleKeys } fro
 import { socket } from './socket'
 import {
   result,
+  cueTime,
   tell,
   finish,
   launch,
@@ -15,6 +16,7 @@ import {
 } from './script'
 import {
   Box3,
+  Color,
   Group,
   CylinderGeometry,
   Mesh,
@@ -27,6 +29,7 @@ import {
   type Object3D,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { defaultRecipe, type Recipe } from './recipe'
 import { paintCast } from './paint'
 import { glove, localPoint, sleeve } from './hands'
 import { dressCounter } from './counter'
@@ -73,7 +76,18 @@ export function bind(scene: Scene, body: Group, props: Group) {
   const bottle = node(props, 'Bottle'),
     tin = node(props, 'Tin'),
     lid = node(props, 'Lid'),
-    cherry = node(props, 'Cherry')
+    cherry = node(props, 'Cherry'),
+    olive = node(props, 'Olive')
+  const pigments = new Map<MeshStandardMaterial, Color>()
+  body.traverse((part) => {
+    if (part instanceof Mesh && part.material instanceof MeshStandardMaterial) {
+      const material = part.material
+      if (material.name === 'coat' || material.name === 'welt')
+        pigments.set(material, new Color().copy(material.color))
+    }
+  })
+  let vest = defaultRecipe.vest
+  let garnish = cherry
   const nectar = node(tin, 'nectar')
   const capRelease = new Vector3(-0.304, 1.469, 0.33),
     capRest = new Vector3(-0.273, 0.853, 0.54)
@@ -112,6 +126,8 @@ export function bind(scene: Scene, body: Group, props: Group) {
   const fruitStart = new Vector3(0.365, 0.883, 0.45),
     fruitRelease = new Vector3(0.233, 1.26, 0.36)
   const nose = new Vector3(0, 0.103, 0.17),
+    monocle = new Vector3(0.054, 0.18, 0.15),
+    upright = new Quaternion(),
     drink = new Vector3(0.019, 0.11, 0.008)
   const l = left.contact,
     r = right.contact
@@ -121,10 +137,21 @@ export function bind(scene: Scene, body: Group, props: Group) {
     prop.position.set(row[0], row[1], row[2])
     prop.rotation.set(0, 0, row[3])
   }
-  function pose(time: number, input = Infinity) {
-    const bad = result(input) === 'mishap'
-    const age = Math.max(0, Math.min(finish, time - Math.max(tell, input)))
-    const t = Math.min(time, tell) + age
+  function pose(time: number, input = Infinity, recipe = defaultRecipe) {
+    if (vest !== recipe.vest) {
+      vest = recipe.vest
+      for (const [material, emerald] of pigments) {
+        if (vest === 'emerald') material.color.copy(emerald)
+        else material.color.setHex(material.name === 'coat' ? 0x711d36 : 0xa43c4d)
+      }
+    }
+    cherry.visible = recipe.garnish === 'cherry'
+    olive.visible = !cherry.visible
+    garnish = cherry.visible ? cherry : olive
+    const bad = result(input, recipe) === 'mishap'
+    const cue = cueTime(recipe)
+    const age = Math.max(0, Math.min(finish, time - Math.max(cue, input)))
+    const t = (Math.min(time, cue) * tell) / cue + age
     const drop = ease(t, 1900, 2100) - ease(age, 100, 270)
     const wind = ease(t, 1660, 1900) - ease(t, 1900, 2100)
     const impact = recoil(age - landing)
@@ -195,16 +222,20 @@ export function bind(scene: Scene, body: Group, props: Group) {
       handoffSpace(lid, pos, rot, head, headTop, hat, ease(age, 1270, 1440))
     }
 
-    // A flick from the free hand sends the cherry to the drink or the nose.
+    // Catch the pick on his brow, or seat the fruit on the moving rim.
     const pick = ease(age, 816, 1110)
-    if (age < 1110) cherry.position.lerpVectors(fruitStart, fruitRelease, pick)
-    else {
-      const target = bad ? head : tin,
-        offset = bad ? nose : drink
+    if (age < 1110) {
+      garnish.position.lerpVectors(fruitStart, fruitRelease, pick)
+      garnish.quaternion.identity()
+    } else {
+      const target = bad ? head : tin
+      const offset = bad ? (olive.visible ? monocle : nose) : drink
       target.localToWorld(dest.copy(offset))
-      parabolicFlight(fruitRelease, dest, (age - 1110) / 520, 0.275, cherry.position)
+      const toss = (age - 1110) / 520
+      parabolicFlight(fruitRelease, dest, toss, 0.275, pos)
+      rot.setFromAxisAngle(axis, -0.35 * arc(toss))
+      handoffSpace(garnish, pos, rot, target, offset, upright, ease(age, 1510, 1630))
     }
-    cherry.rotation.z = -0.35 * arc((age - 1110) / 520)
     if (t < 1330) l.copy(bottle.position)
     else if (t < 1650) {
       l.copy(lid.position)
@@ -227,7 +258,7 @@ export function bind(scene: Scene, body: Group, props: Group) {
     else if (age < 816) {
       r.lerpVectors(start, fruitStart, ease(age, launch, 816))
       r.y += 0.102 * arc((age - launch) / (816 - launch))
-    } else if (age < 1110) r.copy(cherry.position)
+    } else if (age < 1110) r.copy(garnish.position)
     else r.lerpVectors(fruitRelease, dest.set(0.26, 1.056, 0.28), ease(age, 1110, 1660))
     right.place(
       age < launch ? 'CloseHand' : age < 1110 ? 'SoftHand' : 'OfferHand',
@@ -235,7 +266,21 @@ export function bind(scene: Scene, body: Group, props: Group) {
       age < launch ? tin.rotation.z : -0.21,
     )
   }
-  return { pose, left, right, head, bottle, tin, lid, cherry, stream, wet, eyes }
+  return {
+    pose,
+    left,
+    right,
+    head,
+    bottle,
+    tin,
+    lid,
+    get garnish() {
+      return garnish
+    },
+    stream,
+    wet,
+    eyes,
+  }
 }
 
 function ease(t: number, a: number, b: number) {
@@ -259,7 +304,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
   paintCast(body)
   paintCast(props)
   const rig = bind(scene, body, props)
-  function draw(time: number, input: number, film = false) {
+  function draw(time: number, input: number, recipe: Recipe, film = false) {
     const w = film ? 1080 : canvas.clientWidth,
       h = film ? 1920 : canvas.clientHeight
     const ratio = film ? 1 : Math.min(2, devicePixelRatio)
@@ -272,7 +317,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
       camera.updateProjectionMatrix()
       renderer.setSize(Math.floor(w * ratio), Math.floor(h * ratio), false)
     }
-    rig.pose(time, input)
+    rig.pose(time, input, recipe)
     renderer.render(scene, camera)
   }
   function bounds(id: string, target: Object3D) {
@@ -300,7 +345,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
     const targets = [
       bounds('tin', rig.tin),
       bounds('lid', rig.lid),
-      bounds('garnish', rig.cherry),
+      bounds('garnish', rig.garnish),
       bounds('bottle', rig.bottle),
       bounds('left', rig.left.hand),
       bounds('right', rig.right.hand),
@@ -310,5 +355,13 @@ export async function createStage(canvas: HTMLCanvasElement) {
     if (rig.stream.visible) targets.push(bounds('pour', rig.stream))
     return targets
   }
-  return { draw, inspect }
+  function capture(time: number, input: number, recipe: Recipe, restoreTime = time, restoreInput = input) {
+    try {
+      draw(time, input, recipe, true)
+      return canvas.toDataURL('image/png')
+    } finally {
+      draw(restoreTime, restoreInput, recipe)
+    }
+  }
+  return { draw, inspect, capture }
 }

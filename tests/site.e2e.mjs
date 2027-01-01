@@ -20,6 +20,7 @@ test('failed staging leaves the last bundle intact', (t) => {
   assert.equal(readFileSync(previous, 'utf8'), 'previous release')
 })
 
+const idle = () => document.querySelector('#flair')?.dataset.phase === 'idle'
 const ready = () => document.querySelector('#skit')?.dataset.phase === 'idle'
 
 async function visit(page, url, condition) {
@@ -28,7 +29,7 @@ async function visit(page, url, condition) {
   await page.waitForFunction(condition, null, { timeout: Math.max(1, deadline - Date.now()) })
 }
 
-async function checkClipboard(page) {
+async function checkClipboard(page, recipe) {
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {
       value: {
@@ -39,7 +40,7 @@ async function checkClipboard(page) {
     })
   })
   await page.click('#copy-recipe')
-  assert.deepEqual(JSON.parse(await page.evaluate(() => window.copied)), { v: 1, tie: 'indigo', cue: 'late' })
+  assert.deepEqual(JSON.parse(await page.evaluate(() => window.copied)), recipe)
   assert.match(await page.textContent('#feedback'), /copied/i)
   await page.evaluate(() => {
     navigator.clipboard.writeText = () =>
@@ -56,7 +57,7 @@ async function checkClipboard(page) {
   // Let a second request time out. The visible value must belong to the latest draft.
   await page.click('#copy-recipe')
   await page.waitForSelector('#manual')
-  assert.deepEqual(JSON.parse(await page.inputValue('#manual')), { v: 1, tie: 'indigo', cue: 'early' })
+  assert.deepEqual(JSON.parse(await page.inputValue('#manual')), { ...recipe, cue: 'early' })
   await page.selectOption('#cue', 'late')
   await page.evaluate(() => {
     navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))
@@ -78,15 +79,73 @@ async function playFlair(page, base, touch) {
   await press(page.getByRole('link', { name: 'The Flair Booth' }))
   await wait('ready')
   assert.equal(page.url(), base + 'flair/')
+  const challenge = base + 'flair/#v1.burgundy.olive.late'
+  await visit(page, challenge, idle)
   await press(button('Start'))
   await press(button('Serve'))
   await wait('mishap')
-  await press(button('Replay'))
+  const saved = page.waitForEvent('download', { timeout: 15000 })
+  await press(button('Save still'))
+  const still = await saved
+  assert.equal(still.suggestedFilename(), 'the-flair-booth.png')
+  const png = readFileSync(await still.path())
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1920])
+  await press(button('Remix'))
+  const recipe = { v: 1, vest: 'burgundy', garnish: 'olive', cue: 'late' }
+  for (const field of ['vest', 'garnish', 'cue']) {
+    assert.equal(await page.inputValue('#' + field), recipe[field])
+  }
+  const link = await checkClipboard(page, recipe)
+  assert.equal(link, challenge)
+  assert.ok(await page.locator('#editor').evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await page.reload()
+  await page.waitForFunction(idle)
+  await press(button('Start'))
   await wait('cue')
   await press(button('Serve'))
   await wait('serve')
   page.off('console', record)
   assert.deepEqual(errors, [])
+}
+
+async function verifyFlairTools(page, base) {
+  for (const [cue, shift] of [
+    ['early', -300],
+    ['normal', 0],
+    ['late', 300],
+  ]) {
+    for (const vest of ['emerald', 'burgundy']) {
+      for (const garnish of ['cherry', 'olive']) {
+        const hash = '#v1.' + vest + '.' + garnish + '.' + cue
+        const expectedTakes = [
+          { id: 'serve', durationMs: 5100 + shift },
+          { id: 'mishap', durationMs: 4950 + shift },
+        ]
+        await visit(page, base + '?wgl=critique' + hash, () => !!window.wglStory)
+        const story = await page.evaluate(() => {
+          const { beats, inspect, takes } = window.wglStory
+          return { takes, frames: beats.map((id) => [id, inspect(id)]) }
+        })
+        assert.deepEqual(story.takes, expectedTakes)
+        assert.deepEqual(
+          story.frames.map(([id]) => id),
+          ['setup', 'pour', 'cap', 'tell', 'pass', 'catch', 'serve', 'spill', 'flinch', 'mishap'],
+        )
+        for (const [id, frame] of story.frames) {
+          assert.deepEqual(findVisualFindings(frame, page.viewportSize()), [], hash + ' ' + id)
+          if (id === 'serve' || id === 'mishap') {
+            for (const mask of ['save', 'remix']) assert.ok(frame.masks.some((m) => m.id === mask))
+          }
+        }
+        await visit(page, base + '?wgl=film' + hash, () => !!window.wglStory)
+        const film = await page.evaluate(() => {
+          const { render, takes } = window.wglStory
+          return { takes, png: render('mishap', takes[1].durationMs).startsWith('data:image/png;base64,') }
+        })
+        assert.deepEqual(film, { takes: expectedTakes, png: true })
+      }
+    }
+  }
 }
 
 async function verifyTools(page, base) {
@@ -161,7 +220,7 @@ for (const [engine, width, height, prefix] of [
     await page.click('#remix')
     assert.equal(await page.inputValue('#tie'), 'indigo')
     assert.equal(await page.inputValue('#cue'), 'late')
-    const link = await checkClipboard(page)
+    const link = await checkClipboard(page, { v: 1, tie: 'indigo', cue: 'late' })
     assert.equal(link, skit + hash)
     const recipient = await browser.newPage(options)
     await visit(recipient, link, ready)
@@ -191,6 +250,7 @@ for (const [engine, width, height, prefix] of [
           ['idle', 'choice'].includes(document.querySelector('main')?.dataset.phase),
       )
     }
+    await verifyFlairTools(page, base + 'flair/')
     await verifyTools(page, skit)
     if (engine === chromium) await reviewCast(browser, base)
     await visit(page, skit + '#invalid', ready)
