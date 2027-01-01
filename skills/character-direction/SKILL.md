@@ -9,9 +9,9 @@ description: Design or critique a web game character’s motive, silhouette, act
 
 When delegation is authorized, start one fresh builder without inherited chat history. Otherwise work in one focused session. Give the builder a brief with the actor ID, silhouette, proportions, signature prop, one tell and the decisive contact. Include the approved lineup, selected manifest records and rig types. Keep unrelated source, logs and transcripts out of the brief.
 
-1. Use `wgl cast list` and `wgl parts list`. Select a compatible body and reuse its rig, paint and sockets. For an adjustable biped, start with `wgl character create NAME --base courier` in the parent directory.
+1. Verify the local CLI with `wgl --help`. Use `wgl cast list` and `wgl parts list`. Select a compatible body and reuse its rig, paint and sockets. For an adjustable biped, start with `wgl character create NAME --base courier` in the parent directory.
 2. In the new directory edit `src/recipe.json`. Use `wgl character inspect NAME` to check the dimensions. Model only distinctive parts. Keep quadrupeds and external skinned actors on their own rigs.
-3. Render `wgl character sheet NAME`. Inspect one sheet against `art/reference.png` before integrating a timed action. Check profile, planted feet, sleeve clearance, grip and eye direction. Correct the earliest visible issue with the same builder.
+3. Run `wgl character sheet NAME` and `wgl character compare NAME`. Inspect the sheet and the comparison against `art/reference.png` before integrating a timed action. For other rigs, put the real game-camera pose beside the approved lineup. Record the visual verdict and any misses separately from the framing report. Check profile, planted feet, sleeve clearance, grip and eye direction. Correct the earliest visible issue with the same builder.
 4. After the visual review, integrate the action. Run `wgl character check NAME` and `wgl playtest`. Review the decisive pose at 320 px. After two failed repair rounds, revisit the brief.
 5. When usage data is available, record uncached input, output, cache reads, turns to the first reviewed sheet and corrections separately. Keep shared library work separate from character assembly.
 
@@ -33,6 +33,8 @@ Use the web-game-lab skill for local imports, builds and browser checks. For a c
 ## Carved folk-art puppets
 
 In the skit starter, use the editable Sculta clerk in `art/clerk.sculta` to judge scale, materials and staging. Shape the torso and jaw with tapered lofts, set the cheeks and eyes with flattened volumes, and save relief for details that break the silhouette. Read the style recipe in the starter README before sculpting.
+
+In Puppet Booth, keep the clerk’s `src/recipe.ts` separate from the Studio biped’s `src/recipe.json`. Try a timing change with the same tie first. Compare the eyes, grip and wet tie in both outcomes. Keep the two tie silhouettes aligned and the tea stain visible on both colors.
 
 Hold the face deadpan. Let a pupil, brow, or shoulder lead the move. Put pivots at the joint and sockets at contact. Show the physical aftermath of a failed choice, such as a wet tie. Play the tell and the outcome at 320 px with audio muted.
 

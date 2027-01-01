@@ -1,29 +1,23 @@
 # Naive Art Mation
 
+**留意店员的眼神。你会在什么时候递上茶杯？**
+
+[![左边的彩绘木偶店员接住了茶杯，右边的店员被茶水洒了一身](examples/skit/booth.png)](#快速开始)
+
+[在手机上试玩](#快速开始) · [构建剧场](#构建剧场) · [对照角色造型](docs/art-direction.md) · [用智能体修改游戏](#用智能体修改游戏) · [English](README.md)
+
+《递杯子》是一出能玩的无声木偶剧。[Sculta](examples/skit/art/clerk.sculta) 用一层层截面塑出店员的身形。[Three.js](examples/skit/src/stage.ts) 转动他的手腕，让手正好握住杯把。茶洒出来时，沾了茶渍的领带会在原位替换干净的领带。
+
+两种结局都能打开 **Remix**。只改 **Eye cue**，在同一时刻递杯子，看看会发生什么。
+
+| 眼神提示 | 眼珠开始转动 | 第 1.75 秒递杯子 |
+| --- | --- | --- |
+| Original | 1.10 秒 | 店员接住茶杯。 |
+| Late | 1.35 秒 | 茶洒在领带上。 |
+
+**Copy link** 把时机和领带颜色分享给朋友，朋友可以自己决定什么时候递杯子。**Copy recipe** 可以复制[可编辑的参数](examples/skit/README.md#remix-a-round)，例如 `{"v":1,"tie":"indigo","cue":"late"}`。
+
 本仓库包含两套创作工具。下方介绍 Web Game Lab 的 Sculta 短剧。制作竖屏游戏时，在仓库根目录安装依赖后运行 `bun run dev` 试玩 FREEZE，运行 `bun run studio` 预览角色动作。用 `bun run nam create ../my-game` 生成独立项目。详见 [nam 指南](docs/portrait.md)。
-
-<p align="center">
-  <img src="examples/buddy.svg" alt="Web Game Lab 的小狐狸 Buddy" width="100" />
-</p>
-
-<p align="center">
-  <a href="https://github.com/0xroylee/naive-art-mation">GitHub</a> · <a href="#安装">安装</a> · <a href="#快速开始">快速开始</a> · <a href="docs/README.md#中文指南">文档</a>
-</p>
-<p align="center">
-  <a href="README.md">English</a> · 简体中文
-</p>
-<p align="center">
-  <a href="package.json"><img src="https://img.shields.io/badge/Bun-1.4.4-666666?labelColor=333333" alt="Bun 1.4.4" /></a>
-  <a href="examples/skit/src/stage.ts"><img src="https://img.shields.io/badge/3D-Three.js-666666?labelColor=333333" alt="Three.js 三维渲染" /></a>
-</p>
-
----
-
-**用 Codex 或 Claude Code 做一部可互动的 3D 短片，扫一扫二维码就能在手机上试玩。**
-
-从[递杯子](#快速开始)开始。角色采用民间木雕风格，玩家要看准时机把茶杯递给店员。你可以在本地修改 Sculta 模型和 TypeScript 动作时序，在手机屏幕尺寸下验证两种结局，再导出静态网站或竖屏短片。
-
----
 
 ## 安装
 
@@ -39,7 +33,7 @@ wgl --help
 
 ## 快速开始
 
-在同一个终端里，创建一个与工具包并列的 `handoff` 目录。如果目录已存在，请确保它是空的。
+完成[安装](#安装)后，在同一个终端里创建一个与工具包并列的 `handoff` 目录。如果目录已存在，请确保它是空的。
 
 ```sh
 wgl create ../handoff &&
@@ -49,15 +43,38 @@ wgl create ../handoff &&
 
 手机连上同一个 Wi-Fi，扫描终端里的二维码。点 **Start** 开始，留意店员的眼神，等他的肩膀放低后点 **Pass the cup**。递早了，茶会洒到领带上。两种结局都可以保存一张没有操作按钮的 1080 × 1920 剧照。
 
-能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `wgl dev`。
+分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `wgl dev`。
 
-默认模板是[递杯子](examples/skit/README.md)，也可以试试木偶剧[借来的光](examples/show/README.md)。要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
+## 构建剧场
+
+完成[安装](#安装)后，在仓库根目录构建五个场景。剧集字体需要 [uv](https://docs.astral.sh/uv/)，本地服务器使用 Python 3。观众只需要浏览器。
+
+```sh
+(
+  set -e
+  for scene in skit studio elevator episode show; do
+    (cd "examples/$scene" && bun install --no-save && bun run build)
+  done
+  bun scripts/site.ts
+  python3 -m http.server --bind 127.0.0.1 --directory dist 8000
+)
+```
+
+在本机打开[递杯子](http://127.0.0.1:8000/skit/)或[靛蓝领带、延迟眼神提示版](http://127.0.0.1:8000/skit/#v1.indigo.late)。在完整剧场中，**Remix** 可以通往角色工作室、电梯、灯笼剧集和[借来的光](examples/show/README.md)。单独生成的短剧也可以独立运行。
+
+## 制作木偶
+
+用 `wgl cast list` 查看角色，运行 `wgl character create postie --base courier` 创建邮差。进入新目录后，运行 `wgl character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)。
+
+要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
 
 ## 用智能体修改游戏
 
+`wgl create` 会把 [web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `wgl init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成自己的仓库绝对路径并选择两个技能。技能只提供指引，请另行[安装工具包](#安装)并运行 `wgl --help` 检查命令。
+
 停止预览，留在 `handoff` 目录。在当前终端启动 `codex` 或 `claude`。使用 Codex 时，在请求开头加上 `$web-game-lab`。使用 Claude Code 时，加上 `/web-game-lab`。
 
-> 店员放低肩膀前，让他多朝旁边看一会儿。递杯子时保持杯把和手的位置对齐。重放两种结局，并展示两种手机屏幕宽度下的提示动作。
+> 试试 #v1.indigo.late。让杯把和手的位置保持对齐。在两种手机屏幕宽度下展示眼神提示和两种结局。
 
 建模前，在 Codex 中使用 `$character-direction`，在 Claude Code 中使用 `/character-direction`。角色和茶杯模型在 `art/`，关节和握杯位置在 `src/stage.ts`，动作时序在 `src/script.ts`。
 
@@ -84,7 +101,7 @@ wgl critique
 
 ## 致谢
 
-[Three.js](https://threejs.org/) 负责三维渲染，[Sculta](https://github.com/wrong-nebula/sculta) 用来生成小蜜蜂，[Playwright](https://playwright.dev/) 驱动浏览器测试。游戏使用的 Lilita One 字体由 Juan Montoreano 设计。
+分享参数的设计灵感来自 [Claymation](https://github.com/fournarin/claymation)。[Three.js](https://threejs.org/) 负责三维渲染，[Sculta](https://github.com/wrong-nebula/sculta) 负责构建模型，[Playwright](https://playwright.dev/) 驱动浏览器测试。游戏使用的 Lilita One 字体由 Juan Montoreano 设计。
 
 ## 智能体指引
 
@@ -99,7 +116,7 @@ bun run check
 bun run test:e2e
 ```
 
-第一条命令运行 Oxlint、Biome、类型检查、Chomp! 构建和单元测试。第二条命令在临时目录里创建默认短剧和两个 Chomp! 版本，验证浏览器操作和二维码预览。[工作区说明](examples/README.zh-CN.md#开发工具包)
+第一条命令运行 Oxlint、Biome、类型检查、Chomp! 构建和单元测试。第二条命令在临时目录里创建默认短剧和两个 Chomp! 版本，验证浏览器操作和二维码预览。[构建剧场](#构建剧场)后，运行 `bun test --timeout 180000 ./tests/site.e2e.mjs` 验证完整站点。[工作区说明](examples/README.zh-CN.md#开发工具包)
 
 ## 许可证
 

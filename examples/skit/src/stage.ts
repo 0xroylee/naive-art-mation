@@ -1,10 +1,6 @@
 import {
   Box3,
-  BoxGeometry,
-  Color,
-  DirectionalLight,
   Group,
-  HemisphereLight,
   Mesh,
   MeshStandardMaterial,
   type Object3D,
@@ -16,6 +12,8 @@ import {
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { dressCounter } from './counter'
+import { paintCast } from './paint'
 import { alignSockets, bindRig, socket } from './rig'
 import type { sample } from './script'
 
@@ -24,24 +22,10 @@ type Pose = ReturnType<typeof sample>
 export async function createStage(canvas: HTMLCanvasElement) {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   const camera = new PerspectiveCamera(42, 1, 0.1, 25)
-  camera.position.set(0.14, 1.25, 2.05)
-  camera.lookAt(0.14, 1.21, 0)
+  camera.position.set(0.095, 1.34, 2.55)
+  camera.lookAt(0.095, 1.175, 0)
   const scene = new Scene()
-  scene.background = new Color('#cfb78e')
-  scene.add(new HemisphereLight(0xffebca, 0x4a2e25, 2.2))
-  const key = new DirectionalLight(0xffe5bb, 2.6)
-  key.position.set(-2, 4, 3)
-  scene.add(key)
-
-  function slab(dimensions: [number, number, number], center: [number, number, number], color: string) {
-    const mesh = new Mesh(new BoxGeometry(...dimensions), new MeshStandardMaterial({ color, roughness: 0.8 }))
-    mesh.position.set(...center)
-    scene.add(mesh)
-  }
-  slab([8, 2, 0.12], [0, 0.48, -0.76], '#657968')
-  slab([2.25, 0.07, 0.57], [0, 0.756, 0.51], '#9a694c')
-  slab([2.25, 0.8, 0.1], [0, 0.34, 0.75], '#503d33')
-  slab([2.25, 0.025, 0.05], [0, 0.71, 0.815], '#bb8e60')
+  dressCounter(scene, renderer)
 
   const loader = new GLTFLoader()
   const [clerk, cup] = await Promise.all(
@@ -49,26 +33,44 @@ export async function createStage(canvas: HTMLCanvasElement) {
       async (id) => (await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + id + '.glb')).scene,
     ),
   )
-  scene.add(clerk, cup)
+  for (const model of [clerk, cup]) {
+    paintCast(model)
+    scene.add(model)
+  }
   const rig = bindRig(clerk, {
-    Head: { at: [0, 1.25, 0.002], parts: ['head'] },
-    EyeL: { parent: 'Head', at: [-0.062, 0.191, 0.137], parts: ['pupil_l'] },
-    EyeR: { parent: 'Head', at: [0.064, 0.191, 0.137], parts: ['pupil_r'] },
+    Head: { at: [0, 1.286, 0], parts: ['head'] },
+    EyeL: { parent: 'Head', at: [-0.043, 0.174, 0.119], parts: ['pupil_l', 'spark_l'] },
+    EyeR: { parent: 'Head', at: [0.061, 0.174, 0.119], parts: ['pupil_r', 'spark_r'] },
     EyeWhites: { parent: 'Head', at: [0, 0, 0], parts: ['eye_l', 'eye_r'] },
     ClosedLids: { parent: 'Head', at: [0, 0, 0], parts: ['lid_l', 'lid_r'] },
-    Whisker: { parent: 'Head', at: [0, 0.11, 0.127], parts: ['moustache_l', 'moustache_r'] },
-    Shoulder: { at: [0.245, 1.2, 0.03], parts: ['near_shoulder'] },
-    Elbow: { parent: 'Shoulder', at: [0.12, -0.25, 0.11], parts: ['near_forearm'] },
-    Wrist: { parent: 'Elbow', at: [-0.058, -0.056, 0.118], parts: ['near_hand'] },
+    Shoulder: { at: [0.155, 1.16, 0], parts: ['near_shoulder'] },
+    Elbow: { parent: 'Shoulder', at: [0.094, -0.197, 0.097], parts: ['near_forearm'] },
+    Wrist: { parent: 'Elbow', at: [-0.004, -0.051, 0.178], parts: ['near_hand'] },
     Tie: { at: [0, 0, 0], parts: ['tie_clean', 'tie_wet'] },
   })
-  const grip = socket(rig.joint('Wrist'), [-0.017, 0.001, 0.042])
+  // Preserve the original paint, roughness and tea stain. Only the five cloth surfaces change.
+  const ties = Object.entries({
+    tie_face: '#44559c',
+    tie_knot: '#5869af',
+    tie_flute: '#7280bf',
+    tie_damp_face: '#2a3365',
+    tie_damp_knot: '#394583',
+  }).map(([name, color]) => {
+    const mesh = rig.joint('Tie').getObjectByName(name)
+    if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshStandardMaterial)) {
+      throw Error('Expected painted tie mesh: ' + name)
+    }
+    const indigo = mesh.material.clone()
+    indigo.color.set(color)
+    return { mesh, vermilion: mesh.material, indigo }
+  })
+  const grip = socket(rig.joint('Wrist'), [0.02, -0.003, 0.044])
   const contact = socket(cup, [0.132, 0.102, 0], [0, Math.PI, 0])
   const approach = new Quaternion()
-  const rest = new Vector3(0.45, 0.791, 0.39)
+  const rest = new Vector3(0.39, 0.791, 0.36)
   const aligned = new Vector3()
   const drops = new Group()
-  drops.position.set(0.45, 0.96, 0.39)
+  drops.position.set(0.39, 0.96, 0.36)
   const tea = new MeshStandardMaterial({ color: '#7e3c1d', roughness: 0.4 })
   const dropsAt = Array.from({ length: 7 }, (_, i) => {
     const drop = new Mesh(new SphereGeometry(0.015 + (i % 3) * 0.004, 8, 6), tea)
@@ -88,26 +90,35 @@ export async function createStage(canvas: HTMLCanvasElement) {
     if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
-    camera.fov = Math.max(40, (2 * Math.atan(0.275 / camera.aspect) * 180) / Math.PI)
+    camera.fov = Math.max(34, (2 * Math.atan(0.19 / camera.aspect) * 180) / Math.PI)
     camera.updateProjectionMatrix()
   }
 
   function poseScene(pose: Pose) {
     rig.joint('Head').rotation.set(pose.flinch * -0.14, pose.head * 0.23, pose.flinch * 0.09)
-    rig.joint('EyeL').position.x = -0.062 + pose.gaze * 0.017
-    rig.joint('EyeR').position.x = 0.064 + pose.gaze * 0.017
-    rig.joint('EyeL').visible = !pose.blink
-    rig.joint('EyeR').visible = !pose.blink
+    // Carry the tiny lacquer glints with the pupils along the curved whites.
+    for (const side of [-1, 1]) {
+      const eye = rig.joint(side < 0 ? 'EyeL' : 'EyeR')
+      eye.position.set(
+        side * 0.053 - 0.003 + pose.gaze * 0.019,
+        0.178 - pose.gaze * 0.004,
+        0.12 - pose.gaze * 0.003,
+      )
+      eye.visible = !pose.blink
+    }
     rig.joint('EyeWhites').visible = !pose.blink
     rig.joint('ClosedLids').visible = pose.blink
-    rig.joint('Whisker').position.y = 0.11 + pose.flinch * 0.026
-    rig.joint('Shoulder').rotation.z = pose.shoulder * -0.16 + pose.flinch * 0.21
-    rig.joint('Elbow').rotation.x = pose.grip * -0.32
+    const shoulder = rig.joint('Shoulder')
+    shoulder.position.y = 1.16 + 0.043 * (1 - pose.shoulder)
+    shoulder.rotation.z = pose.shoulder * -0.14 + pose.flinch * 0.24
+    shoulder.rotation.y = -pose.spill * 0.38
+    rig.joint('Elbow').rotation.x = pose.grip * -0.42 - pose.spill * 0.76
+    for (const part of ties) part.mesh.material = part[pose.tie]
     rig.part('tie_clean').visible = !pose.wet
     rig.part('tie_wet').visible = pose.wet
 
     cup.position.copy(rest)
-    const tilt = pose.spill * 1.27
+    const tilt = pose.spill * 1.27 - 0.48 * Math.sin(Math.PI * Math.min(1, pose.spill * 2.5))
     cup.rotation.set(0, Math.PI, -tilt)
     cup.position.x -= pose.spill * 0.085
     // The tilted cup can rest on its foot or on the outside of the handle.
@@ -115,7 +126,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
     const sin = Math.sin(tilt)
     const cos = Math.cos(tilt)
     const handle = 0.069 * sin - 0.101 * cos + Math.hypot(0.052 * sin, 0.048 * cos) + 0.012
-    cup.position.y += Math.max(0.05 * sin, handle)
+    cup.position.y += Math.max(0.05 * Math.abs(sin), handle)
     if (pose.grip > 0) {
       approach.copy(cup.quaternion)
       alignSockets(cup, contact, grip)
@@ -126,11 +137,11 @@ export async function createStage(canvas: HTMLCanvasElement) {
 
     drops.visible = pose.spill > 0 && pose.spill < 1
     for (const [i, drop] of dropsAt.entries()) {
-      const progress = pose.spill * (0.7 + i * 0.05)
+      const progress = pose.spill
       drop.position.set(
-        -progress * (0.28 + i * 0.016),
-        Math.sin(progress * Math.PI) * (0.16 + i * 0.014),
-        -progress * (0.12 + i * 0.024),
+        -progress * (0.36 + i * 0.009),
+        0.135 * progress + 4 * progress * (1 - progress) * (0.113 + i * 0.015),
+        -progress * (0.16 + i * 0.01),
       )
     }
   }
@@ -138,8 +149,18 @@ export async function createStage(canvas: HTMLCanvasElement) {
   let width = 0
   let height = 0
   const pixelRatio = Math.min(devicePixelRatio, 2)
+  let previous: Pose | undefined
   function draw(pose: Pose) {
-    if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
+    // A held pose needs no new shadow pass. A resize always redraws the stage.
+    const resized = canvas.clientWidth !== width || canvas.clientHeight !== height
+    if (
+      !resized &&
+      previous &&
+      (Object.keys(pose) as (keyof Pose)[]).every((key) => previous?.[key] === pose[key])
+    )
+      return
+    previous = pose
+    if (resized) {
       width = canvas.clientWidth
       height = canvas.clientHeight
       size(width, height, pixelRatio)
@@ -184,6 +205,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
       ]
     },
     capture(pose: Pose, restore = true) {
+      previous = undefined
       size(1080, 1920, 1)
       try {
         poseScene(pose)
