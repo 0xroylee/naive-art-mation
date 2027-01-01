@@ -203,7 +203,19 @@ Open [The Handoff](http://127.0.0.1:8000/skit/) or [the late cue with an indigo 
 
 Open **Remix → The Flair Booth** or go straight to [the bar](http://127.0.0.1:8000/flair/). Tap **Start**, then **Serve** before the bartender drops his shoulder. Watch where the shaker lid lands. Replay and wait for the drop to get your drink.
 
-To reuse the motion, copy [examples/flair](examples/flair/README.md) and run `bun install` and `bun run dev` there. The editable files also ship as `@naive-art-mation/stage/hands` and `@naive-art-mation/stage/choreo` in this workspace.
+Try [a late cue with the burgundy vest and olive](http://127.0.0.1:8000/flair/#v1.burgundy.olive.late). Serve early and the olive becomes a monocle. With a cherry, he gets a red nose. After either ending, **Save still** downloads a 1080 × 1920 PNG. Open **Remix** to change the vest, garnish or timing and copy the challenge link or recipe JSON.
+
+To make your own [Flair Booth](examples/flair/README.md), start from the toolkit root after [installation](#install).
+
+```sh
+naivemation create ../flair --scene flair
+cd ../flair
+naivemation dev
+```
+
+Use `--scene skit` or omit the flag for The Handoff. Choose a scene or a Chomp! mode (`--2d` or `--3d`) separately. In the Flair project, run `bun scripts/context.mjs acting.remix` for the timing and costume files or `bun scripts/context.mjs capture.share` for sharing.
+
+The editable hand and motion helpers also ship as `@naive-art-mation/stage/hands` and `@naive-art-mation/stage/choreo` in this workspace.
 
 - Bind [glove and sleeve](packages/stage/src/hands.ts) once. Each sculpt needs a named wrist socket such as `CloseHandSocket`. Put `CloseHandTarget` where the palm meets the prop. The solver works back from that contact to the cuff.
 - Sample [choreography](packages/stage/src/choreo.ts) at the requested time. Pass reusable outputs to `sampleKeys`, `parabolicFlight`, and `localPoint`. Use `aimStream` for the pour and `handoffSpace` to ease the loose lid into the moving head's coordinates. Drive `recoil` from milliseconds since impact so scrubbing repeats the same bounce.
