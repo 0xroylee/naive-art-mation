@@ -52,6 +52,6 @@ Run `bun run check` in the monorepo for TypeScript, Oxlint, Biome, Bun tests and
 
 The template includes the packed rigs. Rebuilding them uses Blender 5.3 with MPFB 2.0.18 and the MakeHuman packs listed by doctor. Set BLENDER for a custom executable. MPFB_DATA overrides the data directory checked by doctor. Configure the same asset location in Blender. The default paths target macOS. Run cast before pack. The example's rig contract uses mei.glb and hand.glb. Replace the character through packages/cli/art/cast.py while preserving that contract. Freeform rigs need their own binding and validation.
 
-The actor, hand, asset workflow, timing, foley and visual checks derive from the studio's check-bf-iphone revision f8d5220. The suit crop at 0.87 m reproduces the shipped mesh. Preserve the original asset terms when distributing a new cast.
+The suit crop at 0.87 m reproduces the shipped mesh. Run `bun run nam doctor` to verify both packed rigs against the [FREEZE receipt](../games/freeze/receipt.json). Preserve the original asset terms when distributing a new cast.
 
 See [architecture](architecture.md) and [acceptance checks](specs/engine.md).
