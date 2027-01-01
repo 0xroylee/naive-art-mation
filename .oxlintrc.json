@@ -1,0 +1,1 @@
+{"ignorePatterns":["**/dist/**","tools/oxlint/anti-slop/**","**/node_modules/**"],"jsPlugins":[{"name":"anti-slop-effect","specifier":"./tools/oxlint/anti-slop/effect/index.ts"}],"rules":{"anti-slop-effect/no-service-constructor-imports":"error"}}

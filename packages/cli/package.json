@@ -1,0 +1,22 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@naive-art-mation/cli",
+  "version": "0.1.0",
+  "dependencies": {
+    "effect": "4.2.2",
+    "three": "0.188.0",
+    "playwright": "1.58.0",
+    "sharp": "0.35.6",
+    "vite": "8.4.6",
+    "gltfpack": "0.25.0",
+    "@naive-art-mation/engine": "workspace:*",
+    "@naive-art-mation/stage": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "nam": "src/index.ts"
+  }
+}

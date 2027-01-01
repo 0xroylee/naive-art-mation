@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "mei": {
+    "joints": 55,
+    "bytes": 280972,
+    "sha256": "c9b91ef250109fe5692e59857fd19f214e82db29f018dd034f565f219f6a788e"
+  },
+  "hand": {
+    "joints": 53,
+    "bytes": 104368,
+    "sha256": "f8b4242d5a93176ad44227ee614abb886bac3307940fbc3d78b4b307e80c598a"
+  }
+}

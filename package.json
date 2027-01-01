@@ -1,0 +1,38 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "naive-art-mation",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*",
+    "games/*"
+  ],
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "7.1.2",
+    "@types/three": "0.188.0",
+    "@biomejs/biome": "2.6.12",
+    "oxlint": "1.100.0",
+    "@oxlint/plugins": "1.100.0",
+    "effect": "4.2.2",
+    "three": "0.188.0",
+    "vite": "8.4.6",
+    "playwright": "1.58.0",
+    "@naive-art-mation/engine": "workspace:*",
+    "@naive-art-mation/stage": "workspace:*"
+  },
+  "scripts": {
+    "nam": "bun packages/cli/src/index.ts",
+    "dev": "bun run nam dev",
+    "studio": "bun run nam studio",
+    "build": "bun run nam build",
+    "bench": "bun tests/bench.ts",
+    "test": "bun test tests",
+    "test:e2e": "bun run nam playtest",
+    "lint": "oxlint --deny-warnings packages games tests",
+    "typecheck": "tsc --noEmit",
+    "check": "bun run typecheck && bun run lint && biome format packages games tests && bun run test && bun run build",
+    "verify": "bun run check && bun run bench && bun run nam verify",
+    "proof": "bun tests/proof.ts"
+  }
+}

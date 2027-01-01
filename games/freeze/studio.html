@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FREEZE Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;background:#060e14;height:100dvh;grid-template-rows:minmax(0,1fr) auto;color:white;font:14px monospace}
+iframe{width:100%;height:100%;border:0}
+footer{background:#101f29;padding:16px max(4vw,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:1em}
+b{font:900 italic 18px Arial;letter-spacing:-.05em}
+button{font:inherit;background:transparent;border:1px solid #66828e;color:white;padding:7px 12px;border-radius:5px;cursor:pointer}
+#play{background:#81ffdc;color:#071819;border-color:#81ffdc;width:76px}
+input{flex:1;accent-color:#81ffdc;cursor:ew-resize}
+output{min-width:132px;text-align:right}
+@media(max-width:800px){footer{justify-content:center;font-size:12px;gap:8px}b{display:none}input{flex-basis:100%;order:2}button{padding:7px}}
+</style>
+</head>
+<body>
+<iframe title="FREEZE preview" src="./index.html?replay=1"></iframe>
+<footer>
+<b>FREEZE</b>
+<button id="play" type="button">Play</button>
+<input aria-label="Time in milliseconds" type="range" id="scrub" min="0" value="0" max="12000" list="keys">
+<datalist id="keys"></datalist>
+<output for="scrub">0 / 12000 ms</output>
+<button id="warning" type="button">Warning</button>
+<button id="watch" type="button">Watch</button>
+</footer>
+<script type="module" src="./src/studio.ts"></script>
+</body>
+</html>

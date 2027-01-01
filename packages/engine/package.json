@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@naive-art-mation/engine",
+  "version": "0.1.0",
+  "dependencies": {
+    "effect": "4.2.2"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./services": "./src/services.ts"
+  }
+}

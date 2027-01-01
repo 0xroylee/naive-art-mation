@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "freeze",
+  "scripts": {
+    "dev": "bun ../../packages/cli/src/index.ts dev",
+    "studio": "bun ../../packages/cli/src/index.ts studio",
+    "build": "bun ../../packages/cli/src/index.ts build",
+    "verify": "bun ../../packages/cli/src/index.ts verify",
+    "values": "bun ../../packages/cli/src/index.ts values",
+    "doctor": "bun ../../packages/cli/src/index.ts doctor",
+    "playtest": "bun ../../packages/cli/src/index.ts playtest",
+    "bake": "bun ../../packages/cli/src/index.ts bake"
+  },
+  "dependencies": {
+    "@naive-art-mation/engine": "workspace:*",
+    "@naive-art-mation/stage": "workspace:*",
+    "three": "0.188.0"
+  }
+}

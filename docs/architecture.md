@@ -1,0 +1,9 @@
+# Architecture
+
+The game imports engine and stage independently. The CLI consumes the stage schema and the game's playtest contract. Browser entry points have no dependency on the CLI. Tooling and Effect layers are separate exports to keep the production bundle small.
+
+- **engine** exposes defineGame. Supply initial, advance and input. The state is mutable and a live sample is borrowed. Advance must resolve all transitions through the requested time before an input at that time. Anchor interpolation to transition times, as FREEZE does with heldSince and banked. Seeded random draws belong to transitions, never frames. Start records events. Seek reconstructs in O(inputs through time) without stepping through frames. Decode external journals once through engine/services. The testLayer supplies deterministic time, random draws, bytes and output traces.
+- **stage** encapsulates bind rotations, world-space analytic IK, gaze splitting and morph channels. Bind once. Reuse vectors, gaze options, sampleCue and microLife output objects during animation. The actor exposes lookAt, expression, reach and attach. Camera projection, PiP and depth-only overlay own the Three.js rendering details. Stage/schema validates external input before preview and builds.
+- **cli** runs Effect programs for local production. The studio embeds the same game with ?replay=1. The game exposes a synchronous window.__REPLAY__ with marks, duration and seek(ms). The contrast command consumes CSS eye boxes and compares the warning to the identical frame with its shadow hidden. playtest.ts owns game-specific gestures and sampling configuration. The exported dist excludes the editor and toolchain.
+
+The default cast uses ten morph channels. Five expression presets were extracted and five added for wink, startled, sleepy, doubtful and tense poses. Audio is procedural foley. Native sharing is browser-dependent.
