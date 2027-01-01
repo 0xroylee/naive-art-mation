@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "examples/meadow/**"
+      - "examples/flair/**"
       - "DESIGN.md"
       - "examples/studio/src/**"
       - "examples/studio/art/**"

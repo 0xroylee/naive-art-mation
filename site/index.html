@@ -37,6 +37,7 @@
       <nav aria-label="Main">
         <a class="wide" href="#play">Six things</a>
         <a class="wide" href="#made">How it's made</a>
+        <a href="#examples">Example code</a>
         <a href="https://github.com/0xroylee/naiveit"><svg class="icon" aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
       </nav>
     </header>
@@ -221,6 +222,50 @@ Show me a contact sheet before swapping it in.</p>
           <div class="step"><h3>2. Look him over</h3><q>Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.</q><p>You get a contact sheet from several angles before anything moves.</p></div>
           <div class="step"><h3>3. Direct him</h3><q>Animate Edwin looking down at his shoes, then making a very formal bow.</q><p>Watch it in the browser, on your phone, or export a short film.</p></div>
         </div>
+      </section>
+
+      <section id="examples" aria-labelledby="examples-title">
+        <h2 id="examples-title">Example code</h2>
+        <article id="meadow" aria-labelledby="meadow-title">
+          <h3 id="meadow-title">Sheeeeeps on grass</h3>
+          <video width="540" height="960" controls playsinline muted loop preload="metadata" poster="./sheep.jpg"
+            src="./sheep.mp4" aria-label="A gust sets 67 sleeping sheep jumping across the meadow. Pip jumps highest. Birds chirp and lambs bleat.">
+            <a href="./sheep.mp4">Watch the sheep</a>
+          </video>
+          <div class="ticket">
+            <p id="sheep-prompt">Make a sleeepy sheep in a floppy nightcap. Put 67 of them in greeeeeen grass. Let the wind ripple through the field and the sheeeeeps jump in a wave. Give Pip the biggest leap. Loop it in eight seconds.</p>
+            <div class="stub">
+              <button type="button" class="btn" id="copy-sheep-prompt"><span>Copy prompt</span></button>
+              <a class="btn ghost" href="./meadow.zip" download>Download project (.zip)</a>
+            </div>
+          </div>
+          <div class="blackboard">
+            <div class="source-page">
+              <div class="listing"><span>src/hop.js</span><button type="button" id="copy-hop"><span>Copy code</span></button></div>
+              <pre tabindex="0" aria-label="Sheep jump function"><code></code></pre>
+            </div>
+          </div>
+        </article>
+        <article id="bartender" aria-labelledby="bartender-title">
+          <h3 id="bartender-title">The double shake</h3>
+          <video width="540" height="960" controls playsinline muted loop preload="metadata" poster="./bartender.jpg"
+            src="./bartender.mp4" aria-label="A wooden bartender shakes a cocktail by each shoulder. Ice rattles in time with his hands.">
+            <a href="./bartender.mp4">Watch the bartender</a>
+          </video>
+          <div class="ticket">
+            <p id="bartender-prompt">Give a moustached bartender a silver cocktail shaker. Keep both hands on it. Have him glance right, shake it five times, then switch shoulders and do it again. Keep a straight face. Loop it in six seconds.</p>
+            <div class="stub">
+              <button type="button" class="btn" id="copy-bartender-prompt"><span>Copy prompt</span></button>
+              <a class="btn ghost" href="./shake.zip" download>Download project (.zip)</a>
+            </div>
+          </div>
+          <div class="blackboard">
+            <div class="source-page">
+              <div class="listing"><span>src/shake.ts</span><button type="button" id="copy-shake"><span>Copy code</span></button></div>
+              <pre tabindex="0" aria-label="Cocktail shaker motion"><code></code></pre>
+            </div>
+          </div>
+        </article>
       </section>
 
       <section class="shows" aria-labelledby="shows-title">

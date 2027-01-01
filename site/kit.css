@@ -848,7 +848,9 @@ body.night .switcher [aria-pressed="true"] {
 #filename {
   overflow-wrap: anywhere;
 }
-#copy-code {
+#copy-code,
+#copy-hop,
+#copy-shake {
   min-height: 44px;
   white-space: nowrap;
   text-decoration: underline wavy;
@@ -875,6 +877,7 @@ code i {
 }
 
 /* ---------- section titles, step cards, pills, footer ---------- */
+#examples h2,
 #made h2,
 .shows h2 {
   font: 400 clamp(30px, 3vw, 48px) / 1 var(--f-display);

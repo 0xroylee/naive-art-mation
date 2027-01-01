@@ -20,6 +20,10 @@ The page is a painted hillside with three puppets and six buttons under the head
 5. Light: morning, noon, sunset and moon. The painted sun and the light on the wood follow the same number.
 6. Make: prompts for setup, a new character and a new hat.
 
+## Example code
+
+[Sheeeeeps on grass](../examples/meadow/README.md) pairs an eight-second film with its prompt and the jump function used in the scene. [The double shake](../examples/flair/shake.md) pairs a six-second cocktail shake with its actual stroke function. Each film starts muted on arrival unless reduced motion is on. The asset build packages the meadow source and GLBs into `public/meadow.zip` and the bartender source, Sculta carvings and rig into `public/shake.zip`. Refresh the film and poster in `public/` when the animation changes.
+
 ## Pick up the cast
 
 The sign in the painting asks you not to throw the boss. Once you do, the word "don't" is struck out. The counter tracks each boss toss until Reset. Tap a head or a coat to get a reaction. Hold for 140 ms or pull up to lift a puppet. Swing it across the stage, let go gently or flick to throw. Press a puppet that is still in the air, or focus it and press Enter or Space, and that counts as a catch. Drag sideways across the backdrop to turn the cast. Keyboard users can focus a puppet and press Enter or Space to toss it. Reset restores the lineup. It leaves the clothes as you chose them.

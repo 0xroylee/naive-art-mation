@@ -94,7 +94,7 @@ export function bindScript(
 ) {
   const group = document.getElementById('moves')!
   const filename = document.getElementById('filename')!
-  const code = document.querySelector('pre code') as HTMLElement
+  const code = document.querySelector('#script pre code') as HTMLElement
   const note = document.getElementById('explain')!
   const button = document.getElementById('copy-code')!
   const label = button.querySelector('span')!

@@ -273,6 +273,27 @@ try {
         await copies('#copy-code', source)
       }
       assert(await fits())
+      await page.locator('nav a[href="#examples"]').focus()
+      await page.keyboard.press('Enter')
+      for (const [id, source, zip] of [
+        ['meadow', 'meadow/src/hop.js', 'meadow.zip'],
+        ['bartender', 'flair/src/shake.ts', 'shake.zip'],
+      ]) {
+        const example = page.locator('#' + id)
+        const film = example.locator('video')
+        await film.waitFor()
+        assert(await film.evaluate((v) => v.paused && v.loop && v.controls))
+        const snippet = (await readFile(new URL('../examples/' + source, import.meta.url), 'utf8')).trim()
+        assert.equal(await example.locator('code').textContent(), snippet)
+        await copies('#' + id + ' .listing button', snippet)
+        await copies('#' + id + ' .stub button', await example.locator('.ticket p').textContent())
+        const [archive] = await Promise.all([
+          page.waitForEvent('download'),
+          example.locator('a[download]').click(),
+        ])
+        assert.equal(archive.suggestedFilename(), zip)
+        assert.equal(await archive.failure(), null)
+      }
       await page.route('**/models/ken.glb', (route) => route.abort())
       await page.goto(base)
       await page.locator('#stage-error').waitFor({ timeout: 8000 })
