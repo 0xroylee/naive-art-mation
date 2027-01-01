@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
-<title id="title">Naive Art Mation, the stage keeper</title>
-<g stroke="#193f39" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
-<path fill="#193f39" d="M20 40Q13 48 19 65L27 68H73L81 65Q87 48 80 40Z"/>
+<title id="title">Naiveit, the stage keeper</title>
+<g stroke="#1E2B4F" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#1E2B4F" d="M20 40Q13 48 19 65L27 68H73L81 65Q87 48 80 40Z"/>
 <g fill="#efb370"><circle cx="20" cy="63" r="8"/><circle cx="80" cy="63" r="8"/></g>
 <path fill="#ffcf8b" d="M22 38Q18 59 25 78Q32 94 50 94Q68 94 75 78Q82 59 78 38Z"/>
-<path fill="#ac3021" d="M21 43L9 22Q8 15 25 11Q50 3 75 11Q92 15 91 22L79 43Z"/>
-<path fill="#193f39" d="M18 36Q49 27 82 36L79 43Q50 50 21 43Z"/>
-<path stroke="#edaa42" stroke-width="3" fill="none" d="M19 35Q50 27 81 35"/>
-<path stroke="none" fill="#fbf0d9" d="M50 10L53 17L61 18L55 23L56 30L50 26L44 30L45 23L39 18L47 17Z"/>
+<path fill="#E8432A" d="M21 43L9 22Q8 15 25 11Q50 3 75 11Q92 15 91 22L79 43Z"/>
+<path fill="#1E2B4F" d="M18 36Q49 27 82 36L79 43Q50 50 21 43Z"/>
+<path stroke="#FFC62E" stroke-width="3" fill="none" d="M19 35Q50 27 81 35"/>
+<path stroke="none" fill="#FFF6E0" d="M50 10L53 17L61 18L55 23L56 30L50 26L44 30L45 23L39 18L47 17Z"/>
 <path fill="none" d="M29 53L40 51M60 51L71 53"/>
 </g>
-<g fill="#193f39"><ellipse cx="36" cy="60" rx="3" ry="4.7"/><ellipse cx="64" cy="60" rx="3" ry="4.7"/>
+<g fill="#1E2B4F"><ellipse cx="36" cy="60" rx="3" ry="4.7"/><ellipse cx="64" cy="60" rx="3" ry="4.7"/>
 <path d="M50 71C39 61 31 78 21 69Q29 90 50 77Q71 90 79 69C69 78 61 61 50 71"/></g>
 <g fill="#d9663d"><circle cx="29" cy="67" r="4.5"/><circle cx="71" cy="67" r="4.5"/><path d="M50 51Q39 71 50 72Q61 71 50 51"/></g></svg>

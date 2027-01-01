@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright'
 import { preview } from 'vite'
 
+const cap = (await readFile(new URL('../examples/studio/art/cap.sculta', import.meta.url), 'utf8')).trimEnd()
+const excerpts = ['cues', 'pose', 'suspend', 'advance', 'release', 'collide', 'lookAt']
+const panels = {
+  animate: '#panel-animate',
+  dress: '#panel-dress',
+  move: '#panel-move',
+  throw: '#panel-throw',
+  light: '#panel-light',
+  make: '#make',
+}
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const base = server.resolvedUrls.local[0]
 try {
@@ -26,35 +37,118 @@ try {
         .locator('fieldset:enabled, #stage-error:not([hidden])')
         .first()
         .waitFor({ state: 'attached', timeout: 15000 })
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+      const verb = (name) => page.locator('[data-verb=' + name + ']').click()
+      const code = () => page.locator('#script code').textContent()
+      const copies = async (button, expected) => {
+        if (engine !== chromium) return
+        await page.locator(button).click()
+        await page.waitForFunction(
+          (selector) => document.querySelector(selector).textContent.includes('Copied'),
+          button,
+        )
+        assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected)
+      }
+      assert(await fits())
+      assert.equal(await page.title(), 'Naiveit — make a puppet, then naive it.')
+      assert.equal(await page.getByRole('link', { name: 'Naiveit', exact: true }).count(), 1)
+      for (const [name, panel] of Object.entries(panels)) {
+        await verb(name)
+        for (const other of Object.values(panels))
+          assert.equal(await page.locator(other).isVisible(), other === panel, name + ' ' + other)
+        assert.equal(await page.locator('[data-verb][aria-pressed=true]').getAttribute('data-verb'), name)
+        assert(await fits(), name)
+      }
+      await verb('animate')
       const live = await page.locator('fieldset').isVisible()
       if (engine === chromium) assert(live)
       if (live) {
         const pose = () => page.locator('canvas').evaluate((canvas) => canvas.toDataURL())
         const rest = await pose()
+        const reset = async () => {
+          await verb('animate')
+          await page.locator('[data-action=reset]').click()
+        }
         for (const action of ['bow', 'walk', 'offer', 'performance', 'reset']) {
           await page.locator('[data-action=' + action + ']').click()
-          assert(
-            (await page.locator('#script code').textContent()).startsWith(
-              action === 'reset' ? 'function release' : 'function cues',
-            ),
-          )
+          assert((await code()).startsWith(action === 'reset' ? 'function release' : 'function cues'))
           assert.equal((await pose()) === rest, action === 'reset', action)
         }
-        await page.locator('#whiskers').click()
+
+        await verb('throw')
+        await page.locator('#toss').click()
         await page.waitForFunction(() => document.querySelector('#tosses').textContent === '001', null, {
           timeout: 3500,
         })
-        assert(await page.locator('h1.disobeyed').isVisible())
-        await page.locator('[data-action=reset]').click()
+        assert.equal(await page.locator('.sign.disobeyed').count(), 1)
+        await reset()
         assert.equal(await page.locator('#tosses').textContent(), '000')
+        assert.equal(await page.locator('.sign.disobeyed').count(), 0)
+
+        // A thrown boss is down in under a second. One press, or one key, must catch him.
+        const boss = page.locator('.puppet').nth(2)
+        const catches = () => page.locator('#catches').textContent()
+        const toss = () => page.locator('#toss').evaluate((button) => button.click())
+        // The top of his flight, where a hand would meet him.
+        const apex = async () => {
+          const handle = await page.waitForFunction(
+            () => {
+              const puppet = document.querySelectorAll('.puppet')[2]
+              if (puppet.dataset.state !== 'flying') return null
+              const box = puppet.getBoundingClientRect()
+              const rising = !(box.top >= window.lastTop)
+              window.lastTop = box.top
+              if (rising) return null
+              delete window.lastTop
+              return { x: box.x + box.width / 2, y: box.y + box.height * 0.55 }
+            },
+            null,
+            { polling: 'raf', timeout: 3500 },
+          )
+          return handle.jsonValue()
+        }
+        // A catch needs the whole flight on screen, and the other buttons scroll the page.
+        const ready = async () => {
+          await verb('throw')
+          await page.locator('.scene').evaluate((scene) => scene.scrollIntoView({ block: 'center' }))
+        }
+        await ready()
+        // The toss is scripted, so a first one shows where he will be. Park the pointer there, and
+        // only the press has to arrive while he is still up.
+        await toss()
+        const midair = await apex()
+        await reset()
+        await ready()
+        await page.mouse.move(midair.x, midair.y)
+        await toss()
+        await apex()
+        await page.mouse.down()
+        assert.equal(await catches(), '001')
+        assert.equal(await page.locator('#play-hint').textContent(), 'A safe pair of hands.')
+        await page.mouse.up()
+        await reset()
+        assert.equal(await catches(), '000')
+
+        await ready()
+        await toss()
+        await apex()
+        // The toss button picking him out of the air is not a catch.
+        await toss()
+        assert.equal(await catches(), '000')
+        await apex()
+        await boss.press('Enter')
+        assert.equal(await catches(), '001')
+        await reset()
+        assert.equal(await catches(), '000')
+
         const courier = page.locator('.puppet').nth(1)
+        await courier.scrollIntoViewIfNeeded()
         const box = await courier.boundingBox()
         const x = box.x + box.width / 2,
           y = box.y + box.height * 0.38
         const record = page.locator('#record button')
         await record.waitFor({ timeout: 4000 })
-        await record.click()
+        await record.evaluate((button) => button.click())
         await page.mouse.move(x, y)
         await page.mouse.down()
         await page.mouse.move(x, y - box.height * 0.54, { steps: 4 })
@@ -63,9 +157,9 @@ try {
           (top) => document.querySelectorAll('.puppet')[1].getBoundingClientRect().top < top,
           box.y - 12,
         )
-        assert((await page.locator('#script code').textContent()).startsWith('function suspend'))
+        assert((await code()).startsWith('function suspend'))
         await page.mouse.up()
-        assert((await page.locator('#script code').textContent()).startsWith('function release'))
+        assert((await code()).startsWith('function release'))
         await page.waitForFunction(() => document.querySelectorAll('.puppet')[1].dataset.state !== 'held')
         await page.waitForTimeout(500)
         await record.click()
@@ -76,43 +170,77 @@ try {
         })
         assert.deepEqual(await video.evaluate((v) => [v.videoWidth, v.videoHeight]), [1080, 720])
         await page.keyboard.press('Escape')
-        await page.locator('[data-action=reset]').click()
+        await reset()
         assert.equal((await pose()) === rest, true)
+
+        await verb('dress')
+        assert((await code()).startsWith('function pose'))
+        const hat = page.getByRole('button', { name: 'Cap', exact: true })
+        await hat.click()
+        assert.equal(await hat.getAttribute('aria-pressed'), 'false')
+        assert.notEqual(await pose(), rest)
+        await hat.click()
+        assert.equal((await pose()) === rest, true)
+        await page.getByRole('link', { name: 'carve a new hat' }).click()
+        assert(await page.locator('#hat').isVisible())
+
+        await verb('light')
+        assert((await code()).startsWith('function lookAt'))
+        let previous = rest
+        for (const time of ['morning', 'sunset', 'moon']) {
+          await page.locator('[data-time=' + time + ']').click()
+          const next = await pose()
+          assert(next !== previous && next !== rest, time)
+          previous = next
+          assert.equal(await page.evaluate(() => document.body.classList.contains('night')), time === 'moon')
+        }
+        await page.locator('[data-time=noon]').click()
+        assert.equal((await pose()) === rest, true)
+        const sun = page.locator('.sun')
+        const before = await sun.getAttribute('aria-valuenow')
+        await sun.focus()
+        await page.keyboard.press('ArrowRight')
+        assert.notEqual(await sun.getAttribute('aria-valuenow'), before)
+        await page.locator('[data-time=noon]').click()
+
+        // The Studio lists parts the theatre does not load. Posing with one throws.
+        await verb('dress')
+        assert.equal(await page.locator('#wardrobe .chip', { hasText: 'Bartender' }).count(), 0)
+        for (const name of ['Attendant', 'Courier']) {
+          await page.getByRole('group', { name: 'who' }).getByRole('button', { name }).click()
+          for (const chip of await page.locator('#wardrobe .row:not([aria-label=who]) .chip').all())
+            await chip.click()
+        }
+        assert.deepEqual(errors, [])
       }
-      for (const id of ['setup', 'character']) {
+
+      // Without a stage only Make is offered, and it is already open.
+      await page.locator('[data-verb=make]').click()
+      for (const id of ['setup', 'character', 'hat']) {
         await page.locator('[aria-controls=' + id + ']').click()
         assert(await page.locator('#' + id).isVisible())
-        if (engine === chromium) {
-          await page.locator('#copy-prompt').click()
-          await page.waitForFunction(() =>
-            document.querySelector('#copy-prompt').textContent.includes('Copied'),
-          )
-          assert.equal(
-            await page.evaluate(() => navigator.clipboard.readText()),
-            (await page.locator('#' + id).textContent()).trim(),
-          )
-        }
+        await copies('#copy-prompt', (await page.locator('#' + id).textContent()).trim())
       }
       assert.equal(await page.locator('#brand-kit, a[href="#brand-kit"]').count(), 0)
-      for (const [i, name] of ['suspend', 'release', 'collide', 'advance', 'cues'].entries()) {
+      assert.equal(await page.locator('#moves button').count(), excerpts.length + 1)
+      for (const [i, name] of [...excerpts, undefined].entries()) {
         const choice = page.locator('#moves button').nth(i)
         await choice.click()
         assert.equal(await choice.getAttribute('aria-pressed'), 'true')
-        const source = await page.locator('#script code').textContent()
-        assert(source.startsWith('function ' + name + '(') && source.endsWith('\n}'))
-        if (engine === chromium) {
-          await page.locator('#copy-code').click()
-          await page.waitForFunction(() =>
-            document.querySelector('#copy-code').textContent.includes('Copied'),
-          )
-          assert.equal(await page.evaluate(() => navigator.clipboard.readText()), source)
-        }
+        const source = await code()
+        if (name) assert(source.startsWith('function ' + name + '(') && source.endsWith('\n}'), name)
+        else assert.equal(source, cap)
+        await copies('#copy-code', source)
       }
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      assert(await fits())
       await page.route('**/models/ken.glb', (route) => route.abort())
       await page.goto(base)
       await page.locator('#stage-error').waitFor({ timeout: 8000 })
       assert(await page.locator('#cast').evaluate((img) => img.naturalWidth > 0 && !img.hidden))
+      assert(await page.locator('.scenery svg').isVisible())
+      assert(await page.locator('#make').isVisible())
+      assert.equal(await page.locator('[data-verb]:disabled').count(), 5)
+      assert(await fits())
       assert.deepEqual(errors, [])
       console.log(engine.name(), width, live ? 'live and fallback' : 'fallback only', 'passed')
     } finally {

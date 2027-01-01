@@ -4,22 +4,127 @@ const seconds = 12
 const fps = 24
 const edge = (old: number, next: number) => Math.min(next, old * 0.88 + next * 0.12)
 
+const asLaidOut = (x: number, y: number) => new DOMPoint(x, y)
+
+// Repaint a piece of page lettering, word by word, where the browser laid it out. Tilted
+// lettering passes `to`, which takes a place on the page into the frame being painted.
+function letters(ctx: CanvasRenderingContext2D, element: HTMLElement, to = asLaidOut) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const style = getComputedStyle(node.parentElement!)
+    ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
+    ctx.fillStyle = style.color
+    ctx.textAlign = 'center'
+    for (const word of node.textContent!.matchAll(/\S+/g)) {
+      range.setStart(node, word.index)
+      range.setEnd(node, word.index + word[0].length)
+      const box = range.getClientRects()[0]
+      if (!box) continue
+      const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = ctx.measureText(word[0])
+      const middle = to(box.x + box.width / 2, box.y + box.height / 2)
+      ctx.fillText(word[0], middle.x, middle.y + (ascent - descent) / 2, box.width)
+    }
+  }
+}
+
+// A positioned box with its border, corners and flat drop shadow, from its computed style.
+function panel(ctx: CanvasRenderingContext2D, element: HTMLElement) {
+  const style = getComputedStyle(element)
+  const { offsetLeft: x, offsetTop: y, offsetWidth: width, offsetHeight: height } = element
+  const radii = [
+    style.borderTopLeftRadius,
+    style.borderTopRightRadius,
+    style.borderBottomRightRadius,
+    style.borderBottomLeftRadius,
+  ].map((corner) => {
+    const [across, down = across] = corner.split(' ').map(parseFloat)
+    return { x: across, y: down }
+  })
+  const side = parseFloat(style.borderLeftWidth)
+  const head = parseFloat(style.borderTopWidth)
+  const foot = parseFloat(style.borderBottomWidth)
+  const fill = (colour: string, left: number, top: number, w: number, h: number, inset = 0) => {
+    ctx.fillStyle = colour
+    ctx.beginPath()
+    ctx.roundRect(
+      left,
+      top,
+      w,
+      h,
+      radii.map((r) => ({ x: Math.max(0, r.x - inset), y: Math.max(0, r.y - inset) })),
+    )
+    ctx.fill()
+  }
+  const shadow = style.boxShadow.match(/^(.+?\)) (-?[\d.]+)px (-?[\d.]+)px/)
+  if (shadow) fill(shadow[1], x + Number(shadow[2]), y + Number(shadow[3]), width, height)
+  fill(style.borderLeftColor, x, y, width, height)
+  fill(style.backgroundColor, x + side, y + head, width - 2 * side, height - head - foot, side)
+}
+
+// The house rule stands in the painting, behind the cast. It is left out where the page hides it.
+function houseRule(ctx: CanvasRenderingContext2D, sign: HTMLElement) {
+  if (!sign.offsetWidth) return
+  const around = sign.getBoundingClientRect()
+  // From the sign's own layout to the page: the same tilt, about the same middle.
+  const place = new DOMMatrix()
+    .translate(around.x + around.width / 2, around.y + around.height / 2)
+    .multiply(new DOMMatrix(getComputedStyle(sign).transform))
+    .translate(-sign.offsetWidth / 2, -sign.offsetHeight / 2)
+  const back = place.inverse()
+  const local = (x: number, y: number) => back.transformPoint({ x, y })
+  ctx.save()
+  ctx.transform(place.a, place.b, place.c, place.d, place.e, place.f)
+  for (const part of sign.children) panel(ctx, part as HTMLElement)
+  letters(ctx, sign, local)
+  // The line through the forbidden word. Its scale is nought until the boss has been thrown.
+  const word = sign.querySelector<HTMLElement>('.dont')!
+  const strike = getComputedStyle(word, '::after')
+  const box = word.getBoundingClientRect()
+  const middle = local(box.x + box.width / 2, box.y + box.height / 2)
+  const width = parseFloat(strike.width)
+  const height = parseFloat(strike.height)
+  ctx.translate(
+    middle.x - word.offsetWidth / 2 + parseFloat(strike.left) + width / 2,
+    middle.y - word.offsetHeight / 2 + parseFloat(strike.top) + height / 2,
+  )
+  const turn = new DOMMatrix(strike.transform)
+  ctx.transform(turn.a, turn.b, turn.c, turn.d, turn.e, turn.f)
+  ctx.fillStyle = strike.backgroundColor
+  ctx.beginPath()
+  ctx.roundRect(-width / 2, -height / 2, width, height, height / 2)
+  ctx.fill()
+  ctx.restore()
+}
+
 // Frame only the stage artwork and the transparent 3D cast. Never capture the tab.
 function compose(
   output: HTMLCanvasElement,
-  stage: HTMLImageElement,
+  first: HTMLImageElement,
+  painting: () => Promise<HTMLImageElement>,
   canvas: HTMLCanvasElement,
   castBounds?: () => DOMRect | undefined,
 ) {
   const ctx = output.getContext('2d', { alpha: false })!
-  const mark = document.querySelector<HTMLImageElement>('.wordmark img')!
+  const stage = canvas.closest<HTMLElement>('.scene')!
+  const wordmark = document.querySelector<HTMLElement>('.wordmark')!
+  const mark = wordmark.querySelector('img')!
+  const sign = stage.querySelector<HTMLElement>('.sign')!
   const title = document.querySelector<HTMLElement>('.intro h1')!
   const seat = document.querySelector<HTMLElement>('.intro .cta')!
+  let backdrop = first
   let left = 0
   let top = 0
   let right = 1
   let bottom = 1
   return () => {
+    // The sun may move while recording. Take the new painting when it is ready.
+    void painting().then(
+      (next) => {
+        backdrop = next
+      },
+      () => {},
+    )
     const scene = stage.getBoundingClientRect()
     if (!scene.width || !scene.height || canvas.hidden) return
     const frame = canvas.getBoundingClientRect()
@@ -42,7 +147,7 @@ function compose(
     const scale = output.width / (scene.width * zoom)
     const x = (output.width - (left + right) * scene.width * scale) / 2
     const y = (output.height - (top + bottom) * scene.height * scale) / 2
-    ctx.fillStyle = '#fbf0d9'
+    ctx.fillStyle = getComputedStyle(document.body).backgroundColor
     ctx.fillRect(0, 0, output.width, output.height)
     // Recreate only the three landing surfaces. The page and other windows stay private.
     if (zoom > 1.001) {
@@ -60,34 +165,28 @@ function compose(
       }
       ctx.globalAlpha = visibility(logo)
       if (mark.naturalWidth) ctx.drawImage(mark, logo.x, logo.y, logo.width, logo.height)
+      ctx.globalAlpha = visibility(wordmark.getBoundingClientRect())
+      letters(ctx, wordmark)
       ctx.globalAlpha = visibility(heading)
-      const stacked = matchMedia('(max-width:800px)').matches
-      const size = parseFloat(getComputedStyle(title).fontSize)
-      ctx.font = size + 'px "Londrina Solid",sans-serif'
-      ctx.textAlign = stacked ? 'center' : 'left'
-      const start = stacked ? heading.left + heading.width / 2 : heading.left
-      ctx.fillStyle = '#193f39'
-      ctx.fillText("PLEASE DON'T", start, heading.top + size * 0.84, heading.width)
-      if (!stacked) ctx.fillText('THROW', start, heading.top + size * 1.77, heading.width)
-      ctx.fillStyle = '#ac3021'
-      if (!stacked) ctx.font = size * 1.28 + 'px "Londrina Solid",sans-serif'
-      ctx.fillText(
-        stacked ? 'THROW THE BOSS.' : 'THE BOSS.',
-        start,
-        heading.bottom - size * 0.12,
-        heading.width,
-      )
+      letters(ctx, title)
       ctx.globalAlpha = visibility(cta)
+      const button = getComputedStyle(seat)
       ctx.beginPath()
-      ctx.roundRect(cta.x, cta.y, cta.width, cta.height, 2)
+      ctx.roundRect(cta.x, cta.y, cta.width, cta.height, cta.height * 0.2)
+      ctx.fillStyle = button.backgroundColor
       ctx.fill()
-      ctx.fillStyle = '#fbf0d9'
-      ctx.textAlign = 'center'
-      ctx.font = '700 ' + getComputedStyle(seat).fontSize + ' "Courier Prime",sans-serif'
-      ctx.fillText('Make a puppet', cta.x + cta.width / 2, cta.y + cta.height * 0.61)
+      ctx.lineWidth = parseFloat(button.borderTopWidth)
+      ctx.strokeStyle = button.borderTopColor
+      ctx.stroke()
+      letters(ctx, seat)
       ctx.restore()
     }
-    ctx.drawImage(stage, x, y, scene.width * scale, scene.height * scale)
+    ctx.drawImage(backdrop, x, y, scene.width * scale, scene.height * scale)
+    ctx.save()
+    ctx.translate(x - scene.left * scale, y - scene.top * scale)
+    ctx.scale(scale, scale)
+    houseRule(ctx, sign)
+    ctx.restore()
     ctx.drawImage(
       canvas,
       x + (frame.left - scene.left) * scale,
@@ -106,7 +205,7 @@ function preview(clip: File) {
   dialog.innerHTML = `<div class="clip-row"><h2 id="clip-heading">Your clip</h2>
     <form method="dialog"><button aria-label="Close preview" autofocus>Close</button></form></div>
     <video controls autoplay loop muted playsinline aria-label="Your recorded performance"></video>
-    <div class="clip-row"><a class="cta">Save video</a><button hidden>Share</button></div>
+    <div class="clip-row"><a class="btn">Save video</a><button hidden>Share</button></div>
     <p role="status" hidden></p>`
   const video = dialog.querySelector('video')!
   const save = dialog.querySelector('a')!
@@ -121,7 +220,7 @@ function preview(clip: File) {
   video.src = url
   save.href = url
   save.download = clip.name
-  const data = { files: [clip], title: 'Naive Art Mation' }
+  const data = { files: [clip], title: 'Naiveit' }
   if (navigator.share && navigator.canShare?.(data)) {
     share.hidden = false
     share.addEventListener('click', async () => {
@@ -147,10 +246,10 @@ function preview(clip: File) {
 export function bindRecording(
   canvas: HTMLCanvasElement,
   host: HTMLElement,
+  painting: () => Promise<HTMLImageElement>,
   castBounds?: () => DOMRect | undefined,
 ): void {
-  const backdrop = document.querySelector<HTMLImageElement>('.scene img:first-child')
-  if (!backdrop || !window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) {
     host.hidden = true
     return
   }
@@ -164,19 +263,24 @@ export function bindRecording(
   const button = document.createElement('button')
   button.type = 'button'
   button.title = 'Record up to 12 seconds of silent puppet theatre'
-  button.textContent = 'Record'
+  button.textContent = 'Record a clip'
   const notice = document.createElement('span')
   notice.setAttribute('role', 'status')
   notice.hidden = true
   host.append(button, notice)
 
   let stopRecording: (() => void) | undefined
-  function start() {
+  let starting = false
+  async function start() {
+    if (starting) return
+    starting = true
     notice.hidden = true
+    const backdrop = await painting().catch(() => undefined)
+    starting = false
     const output = document.createElement('canvas')
     output.width = 1080
     output.height = 720
-    const draw = compose(output, backdrop!, canvas, castBounds)
+    let draw: () => void
     const events = new AbortController()
     const { signal } = events
     let stream: MediaStream | undefined
@@ -189,7 +293,7 @@ export function bindRecording(
       window.clearInterval(frame)
       window.clearTimeout(timeout)
       stream?.getTracks().forEach((track) => track.stop())
-      button.textContent = 'Record'
+      button.textContent = 'Record a clip'
       button.disabled = false
       button.removeAttribute('data-active')
       stopRecording = undefined
@@ -202,6 +306,7 @@ export function bindRecording(
 
     try {
       if (!backdrop?.naturalWidth) throw Error('Stage image is not ready')
+      draw = compose(output, backdrop, painting, canvas, castBounds)
       stream = output.captureStream(fps)
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4_000_000 })
       const chunks: Blob[] = []
@@ -211,7 +316,7 @@ export function bindRecording(
       recorder.addEventListener('error', () => finish())
       recorder.addEventListener('stop', () => {
         const type = (chunks[0]?.type || recorder.mimeType).split(';')[0]
-        finish(new File(chunks, 'naive-art-mation.' + (type === 'video/mp4' ? 'mp4' : 'webm'), { type }))
+        finish(new File(chunks, 'naiveit.' + (type === 'video/mp4' ? 'mp4' : 'webm'), { type }))
       })
       const stop = () => {
         if (recorder.state === 'inactive') return
@@ -245,5 +350,5 @@ export function bindRecording(
       finish()
     }
   }
-  button.addEventListener('click', () => (stopRecording ? stopRecording() : start()))
+  button.addEventListener('click', () => (stopRecording ? stopRecording() : void start()))
 }
