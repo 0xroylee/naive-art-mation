@@ -9,9 +9,7 @@ try {
   const { version, license, type, engines } = manifest
   const name = 'naivemation'
   const dependencies = Object.fromEntries(
-    Object.entries(manifest.dependencies).filter(
-      ([, spec]) => !spec.startsWith('workspace:'),
-    ),
+    Object.entries(manifest.dependencies).filter(([, spec]) => !spec.startsWith('workspace:')),
   )
   const pkg = {
     name,
@@ -53,6 +51,10 @@ try {
         !/^\.env(?:\.|$)/.test(basename(file)),
     })
   }
+  writeFileSync(
+    join(stage, 'packages/cli/package.json'),
+    JSON.stringify({ ...manifest, dependencies }, null, 2),
+  )
   const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', process.cwd()], {
     cwd: stage,
     stdout: 'inherit',
