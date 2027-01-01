@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { execFileSync } from 'node:child_process'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -12,7 +13,11 @@ test('bare create copies the editable skit with its own tools and skills', (t) =
   for (const file of [
     'index.html',
     'src/main.ts',
+    'src/recipe.ts',
+    'src/paint.ts',
+    'src/counter.ts',
     'src/script.ts',
+    'src/story.ts',
     'src/stage.ts',
     'art/clerk.sculta',
     'art/cup.sculta',
@@ -21,6 +26,11 @@ test('bare create copies the editable skit with its own tools and skills', (t) =
     'tests/playtest.ts',
   ]) {
     assert.deepEqual(readFileSync(join(cwd, file)), readFileSync(join('examples/skit', file)), file)
+  }
+  for (const action of ['acting.remix', 'capture.share']) {
+    const row = execFileSync(process.execPath, ['scripts/context.mjs', action], { cwd, encoding: 'utf8' })
+    assert.ok(row.includes('| ' + action + ' |'))
+    assert.ok(row.includes('src/recipe.ts'))
   }
   const manifest = json(join(cwd, 'package.json'))
   assert.equal(manifest.wgl.project, 'story')

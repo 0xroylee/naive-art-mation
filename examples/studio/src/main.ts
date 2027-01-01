@@ -1,15 +1,7 @@
-import {
-  Color,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-  type Object3D,
-} from 'three'
+import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadBiped, extras, readRecipe, sizes, slots, wardrobe, type Action } from './character'
+import { paintCast } from './paint'
 import { bindKen } from './motion'
 import { createEnvironment } from './environment'
 
@@ -25,36 +17,6 @@ const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
 const kenCues = { Rest: 0, Glance: 1100, Feint: 2200, Release: 3000, Sneeze: 3900, Recovery: 5450 }
 const duration = 6000
-const grain = { value: 1 }
-
-function finish(model: Object3D) {
-  const materials = new Set<MeshStandardMaterial>()
-  model.traverse((node) => {
-    if (!(node instanceof Mesh)) return
-    node.castShadow = true
-    node.receiveShadow = true
-    for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-      if (!(material instanceof MeshStandardMaterial) || materials.has(material)) continue
-      materials.add(material)
-      material.onBeforeCompile = (shader) => {
-        shader.uniforms.woodStrength = grain
-        shader.vertexShader =
-          'varying vec3 timber;\n' +
-          shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n timber=position;')
-        shader.fragmentShader =
-          'varying vec3 timber; uniform float woodStrength;\n' +
-          shader.fragmentShader.replace(
-            '#include <color_fragment>',
-            `#include <color_fragment>
-          float vein=timber.x * 450.0 + 2.4*sin(timber.y*17.0 + timber.z*32.0) + sin(timber.x*105.0);
-          float ripple = sin(vein) + .55*sin(vein*2.12 + timber.y*34.0);
-          float pores = fract(sin(dot(floor(timber*310.0), vec3(13.,71.,19.))) * 2017.0);
-          diffuseColor.rgb *= 1.0 + woodStrength * (0.046*ripple + 0.065*(pores-.5));`,
-          )
-      }
-    }
-  })
-}
 
 async function mount() {
   if (query.has('sheet') || query.has('compare')) {
@@ -105,7 +67,7 @@ async function mount() {
   const model =
     biped?.model ?? (await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/ken.glb')).scene
   scene.add(model)
-  if (!biped) finish(model)
+  const kenGrain = biped ? null : paintCast(model)
   const ken = biped ? null : bindKen(model)
   const pelvis = biped ? model.getObjectByName('pelvis') : undefined
   const timeline = input('time')
@@ -174,7 +136,7 @@ async function mount() {
       setLight(preset.value, Number(elevation.value))
       lastLight = lightKey
     }
-    grain.value = input('grain').checked ? 1 : 0
+    kenGrain?.(input('grain').checked)
     if (biped) {
       biped.pose(
         ms,

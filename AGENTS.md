@@ -19,7 +19,7 @@ Follow the named source and check. Reuse unchanged context. Skip dependencies, b
 
 ## Character creation
 
-Use [character-direction](skills/character-direction/SKILL.md) for cast work. Start with a scoped brief, the reference lineup and selected entries from the [studio manifest](examples/studio/src/manifest.json). Review a single contact sheet before integrating animation. Keep the same builder through corrections.
+Use [character-direction](skills/character-direction/SKILL.md) for cast work. Start with a scoped brief, the reference lineup and selected entries from the [studio manifest](examples/studio/src/manifest.json). Follow the [cast review](docs/art-direction.md) before integrating animation or changing the visual baseline. Keep the same builder through corrections.
 
 ## Checks
 

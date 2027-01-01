@@ -3,20 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The handoff · Web Game Lab</title>
+    <title>The Handoff · Naive Art Mation</title>
   </head>
   <body>
     <main id="skit" data-phase="loading">
-      <header><h1>The handoff</h1></header>
+      <header><h1>The Handoff</h1></header>
       <canvas aria-label="A clerk waits behind a counter with a cup"></canvas>
       <footer>
+        <p id="notice" hidden></p>
         <p role="status">Getting the scene ready…</p>
         <div class="controls">
           <button type="button" id="play" disabled>Start</button>
+          <button type="button" id="remix" aria-haspopup="dialog" hidden>Remix</button>
           <button type="button" id="save" hidden>Save still</button>
         </div>
       </footer>
     </main>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <button type="button" id="close" aria-label="Close remix">×</button>
+      <h2 id="editor-title">Remix the scene</h2>
+      <div class="settings">
+        <svg id="swatch" aria-hidden="true" viewBox="0 0 46 112">
+          <path fill="currentColor" d="M4 1L43 3L34 24L14 23Z M15 25L33 26L42 92L24 110L5 94Z"/>
+          <path fill="#fff" opacity=".24" d="M4 1L16 2L19 22L14 23Z M15 25L19 25L12 96L5 94Z"/>
+          <path fill="#321610" opacity=".3" d="M26 26H33L42 92L24 110L34 91Z M14 23L34 24L35 30L15 28Z"/>
+        </svg>
+        <label>Tie color
+          <select id="tie">
+            <option value="vermilion">Vermilion</option>
+            <option value="indigo">Indigo</option>
+          </select>
+        </label>
+        <label>Eye cue
+          <select id="cue">
+            <option value="early">Early</option>
+            <option value="normal">Original</option>
+            <option value="late">Late</option>
+          </select>
+        </label>
+      </div>
+      <button type="button" id="apply">Play remix</button>
+      <div class="controls">
+        <button type="button" id="copy-link">Copy link</button>
+        <button type="button" id="copy-recipe">Copy recipe</button>
+      </div>
+      <p id="feedback" aria-live="polite"></p>
+      <input id="manual" readonly hidden aria-label="Select and copy"/>
+      <nav id="arcade" aria-label="Arcade"></nav>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
