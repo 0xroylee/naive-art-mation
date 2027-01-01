@@ -2,9 +2,12 @@ name: Publish puppet theatre
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths:
       - "site/**"
+      - "!site/**/*.md"
+      - "site/BRAND.md"
+      - "LICENSE"
       - "examples/meadow/**"
       - "examples/flair/**"
       - "DESIGN.md"
@@ -17,8 +20,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref == 'refs/heads/develop' }}
 
 jobs:
   build:
@@ -31,16 +34,36 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Restore an identical tested site
+        id: site
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache@v6
+        with:
+          path: site/dist
+          key: theatre-v1-${{ runner.os }}-${{ hashFiles('site/**', 'examples/studio/src/**', 'examples/studio/art/**', 'examples/meadow/**', 'examples/flair/**', 'LICENSE', 'DESIGN.md', '.github/workflows/pages.yml') }}
       - uses: oven-sh/setup-bun@v2
+        if: steps.site.outputs.cache-hit != 'true'
         with:
           bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-      - run: bun test ./play.test.ts ./light.test.ts ./design.test.ts
+      - uses: actions/cache@v6
+        if: steps.site.outputs.cache-hit != 'true'
+        with:
+          path: ~/.bun/install/cache
+          key: theatre-bun-${{ runner.os }}-${{ hashFiles('site/bun.lock') }}
+          restore-keys: theatre-bun-${{ runner.os }}-
+      - name: Check site interactions and design constraints
+        if: steps.site.outputs.cache-hit != 'true'
+        run: |
+          bun install --frozen-lockfile
+          bun test ./play.test.ts ./light.test.ts ./design.test.ts
       - run: bun run build
+        if: github.ref == 'refs/heads/main' && steps.site.outputs.cache-hit != 'true'
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
         with:
           path: site/dist
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
