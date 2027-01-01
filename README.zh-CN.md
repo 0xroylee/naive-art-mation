@@ -1,12 +1,14 @@
 # Naive Art Mation
 
+一个基于 Bun 的移动端竖屏 3D 木偶小游戏工具包与示例合集。可以生成独立的 Three.js 项目、通过局域网二维码在手机上试玩、用 Playwright 做构图与触控测试，或交由 Codex 和 Claude Code 协作修改。
+
 **留意店员的眼神。你会在什么时候递上茶杯？**
 
 [![左边的彩绘木偶店员接住了茶杯，右边的店员被茶水洒了一身](examples/skit/booth.png)](#快速开始)
 
-[在手机上试玩](#快速开始) · [构建剧场](#构建剧场) · [对照角色造型](docs/art-direction.md) · [用智能体修改游戏](#用智能体修改游戏) · [English](README.md)
+[安装](#安装) · [在手机上试玩](#快速开始) · [FREEZE 竖屏游戏](#freeze-竖屏游戏) · [用智能体修改游戏](#用智能体修改游戏) · [构建剧场](#构建剧场) · [English](README.md)
 
-《递杯子》是一出能玩的无声木偶剧。[Sculta](examples/skit/art/clerk.sculta) 用一层层截面塑出店员的身形。[Three.js](examples/skit/src/stage.ts) 转动他的手腕，让手正好握住杯把。茶洒出来时，沾了茶渍的领带会在原位替换干净的领带。
+《递杯子》是默认的示例短剧，一出能玩的无声木偶剧。[Sculta](examples/skit/art/clerk.sculta)（用文本描述参数化三维模型的格式）用一层层截面塑出店员的身形。[Three.js](examples/skit/src/stage.ts) 转动他的手腕，让手正好握住杯把。茶洒出来时，沾了茶渍的领带会在原位替换干净的领带。
 
 两种结局都能打开 **Remix**。只改 **Eye cue**，在同一时刻递杯子，看看会发生什么。
 
@@ -17,23 +19,48 @@
 
 **Copy link** 把时机和领带颜色分享给朋友，朋友可以自己决定什么时候递杯子。**Copy recipe** 可以复制[可编辑的参数](examples/skit/README.md#remix-a-round)，例如 `{"v":1,"tie":"indigo","cue":"late"}`。
 
-本仓库包含两套创作工具。下方介绍 Web Game Lab 的 Sculta 短剧。制作竖屏游戏时，在仓库根目录安装依赖后运行 `bun run dev` 试玩 FREEZE，运行 `bun run studio` 预览角色动作。用 `bun run nam create ../my-game` 生成独立项目。详见 [nam 指南](docs/portrait.md)。
+## 选择创作路线
+
+本仓库在一个 Bun 工作区里包含两套创作工具，开始前按需求二选一：
+
+| 路线 | 命令行 | 适合场景 | 美术管线 | 入口 |
+| --- | --- | --- | --- | --- |
+| **Web Game Lab**（默认） | `wgl` | 3D 雕刻木偶短剧（如《递杯子》）与 2D/3D Chomp! 追逐小游戏，内置手机扫码预览和智能体技能 | `.sculta` 参数化 3D 模型、GLB、SVG、PNG | [快速开始](#快速开始) |
+| **FREEZE 竖屏引擎** | `nam` | 基于无动画骨骼人偶、时间戳动作表、动作预览台和 500 KB gzip 体积预算的竖屏 3D 游戏 | Blender + MPFB（MakeHuman）`.glb` 模型 | [FREEZE 竖屏游戏](#freeze-竖屏游戏) |
 
 ## 安装
 
-准备好 [Bun](https://bun.sh/) 1.4.4 和 [Node.js](https://nodejs.org/) 22.18 及以上版本或 24 LTS。还没有本地副本时，先[克隆仓库](examples/README.zh-CN.md#准备工作)。在 `naive-art-mation` 根目录运行以下命令，安装依赖并把 `wgl` 加入当前终端的 PATH。
+### 环境要求
+
+- **必需：** [Bun](https://bun.sh/) 1.4.4 及以上版本，以及 [Node.js](https://nodejs.org/) 22.18+ 或 24 LTS（供 Vite 和 Playwright 工具链使用）。
+- **可选：** Playwright 浏览器（`wgl browsers` 或 `bunx playwright install chromium`，用于自动试玩）、FFmpeg（用于导出 1080 × 1920 竖屏 MP4）、[uv](https://docs.astral.sh/uv/) 与 Python 3（用于[构建剧场](#构建剧场)），以及 Blender 5.3 + MPFB 2.0.18（仅在重新导出 FREEZE 骨骼角色时需要）。
+
+### 克隆并安装依赖
 
 ```sh
+git clone https://github.com/0xroylee/naive-art-mation.git
+cd naive-art-mation
 bun install --frozen-lockfile
-export PATH="$PWD/bin:$PATH"
+```
+
+### 安装 `wgl` 命令（Web Game Lab）
+
+推荐全局安装 `wgl`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
+
+```sh
+bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
 wgl --help
 ```
 
-命令列表的开头应该是 `wgl init` 和 `wgl create`。换了终端后，请参考 [PATH 设置和全局安装](examples/README.zh-CN.md#终端找不到-wgl)。
+请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `wgl init` 和 `wgl create`。
+
+如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naive-art-mation/bin/wgl`，或在仓库根目录运行 `bun run wgl -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-wgl)。
+
+使用 **FREEZE 竖屏引擎**无需配置 `PATH`，在仓库根目录运行 `bun run nam help` 即可。
 
 ## 快速开始
 
-完成[安装](#安装)后，在同一个终端里创建一个与工具包并列的 `handoff` 目录。如果目录已存在，请确保它是空的。
+完成[安装](#安装)后，在与工具包并列的位置创建一个新的 `handoff` 目录。目标目录必须为空。
 
 ```sh
 wgl create ../handoff &&
@@ -45,44 +72,44 @@ wgl create ../handoff &&
 
 分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `wgl dev`。
 
-## 构建剧场
+## FREEZE 竖屏游戏
 
-完成[安装](#安装)后，在仓库根目录构建五个场景。剧集字体需要 [uv](https://docs.astral.sh/uv/)，本地服务器使用 Python 3。观众只需要浏览器。
+FREEZE 是一个独立的竖屏 3D 游戏模板：守卫转头时按住前进，画面变暗时松手躲避。
+
+在仓库根目录可直接试玩，也可以生成独立项目：
 
 ```sh
-(
-  set -e
-  for scene in skit studio elevator episode show; do
-    (cd "examples/$scene" && bun install --no-save && bun run build)
-  done
-  bun scripts/site.ts
-  python3 -m http.server --bind 127.0.0.1 --directory dist 8000
-)
+# 在当前仓库中试玩 FREEZE
+bun run dev        # 试玩游戏
+bun run studio     # 动作预览台（另开终端运行）
+
+# 或生成独立项目
+bun run nam create ../my-game
+cd ../my-game
+bun run dev
 ```
 
-在本机打开[递杯子](http://127.0.0.1:8000/skit/)或[靛蓝领带、延迟眼神提示版](http://127.0.0.1:8000/skit/#v1.indigo.late)。在完整剧场中，**Remix** 可以通往角色工作室、电梯、灯笼剧集和[借来的光](examples/show/README.md)。单独生成的短剧也可以独立运行。
-
-## 制作木偶
-
-用 `wgl cast list` 查看角色，运行 `wgl character create postie --base courier` 创建邮差。进入新目录后，运行 `wgl character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)。
-
-要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
+在游戏目录运行 `bun run verify` 检查角色模型、体积预算、对比度和 Playwright 触控流程。详见 [nam 指南](docs/portrait.md)（英文）。
 
 ## 用智能体修改游戏
 
-`wgl create` 会把 [web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `wgl init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成自己的仓库绝对路径并选择两个技能。技能只提供指引，请另行[安装工具包](#安装)并运行 `wgl --help` 检查命令。
+`wgl create` 会把 [web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `wgl init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成仓库绝对路径并选择两个技能。
 
-停止预览，留在 `handoff` 目录。在当前终端启动 `codex` 或 `claude`。使用 Codex 时，在请求开头加上 `$web-game-lab`。使用 Claude Code 时，加上 `/web-game-lab`。
+由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `wgl`，或在提示中提供绝对路径 `/path/to/naive-art-mation/bin/wgl`。技能只提供指引，执行仍依赖本地 CLI。
+
+停止预览，留在 `handoff` 目录，启动 `codex` 或 `claude`。使用 Codex 时在请求开头加上 `$web-game-lab`，使用 Claude Code 时加上 `/web-game-lab`。
 
 > 试试 #v1.indigo.late。让杯把和手的位置保持对齐。在两种手机屏幕宽度下展示眼神提示和两种结局。
 
 建模前，在 Codex 中使用 `$character-direction`，在 Claude Code 中使用 `/character-direction`。角色和茶杯模型在 `art/`，关节和握杯位置在 `src/stage.ts`，动作时序在 `src/script.ts`。
 
+如果要用智能体修改 **FREEZE（`nam`）** 游戏，请让智能体先读 [AGENTS.md](AGENTS.md) 和 [portrait 指南](docs/portrait.md)。
+
 Web Game Lab 无需注册账号。所用智能体的额度限制和费用仍然适用。
 
 ## 测试与导出
 
-在游戏目录里运行以下命令。浏览器只需安装一次。
+在 `wgl` 游戏目录里运行以下命令。浏览器只需安装一次。
 
 ```sh
 wgl browsers
@@ -95,9 +122,32 @@ wgl critique
 
 运行 `wgl build` 静态导出，然后通过 HTTP 提供 `dist/` 里的文件。安装 FFmpeg 后，运行 `wgl film --take handoff --out handoff.mp4` 将顺利递杯的结局导出为 1080 × 1920 竖屏短片。用 `--take spill` 可以导出茶洒出来的结局。
 
+## 制作木偶
+
+用 `wgl cast list` 查看现有角色，用 `wgl parts list` 查看可调部件。运行 `wgl character create postie --base courier` 创建邮差，进入新目录后运行 `wgl character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)和[造型对照](docs/art-direction.md)。
+
+要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
+
+## 构建剧场
+
+完成[安装](#安装)后，在仓库根目录构建六个场景。剧集字体需要 [uv](https://docs.astral.sh/uv/)，本地服务器使用 Python 3。观众只需要浏览器。
+
+```sh
+(
+  set -e
+  for scene in skit studio elevator episode show flair; do
+    (cd "examples/$scene" && bun install --no-save && bun run build)
+  done
+  bun scripts/site.ts
+  python3 -m http.server --bind 127.0.0.1 --directory dist 8000
+)
+```
+
+在本机打开[递杯子](http://127.0.0.1:8000/skit/)或[靛蓝领带、延迟眼神提示版](http://127.0.0.1:8000/skit/#v1.indigo.late)。在完整剧场中，**Remix** 可以通往角色工作室、电梯、灯笼剧集和[借来的光](examples/show/README.md)。单独生成的短剧也可以独立运行。
+
 ## 文档
 
-[指南目录](docs/README.md#中文指南) · [三维示例](examples/README.zh-CN.md#试试立体小蜜蜂) · [素材格式](examples/README.zh-CN.md#使用自己的素材) · [常见问题](examples/README.zh-CN.md#预览与测试排错)
+[指南目录](docs/README.md#中文指南) · [竖屏游戏指南（英文）](docs/portrait.md) · [三维示例](examples/README.zh-CN.md#试试立体小蜜蜂) · [素材格式](examples/README.zh-CN.md#使用自己的素材) · [常见问题](examples/README.zh-CN.md#预览与测试排错)
 
 ## 致谢
 
@@ -116,7 +166,7 @@ bun run check
 bun run test:e2e
 ```
 
-第一条命令运行 Oxlint、Biome、类型检查、Chomp! 构建和单元测试。第二条命令在临时目录里创建默认短剧和两个 Chomp! 版本，验证浏览器操作和二维码预览。[构建剧场](#构建剧场)后，运行 `bun test --timeout 180000 ./tests/site.e2e.mjs` 验证完整站点。[工作区说明](examples/README.zh-CN.md#开发工具包)
+第一条命令运行 Oxlint、Biome、类型检查、两套模板构建和单元测试。第二条命令验证短剧、两个 Chomp! 版本、二维码预览和 FREEZE 触控流程。[构建剧场](#构建剧场)后，运行 `bun test --timeout 180000 ./tests/site.e2e.mjs` 验证完整站点。[工作区说明](examples/README.zh-CN.md#开发工具包)
 
 ## 许可证
 

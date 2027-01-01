@@ -4,11 +4,10 @@
 
 ## 准备工作
 
-安装 [Bun](https://bun.sh/) 1.4.4 和 [Node.js](https://nodejs.org/) 22.18 及以上版本或 24 LTS。如果你有仓库的访问权限，需要克隆代码，请在存放项目的目录里运行以下命令。
+安装 [Bun](https://bun.sh/) 1.4.4 及以上版本和 [Node.js](https://nodejs.org/) 22.18+ 或 24 LTS，然后在存放项目的目录里克隆仓库：
 
 ```sh
-owner=https://github.com/0xroylee
-git clone "$owner/naive-art-mation.git"
+git clone https://github.com/0xroylee/naive-art-mation.git
 cd naive-art-mation
 ```
 
@@ -16,14 +15,21 @@ cd naive-art-mation
 
 ### 终端找不到 wgl
 
-安装步骤里的 PATH 只对当前终端生效。打开新终端后，先在**工具包根目录**运行以下命令，再回到游戏目录。
+推荐全局安装，这样在新建终端和无状态智能体 shell 中都能直接找到 `wgl`。在**工具包根目录**运行以下命令，并确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已加入 `PATH`：
+
+```sh
+bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
+wgl --help
+```
+
+如果只想在当前单个交互终端里临时使用，先在**工具包根目录**运行以下命令，再回到游戏目录：
 
 ```sh
 export PATH="$PWD/bin:$PATH"
 wgl --help
 ```
 
-如需全局安装，在工具包根目录运行 `bun run pack:cli`，再运行 `bun add -g ./web-game-lab-0.2.0.tgz`。请确认 Bun 的全局可执行文件目录已加入 PATH。
+也可以直接用绝对路径 `/path/to/naive-art-mation/bin/wgl` 运行，不修改 `PATH`。
 
 在其他工作区使用技能时，先在目标目录执行 `wgl init`，再重启智能体。命令会在 `.agents/skills/` 和 `.claude/skills/` 下安装技能文件。如果已有的同名技能内容不同，命令会停止并保留原文件。
 
