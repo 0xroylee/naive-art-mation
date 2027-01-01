@@ -13,25 +13,51 @@ const directions: Record<string, string> = {
   performance: 'Someone forgot to dust the stage.',
   reset: 'Nothing happened. Understood?',
 }
+const chosen: Record<string, string> = {
+  dress: 'The courier would like his cap back.',
+  light: 'Someone has moved the sun again.',
+  make: 'A new colleague? Nobody told us.',
+}
 type Cue = { index: number; state: string; hanging: boolean; seated: boolean; tossed?: boolean }
+function tally(output: HTMLOutputElement, total: number) {
+  output.value = String(total).padStart(3, '0')
+}
 export function bindCommentary(canvas: HTMLCanvasElement, controls: HTMLFieldSetElement) {
   const line = document.querySelector<HTMLElement>('#play-hint')!
-  const title = document.querySelector('h1')!
-  const count = document.querySelector('output')!
-  const whiskers = document.querySelector<HTMLButtonElement>('#whiskers')!
-  whiskers.disabled = false
-  whiskers.addEventListener('click', () => document.querySelectorAll<HTMLButtonElement>('.puppet')[2].click())
+  const sign = document.querySelector('.sign')!
+  const tosses = document.querySelector<HTMLOutputElement>('#tosses')!
+  const catches = document.querySelector<HTMLOutputElement>('#catches')!
+  const toss = document.querySelector<HTMLButtonElement>('#toss')!
+  toss.disabled = false
+  toss.addEventListener('click', () => document.querySelectorAll<HTMLButtonElement>('.puppet')[2].click())
   let throws = 0
+  let saves = 0
   let speaker = -1
+  let caught = -1
   function say(text: string) {
-    line.textContent = '[ ' + text + ' ]'
+    if (line.textContent !== text) line.textContent = text
   }
+  document.addEventListener('verb', (event) => {
+    const text = chosen[(event as CustomEvent<string>).detail]
+    if (text) say(text)
+  })
+  document.addEventListener('light', (event) => {
+    const { night } = (event as CustomEvent<{ night: boolean }>).detail
+    say(night ? 'Overtime. Again.' : chosen.light)
+  })
   canvas.addEventListener('cue', (event) => {
     const { index, state, hanging, seated, tossed: didThrow } = (event as CustomEvent<Cue>).detail
     if (state === 'tapped') say(tapped[index])
+    if (state === 'caught') {
+      caught = index
+      tally(catches, ++saves)
+      say('A safe pair of hands.')
+    }
     if (state === 'held') {
       speaker = index
-      say(held[index])
+      // A catch keeps its own line while he is still in the hand.
+      if (caught !== index) say(held[index])
+      caught = -1
     }
     if (state === 'released') {
       if (!didThrow) {
@@ -39,9 +65,8 @@ export function bindCommentary(canvas: HTMLCanvasElement, controls: HTMLFieldSet
         return
       }
       if (index === 2) {
-        throws++
-        title.classList.add('disobeyed')
-        count.value = String(throws).padStart(3, '0')
+        tally(tosses, ++throws)
+        sign.classList.add('disobeyed')
         say(
           throws === 1
             ? 'That was the one rule.'
@@ -64,9 +89,11 @@ export function bindCommentary(canvas: HTMLCanvasElement, controls: HTMLFieldSet
     if (!action) return
     speaker = -1
     if (action === 'reset') {
-      throws = 0
-      count.value = '000'
-      title.classList.remove('disobeyed')
+      throws = saves = 0
+      caught = -1
+      tally(tosses, 0)
+      tally(catches, 0)
+      sign.classList.remove('disobeyed')
     }
     say(directions[action])
   })

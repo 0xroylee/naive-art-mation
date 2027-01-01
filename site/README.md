@@ -1,4 +1,4 @@
-# Naive Art Mation website
+# Naiveit website
 
 Run these commands from this directory with Bun. The website has its own lockfile. It uses the editable Studio models and rig from the same checkout.
 
@@ -7,24 +7,39 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Run `bun run build` for a static site in `dist/`. All assets use relative paths. Preview with `bunx vite preview`. The [Pages workflow](../.github/workflows/pages.yml) deploys this directory to [the live theatre](https://0xroylee.github.io/naive-art-mation/) when the website or its Studio inputs change on main.
+Run `bun run build` for a static site in `dist/`. All assets use relative paths. Preview with `bunx vite preview`. The [Pages workflow](../.github/workflows/pages.yml) deploys this directory to [the live theatre](https://0xroylee.github.io/naiveit/) when the website or its Studio inputs change on main.
+
+## Six things to try
+
+The page is a painted hillside with three puppets and six buttons under the headline. Each button shows one panel.
+
+1. Animate: Bow, Walk, Offer, Surprise and Reset.
+2. Dress: take the cap, satchel or parcel off the attendant or the courier, or swap a face, hair or coat. The chips come from the Studio's wardrobe data, limited to the parts the theatre loads (see `stage.ts`). The boss is a single carving.
+3. Move: a card for each gesture.
+4. Throw: a button that throws the boss, with counts of boss tosses and catches.
+5. Light: morning, noon, sunset and moon. The painted sun and the light on the wood follow the same number.
+6. Make: prompts for setup, a new character and a new hat.
 
 ## Pick up the cast
 
-Click the moustache in the headline to break the house rule. The counter tracks each boss toss until Reset. Tap a head or a coat to get a reaction. Hold for 140 ms or pull up to lift a puppet. Swing it across the stage, let go gently or flick to throw. Catch it again in midair. Drag sideways across the backdrop to turn the cast. Keyboard users can focus a puppet and press Enter or Space to toss it. Reset restores the lineup.
+The sign in the painting asks you not to throw the boss. Once you do, the word "don't" is struck out. The counter tracks each boss toss until Reset. Tap a head or a coat to get a reaction. Hold for 140 ms or pull up to lift a puppet. Swing it across the stage, let go gently or flick to throw. Press a puppet that is still in the air, or focus it and press Enter or Space, and that counts as a catch. Drag sideways across the backdrop to turn the cast. Keyboard users can focus a puppet and press Enter or Space to toss it. Reset restores the lineup. It leaves the clothes as you chose them.
 
 Try the logo, the headline and the Make a puppet button as landing spots. A loose puppet turns toward its mark, walks back, then turns to face the audience. The physics runs in stage units and uses the existing Studio joints.
 
-Record captures up to 12 seconds of silent 1080 by 720 video locally. Choose Stop to preview early. The browser chooses MP4 or WebM. Save the file or use Share where the browser offers file sharing. Recording needs WebGL, canvas capture and MediaRecorder. The clip includes the rendered cast, theatre and illustrated landing surfaces.
+Drag the sun across the sky, or focus it and use the arrow keys. Drag it below the grass for the moon.
 
-## Read the script
+Record a clip captures up to 12 seconds of silent 1080 by 720 video locally. Choose Stop to preview early. The browser chooses MP4 or WebM. Save the file or use Share where the browser offers file sharing. Recording needs WebGL, canvas capture and MediaRecorder. The clip includes the rendered cast, the painting with its house-rule sign where the page shows one and, when a puppet leaves it, the logo, name, headline and button.
 
-View code opens Behind the curtain. It shows the current TypeScript functions from `play.ts` and the Studio biped via Vite raw imports. Lift a puppet, release it or use a stage cue to change the selection. Choose a function to inspect it and copy it with its original formatting. The functions use the surrounding module state.
+Without WebGL the painting shows a still of the cast, and only Make is offered.
+
+## Behind the paint
+
+The blackboard shows source from `play.ts`, `light.ts`, the Studio biped and character code, and the cap's Sculta recipe via Vite raw imports. Choosing a button, using a cue or lifting a puppet changes the selection. Choose a title to inspect it and copy it with its original formatting. The functions use the surrounding module state.
 
 ## Test and refresh artwork
 
-Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to build and check the controls, copy actions, downloads and fallback in Chromium and WebKit. No physical phones are required.
+Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to build and check the panels, controls, copy actions, recording and fallback in Chromium and WebKit. No physical phones are required.
 
-After changing the cast, logo or theatre, run `bun run brand` with the system zip utility available. This renders the actual stage in Chromium and updates the still cast, banner and downloadable kit. Keep the still aligned with the live stage. The stage image is a static backdrop. Poses, gestures and shadows use Three.js.
+After changing the cast, logo or scenery, run `bun run brand` with the system zip utility available. This renders the actual stage on the painted scenery in Chromium and updates the still cast, banner and downloadable kit. Keep the still aligned with the live stage. The scenery is an SVG drawn in `scenery.ts`. Poses, gestures and shadows use Three.js.
 
-The [brand guide](BRAND.md) documents the color and typography choices. See [asset credits](../ASSETS.md) for source information.
+The [brand guide](BRAND.md) documents the color and typography choices. The fonts are Darumadrop One, Shantell Sans and Gochi Hand. See [asset credits](../ASSETS.md) for source information.

@@ -17,9 +17,23 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createPlay } from './play'
 import { bindActing } from './acting'
 import { bindGestures } from './gestures'
-import { type Action, loadBiped, readRecipe } from '../examples/studio/src/character'
+import { type Look, lookAt } from './light'
+import { type Action, extras, loadBiped, readRecipe, wardrobe } from '../examples/studio/src/character'
 import { bindKen } from '../examples/studio/src/motion'
 import { paintCast } from '../examples/studio/src/paint'
+
+// loadBiped() carves only these parts for the theatre. The Studio's wardrobe
+// lists more, and posing with a part that is not loaded throws.
+const loaded = new Set([
+  'courier-face',
+  'attendant-face',
+  'side-part',
+  'swept-back',
+  'courier-coat',
+  'station-uniform',
+])
+const carved = (options: Record<string, string>) =>
+  Object.fromEntries(Object.entries(options).filter(([id]) => loaded.has(id)))
 
 // Ground the soles independently of the longer shadows from the stage lights.
 function footlights(scene: Scene, cast: Object3D[]) {
@@ -71,8 +85,10 @@ export async function mountStage(canvas: HTMLCanvasElement) {
     knee: ken.getObjectByName('knee' + side)!,
     foot: ken.getObjectByName('foot' + side)!,
   }))
-  const uniform = readRecipe('attendant')
-  const postal = readRecipe('courier')
+  // Copies, so dressing a puppet never edits the Studio presets.
+  const uniform = { ...readRecipe('attendant') }
+  const postal = { ...readRecipe('courier') }
+  const recipes = [uniform, postal] as const
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
@@ -80,8 +96,7 @@ export async function mountStage(canvas: HTMLCanvasElement) {
   const camera = new OrthographicCamera(-2.145, 2.145, 1.43, -1.43, 0.1, 20)
   camera.position.set(0, 1.68, 6)
   camera.lookAt(0, 0.8, 0)
-  const key = new DirectionalLight('#ffe6bf', 3.1)
-  key.position.set(-2.4, 5, 3)
+  const key = new DirectionalLight()
   key.castShadow = true
   key.shadow.mapSize.set(1024, 1024)
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, far: 12 })
@@ -90,10 +105,23 @@ export async function mountStage(canvas: HTMLCanvasElement) {
   key.shadow.radius = 5
   const rim = new DirectionalLight('#ffcc84', 2.5)
   rim.position.set(2, 3, -3)
-  const floor = new Mesh(new PlaneGeometry(4, 2), new ShadowMaterial({ color: 0x39180c, opacity: 0.32 }))
+  const floor = new Mesh(new PlaneGeometry(4, 2), new ShadowMaterial())
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
-  scene.add(key, rim, new HemisphereLight('#fff5eb', '#efc594', 1.7), floor)
+  const fill = new HemisphereLight()
+  scene.add(key, rim, fill, floor)
+  function shine(look: Look) {
+    key.color.set(look.key)
+    key.intensity = look.power
+    key.position.set(...look.from)
+    fill.color.set(look.fillSky)
+    fill.groundColor.set(look.fillGround)
+    fill.intensity = look.ambient
+    rim.intensity = look.night ? 0.8 : 2.5
+    floor.material.color.set(look.shadow)
+    floor.material.opacity = look.shadowOpacity
+  }
+  shine(lookAt(0.5, false))
 
   const cast = [attendant.model, courier.model, ken]
   scene.add(...cast)
@@ -287,5 +315,21 @@ export async function mountStage(canvas: HTMLCanvasElement) {
       gaze = tilt = 0
       refresh()
     },
+    wardrobe: {
+      extras,
+      slots: { head: carved(wardrobe.head), hair: carved(wardrobe.hair), outfit: carved(wardrobe.outfit) },
+    },
+    recipe(index: 0 | 1): Readonly<ReturnType<typeof readRecipe>> {
+      return recipes[index]
+    },
+    dress(index: 0 | 1, patch: Partial<ReturnType<typeof readRecipe>>) {
+      Object.assign(recipes[index], patch)
+      refresh()
+    },
+    light(look: Look) {
+      shine(look)
+      refresh()
+    },
   }
 }
+export type Stage = Awaited<ReturnType<typeof mountStage>>

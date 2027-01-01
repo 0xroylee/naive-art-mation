@@ -26,6 +26,8 @@ export function bindGestures(
         }),
       )
   }
+  const caught = (index: number) =>
+    canvas.dispatchEvent(new CustomEvent('cue', { detail: { index, state: 'caught' } }))
   const targets = names.map((name, index) => {
     const button = document.createElement('button')
     button.type = 'button'
@@ -35,6 +37,8 @@ export function bindGestures(
     button.addEventListener('click', (event) => {
       if (event.detail !== 0 || drag || play.bodies.some((b) => b.held)) return
       const body = play.bodies[index]
+      // Enter or Space on a puppet in the air is a catch. The toss button's scripted click is not.
+      if (body.airborne && event.isTrusted) caught(index)
       canvas.dispatchEvent(new Event('pickup'))
       play.grab(index, body.x, body.y + 1, performance.now())
       play.move(body.x, body.y + 1.45, performance.now())
@@ -76,6 +80,7 @@ export function bindGestures(
     if (!drag || drag.mode !== 'pending') return
     const at = world(drag.x, drag.y)
     drag.mode = 'hold'
+    if (play.bodies[drag.index].airborne) caught(drag.index)
     canvas.dispatchEvent(new Event('pickup'))
     play.grab(drag.index, at.x, at.y, performance.now())
     if (drag.offset) play.move(at.x, at.y + drag.offset, performance.now())
@@ -97,7 +102,10 @@ export function bindGestures(
       head: !!rect && event.clientY < rect.top + 0.32 * rect.height,
     }
     stage.setPointerCapture(event.pointerId)
-    if (rect) holdTimer = window.setTimeout(beginHold, 140)
+    if (!rect) return
+    // A thrown puppet is down again in under a second, so a press in midair holds at once.
+    if (play.bodies[index].airborne) beginHold()
+    else holdTimer = window.setTimeout(beginHold, 140)
   })
   stage.addEventListener('pointermove', (event) => {
     if (!drag) {

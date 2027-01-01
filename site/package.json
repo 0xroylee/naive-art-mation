@@ -1,19 +1,18 @@
 {
-  "name": "naive-art-mation-site",
+  "name": "naiveit-site",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test ./play.test.ts && bun run build && bun smoke.mjs",
+    "test": "bun test ./play.test.ts ./light.test.ts && bun run build && bun smoke.mjs",
     "brand": "bun run assets && bun brand.mjs",
     "assets": "bun models.ts",
     "dev": "bun run assets && vite",
     "build": "bun run assets && tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@fontsource/alfa-slab-one": "^6.0.3",
-    "@fontsource/courier-prime": "^6.0.2",
-    "@fontsource/eb-garamond": "^6.0.3",
-    "@fontsource/londrina-solid": "^6.0.0",
+    "@fontsource/darumadrop-one": "^6.0.2",
+    "@fontsource/gochi-hand": "^6.0.0",
+    "@fontsource/shantell-sans": "^6.0.2",
     "three": "0.188.0"
   },
   "devDependencies": {

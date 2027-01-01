@@ -14,5 +14,5 @@ The repository started from the Web Game Lab checkout at `ac960ef` and its local
 | Chomp and Buddy | Legacy Web Game Lab examples include the fox SVG, game previews and the recorded Chomp demo. |
 | Lilita One | The Chomp title font by Juan Montoreano carries the [SIL Open Font License 1.1](packages/game/src/font-license.txt). |
 | Noto Sans TC and JP | The episode builds renamed subsets from [pinned source fonts](examples/episode/fonts/SOURCES.md) and copies their [SIL Open Font License 1.1](examples/episode/fonts/OFL.txt). |
-| Website stage and logo | The theatre backdrop was generated for this site with OpenAI image generation. The stage keeper is an original SVG. The banner and fallback render the Studio actors in Chromium. |
-| Website fonts | Fontsource packages include the SIL Open Font Licenses for [Londrina Solid](site/public/londrina-solid-OFL.txt), [Alfa Slab One](site/public/alfa-slab-one-OFL.txt), [EB Garamond](site/public/eb-garamond-OFL.txt) and [Courier Prime](site/public/courier-prime-OFL.txt). |
+| Website stage and logo | The stage scenery is an original SVG drawn in [site/scenery.ts](site/scenery.ts). The stage keeper is an original SVG. The banner and fallback render the Studio actors in Chromium. |
+| Website fonts | Fontsource packages include the SIL Open Font Licenses for [Darumadrop One](site/public/darumadrop-one-OFL.txt), [Shantell Sans](site/public/shantell-sans-OFL.txt) and [Gochi Hand](site/public/gochi-hand-OFL.txt). |
