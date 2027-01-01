@@ -69,3 +69,28 @@ test('paint stays stable and the final painted material releases the shared grai
   assert.equal(freed.length, 3)
   assert.equal(new Set(freed).size, 3)
 })
+
+for (const [reason, invalid, expected] of [
+  ['model root as part', { parts: ['actor'] }, /root/i],
+  ['missing parent', { parent: 'Absent' }, /Absent/],
+  ['parent cycle', { parent: 'Invalid' }, /cycle/],
+]) {
+  test('rig rejects ' + reason + ' without mutating the model', () => {
+    const { root, arm } = puppet()
+    root.name = 'actor'
+    const stage = new Group()
+    stage.add(root)
+    assert.throws(
+      () =>
+        bindRig(root, {
+          Shoulder: { at: [0, 1, 0], parts: ['arm'] },
+          Invalid: { at: [0, 0, 0], parts: [], ...invalid },
+        }),
+      expected,
+    )
+    assert.equal(root.parent, stage)
+    assert.equal(root.children.length, 1)
+    assert.equal(root.children[0], arm)
+    assert.equal(arm.parent, root)
+  })
+}
