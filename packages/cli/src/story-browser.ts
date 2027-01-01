@@ -1,6 +1,6 @@
 import { Effect } from 'effect'
 import { chromium, webkit, type Page, type Request } from 'playwright'
-import { statSync } from 'node:fs'
+import { statSync, readFileSync, existsSync } from 'node:fs'
 import { resolve, sep } from 'node:path'
 import { withBrowser } from './browser.ts'
 
@@ -61,15 +61,22 @@ export function runStory<T>(
       })
       try {
         const base = await routeDist(page)
-        await page.goto(base + '/?wgl=' + mode)
+        // Older standalone projects keep their original query key and browser hook.
+        const manifest = existsSync('package.json') ? JSON.parse(readFileSync('package.json', 'utf8')) : {}
+        const key = !manifest.naiveit && manifest.wgl?.project === 'story' ? 'wgl' : 'naiveit'
+        await page.goto(base + '/?' + key + '=' + mode)
         await page.waitForFunction(
-          () => Boolean((window as unknown as { wglStory?: Story }).wglStory),
+          () => {
+            const hooks = window as unknown as { naiveitStory?: Story; wglStory?: Story }
+            if (hooks.wglStory && !hooks.naiveitStory) hooks.naiveitStory = hooks.wglStory
+            return Boolean(hooks.naiveitStory)
+          },
           null,
           { timeout: 10000 },
         )
         await page.evaluate(() => document.fonts.ready.then(() => undefined))
       } catch (error) {
-        throw Error(['The built page did not expose window.wglStory for ' + mode, ...errors].join('\n'), {
+        throw Error(['The built page did not expose window.naiveitStory for ' + mode, ...errors].join('\n'), {
           cause: error,
         })
       }

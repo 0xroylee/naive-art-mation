@@ -68,5 +68,5 @@ export function storyTools(
       return stage.capture(at(take, timeMs), false)
     },
   }
-  Object.assign(window, { wglStory: story })
+  Object.assign(window, { naiveitStory: story })
 }

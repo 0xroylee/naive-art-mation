@@ -12,7 +12,7 @@ const canvas = document.querySelector('canvas')!
 const query = new URLSearchParams(location.search)
 const selectedActor = query.get('actor')
 const recipe = readRecipe(selectedActor)
-const tools = query.has('wgl')
+const tools = query.has('naiveit')
 const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
 const kenCues = { Rest: 0, Glance: 1100, Feint: 2200, Release: 3000, Sneeze: 3900, Recovery: 5450 }
@@ -48,7 +48,7 @@ async function mount() {
   if (modular) {
     document.body.classList.add('biped')
     document.querySelector('h1')!.textContent = actorName(recipe.id)
-    document.title = recipe.id + ' · WGL Studio'
+    document.title = recipe.id + ' · Naiveit Studio'
     document.querySelector('.byline')!.textContent =
       recipe.id === 'attendant'
         ? 'The night attendant takes the platform.'
@@ -150,6 +150,10 @@ async function mount() {
     for (const id of extras) values[id] = input(id).checked
     return values
   }
+  const carving = get('carve')
+  const capMount = model.getObjectByName('capMount')
+  const focus = new Vector3()
+  let editor: ReturnType<typeof import('./cap-editor').capEditor> | undefined
   function draw(ms: number, film = false) {
     const width = film ? 1080 : Math.max(1, Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2)))
     if (pixels !== width) {
@@ -190,10 +194,20 @@ async function mount() {
     else syncFeet()
     const close = shot.value === 'close' || (shot.value === 'auto' && !useBiped && ms >= 930 && ms < 3450)
     const angle = (Number(input('angle').value) * Math.PI) / 180
-    const distance = close ? 2.13 : 3.6
-    const target = close ? (useBiped ? 1.03 : 1.245) : useBiped ? 0.75 : 0.84
-    camera.position.set(Math.sin(angle) * distance, target + (close ? 0.1 : 0.28), Math.cos(angle) * distance)
-    camera.lookAt(0, target, 0)
+    const detail = !carving.hidden && capMount
+    const distance = detail ? 1.42 : close ? 2.13 : 3.6
+    const view = detail ? angle + Math.PI / 6 : angle
+    if (detail) {
+      // Track the socket through the courier's stride and bow. No camera changes on Watch.
+      detail.getWorldPosition(focus)
+      focus.y -= 0.14
+    } else {
+      focus.set(0, close ? (useBiped ? 1.03 : 1.245) : useBiped ? 0.75 : 0.84, 0)
+    }
+    camera.position
+      .set(Math.sin(view) * distance, detail ? 0.18 : close ? 0.1 : 0.28, Math.cos(view) * distance)
+      .add(focus)
+    camera.lookAt(focus)
     renderer.render(scene, camera)
   }
   function capture(ms: number) {
@@ -263,7 +277,7 @@ async function mount() {
       })),
     )
     Object.assign(window, {
-      wglStory: {
+      naiveitStory: {
         beats: beats.map((beat) => beat.id),
         takes: Object.keys(takes).map((id) => ({ id, durationMs: id === 'performance' ? 6000 : 3600 })),
         inspect(name: string) {
@@ -348,6 +362,23 @@ async function mount() {
         tab.setAttribute('aria-pressed', String(button === tab))
       }
       if (scrolled) controls.scrollTop = 0
+      if (biped && !carving.hidden) {
+        input('cap').checked = true
+        update()
+        get('carve-status').textContent = 'Loading the carving tools…'
+        import('./cap-editor')
+          .then(({ capEditor }) => {
+            if (carving.hidden) return
+            editor ??= capEditor(biped.setCap, () => draw(clock))
+            editor.open()
+          })
+          .catch(() => {
+            get('carve-status').textContent = 'Could not load the carving tools. Select Carve to retry.'
+          })
+      } else {
+        editor?.close()
+        draw(clock)
+      }
     })
   }
   document.querySelector<HTMLButtonElement>('nav button')!.click()
@@ -381,11 +412,14 @@ async function mount() {
     draw(clock)
     link.click()
   })
+  window.addEventListener('pagehide', () => editor?.close())
   get('reset').addEventListener('click', () => {
     for (const field of document.querySelectorAll('input')) {
       field.value = field.defaultValue
       field.checked = field.defaultChecked
     }
+    if (!carving.hidden) document.querySelector<HTMLButtonElement>('button[data-panel="cast"]')!.click()
+    editor?.reset()
     for (const menu of document.querySelectorAll('select')) if (menu !== actor) menu.selectedIndex = 0
     for (const id of slots) input(id).value = recipe[id]
     setBeats()

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "wgl": "bun src/cli.ts",
+    "naiveit": "bun src/cli.ts",
     "nam": "bun src/index.ts"
   },
   "dependencies": {

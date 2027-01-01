@@ -1,8 +1,8 @@
 {
-  "name": "wgl-skit",
+  "name": "naiveit-skit",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

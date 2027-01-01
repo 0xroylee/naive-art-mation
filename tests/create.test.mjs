@@ -5,6 +5,15 @@ import { readFileSync, writeFileSync, existsSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { temp, run, json } from './helpers.mjs'
 
+test('naiveit identifies itself in help and invalid-command guidance', (t) => {
+  const cwd = temp(t)
+  const help = run(cwd, '--help')
+  assert.match(help, /naiveit create <directory>/)
+  assert.match(help, /--scene skit\|flair/)
+  assert.match(help, /naiveit playtest/)
+  assert.throws(() => run(cwd, 'unknown'), /naiveit: .*naiveit --help/)
+})
+
 function checkStory(cwd, scene, files) {
   for (const file of [
     'index.html',
@@ -31,7 +40,7 @@ function checkStory(cwd, scene, files) {
     assert.ok(row.includes('src/recipe.ts'))
   }
   const manifest = json(join(cwd, 'package.json'))
-  assert.equal(manifest.wgl.project, 'story')
+  assert.equal(manifest.naiveit.project, 'story')
   assert.match(manifest.packageManager, /^bun@/)
   assert.ok(!JSON.stringify(manifest).includes('workspace:'))
   for (const path of [
@@ -46,6 +55,8 @@ function checkStory(cwd, scene, files) {
     assert.ok(!existsSync(join(cwd, path)), path)
   }
   assert.match(readFileSync(join(cwd, '.gitignore'), 'utf8'), /^\/public\/models\/$/m)
+  const skill = readFileSync(join(cwd, '.agents/skills/web-game-lab/SKILL.md'), 'utf8')
+  assert.match(skill, /naiveit critique/)
   assert.deepEqual(readFileSync(join(cwd, 'LICENSE')), readFileSync('LICENSE'))
   for (const path of [
     'web-game-lab/SKILL.md',
@@ -66,7 +77,7 @@ test('bare create copies the editable skit with its own tools and skills', (t) =
   const cwd = temp(t)
   const result = JSON.parse(run(cwd, 'create', '.', '--no-install'))
   assert.equal(result.mode, 'skit')
-  assert.equal(result.next, 'bun install && wgl dev --lan')
+  assert.equal(result.next, 'bun install && naiveit dev --lan')
   checkStory(cwd, 'skit', ['src/story.ts', 'art/clerk.sculta', 'art/cup.sculta'])
 })
 
@@ -75,7 +86,7 @@ test('explicit scenes copy standalone stories with their own remix tools', (t) =
   for (const mode of ['skit', 'flair']) {
     const result = JSON.parse(run(cwd, 'create', mode, '--scene', mode, '--no-install'))
     const directory = realpathSync(join(cwd, mode))
-    assert.deepEqual(result, { directory, mode, next: 'bun install && wgl dev --lan' })
+    assert.deepEqual(result, { directory, mode, next: 'bun install && naiveit dev --lan' })
     checkStory(
       directory,
       mode,
@@ -115,7 +126,7 @@ test('explicit 2D and 3D flags still create editable Chomp projects', (t) => {
     assert.ok(!existsSync(join(game, 'package-lock.json')))
     assert.match(manifest.scripts.check, /^bun /)
     const skill = readFileSync(join(game, '.agents/skills/web-game-lab/SKILL.md'), 'utf8')
-    assert.match(skill, /wgl playtest/)
+    assert.match(skill, /naiveit playtest/)
     assert.equal(readFileSync(join(game, '.claude/skills/web-game-lab/SKILL.md'), 'utf8'), skill)
     assert.ok(!existsSync(join(game, 'node_modules')))
     writeFileSync(join(game, 'index.html'), 'keep')

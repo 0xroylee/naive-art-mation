@@ -74,6 +74,16 @@
         "vite": "8.4.6",
       },
     },
+    "packages/puppet": {
+      "name": "@naiveit/puppet",
+      "version": "0.1.0",
+      "devDependencies": {
+        "sculta-3d": "0.6.0",
+      },
+      "peerDependencies": {
+        "three": "^0.188.0",
+      },
+    },
     "packages/stage": {
       "name": "@naiveit/stage",
       "version": "0.1.0",
@@ -167,6 +177,8 @@
     "@naiveit/cli": ["@naiveit/cli@workspace:packages/cli"],
 
     "@naiveit/engine": ["@naiveit/engine@workspace:packages/engine"],
+
+    "@naiveit/puppet": ["@naiveit/puppet@workspace:packages/puppet"],
 
     "@naiveit/stage": ["@naiveit/stage@workspace:packages/stage"],
 

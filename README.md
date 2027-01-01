@@ -27,12 +27,12 @@ Try **Remix** after either ending. Change only the eye cue and pass the cup at t
 
 ## Choose a track
 
-This repository bundles two game toolkits in one Bun workspace. Pick the one that fits your project before you start:
+Use `naiveit` for both games. The default creates a carved skit. Use `naiveit portrait` for FREEZE. The shorter `nam` command remains available.
 
 | Track | CLI | Best for | Art pipeline | Start |
 | --- | --- | --- | --- | --- |
-| **Web Game Lab** (default) | `wgl` | Carved 3D puppet skits (like *The Handoff*) and 2D/3D *Chomp!* chase games, with phone QR previews and agent skills | `.sculta` procedural 3D models, GLB, SVG, PNG | [Quick start](#quick-start) |
-| **FREEZE portrait engine** | `nam` | Portrait 3D games built around rigged animationless puppets, timestamp cue sheets, a studio scrubber, and a 500 KB gzip budget | Blender + MPFB (MakeHuman) `.glb` rigs | [FREEZE portrait game](#freeze-portrait-game) |
+| **Web Game Lab** (default) | `naiveit` | Carved 3D puppet skits (like *The Handoff*) and 2D/3D *Chomp!* chase games, with phone QR previews and agent skills | `.sculta` procedural 3D models, GLB, SVG, PNG | [Quick start](#quick-start) |
+| **FREEZE portrait engine** | `naiveit portrait` | Portrait 3D games built around rigged animationless puppets, timestamp cue sheets, a studio scrubber, and a 500 KB gzip budget | Blender + MPFB (MakeHuman) `.glb` rigs | [FREEZE portrait game](#freeze-portrait-game) |
 
 <a name="run-from-this-checkout"></a>
 
@@ -41,7 +41,7 @@ This repository bundles two game toolkits in one Bun workspace. Pick the one tha
 ### Requirements
 
 - **Required:** [Bun](https://bun.sh/) 1.4.4+ and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS (used by Vite and Playwright tooling).
-- **Optional:** Playwright browsers (`wgl browsers` or `bunx playwright install chromium`) for playtests, FFmpeg for 1080 × 1920 MP4 exports, [uv](https://docs.astral.sh/uv/) and Python 3 for [building the arcade](#build-the-arcade), and Blender 5.3 + MPFB 2.0.18 only if rebuilding FREEZE rigs.
+- **Optional:** Playwright browsers (`naiveit browsers` or `bunx playwright install chromium`) for playtests, FFmpeg for 1080 × 1920 MP4 exports, [uv](https://docs.astral.sh/uv/) and Python 3 for [building the arcade](#build-the-arcade), and Blender 5.3 + MPFB 2.0.18 only if rebuilding FREEZE rigs.
 
 ### Clone and install dependencies
 
@@ -51,18 +51,18 @@ cd naiveit
 bun install --frozen-lockfile
 ```
 
-### Make `wgl` available (Web Game Lab)
+### Make `naiveit` available
 
-Install `wgl` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
+Install `naiveit` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
 
 ```sh
-bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
-wgl --help
+bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+naiveit --help
 ```
 
-Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `wgl init` and `wgl create`.
+Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `naiveit init` and `naiveit create`.
 
-If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naiveit/bin/wgl` directly, or run `bun run wgl -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-wgl) for details.
+If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naiveit/bin/naiveit` directly, or run `bun run naiveit -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-naiveit) for details.
 
 For the **FREEZE portrait engine**, no `PATH` setup is needed. Run `bun run nam help` from the repository root.
 
@@ -71,14 +71,14 @@ For the **FREEZE portrait engine**, no `PATH` setup is needed. Run `bun run nam 
 After [installing](#install), create a new `handoff` project folder beside the toolkit. The destination must be empty.
 
 ```sh
-wgl create ../handoff &&
+naiveit create ../handoff &&
   cd ../handoff &&
-  wgl dev --lan
+  naiveit dev --lan
 ```
 
 Scan the terminal QR code on the same Wi-Fi. Tap **Start**, watch the clerk's eyes, and tap **Pass the cup** after his shoulder drops. An early pass spills tea on his tie. Either ending offers a clean 1080 × 1920 still.
 
-Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `wgl dev` for this computer only.
+Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `naiveit dev` for this computer only.
 
 ## FREEZE portrait game
 
@@ -92,12 +92,18 @@ bun run dev        # playable game
 bun run studio     # cue scrubber (run in a second terminal)
 
 # Or create your own standalone project
-bun run nam create ../my-game
+bun run naiveit portrait create ../my-game
 cd ../my-game
 bun run dev
 ```
 
 Run `bun run verify` inside the game folder to check rigs, bundle budget, contrast, and Playwright touch journeys. See the [portrait guide](docs/portrait.md) for the Blender/MPFB cast workflow, mobile checks, and MP4 reel export.
+
+## Carve in the browser
+
+Run `naiveit character create postie --base courier`, then `cd postie` and `naiveit dev`. Open **Carve**, adjust the brim and crown, then press **Bow**. Download the cap as GLB or save the editable Sculta file. The compiler loads only when you open the editor. See [Studio](examples/studio/README.md#carve-a-cap) for saving changes.
+
+For an independent Three.js app, build the [puppet SDK](packages/puppet/README.md) with `bun run pack:puppet`. It includes rigid joints, paint, sockets, motion helpers and optional browser carving.
 
 ## Start with a prompt
 
@@ -115,7 +121,7 @@ For setup only, leave out the last line. See [Install](#install) for prerequisit
 
 ### Already have the repository open?
 
-Paste this into Codex or Claude Code. You can skip `wgl init` in the checkout.
+Paste this into Codex or Claude Code. You can skip `naiveit init` in the checkout.
 
 ```text
 Use Naiveit to make a sleepy baker with a floury apron.
@@ -156,13 +162,13 @@ Open the browser preview so I can watch it.
 
 The [character skill](skills/naiveit/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
 
-New projects include the skill. To add it to an existing workspace, run `wgl init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naiveit/SKILL.md` directly from the toolkit checkout.
+New projects include the skill. To add it to an existing workspace, run `naiveit init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naiveit/SKILL.md` directly from the toolkit checkout.
 
 ## Use with an agent
 
-`wgl create` and `wgl character create` install [naiveit](skills/naiveit/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and select the skills you need.
+`naiveit create` and `naiveit character create` install [naiveit](skills/naiveit/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naiveit init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and select the skills you need.
 
-Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naiveit/bin/wgl`. The skills contain instructions and require the local CLI.
+Because agent tools run each command in a fresh shell, install `naiveit` globally during [Install](#install) or tell your agent the absolute path `/path/to/naiveit/bin/naiveit`. The skills contain instructions and require the local CLI.
 
 Stop the preview and stay in `handoff`. Start `codex` or `claude` in that directory. Prefix your request with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code.
 
@@ -176,26 +182,26 @@ Web Game Lab needs no service account. Your agent's usual usage limits and charg
 
 ## Test and export
 
-Run these inside a `wgl` game folder. Install the Playwright browsers once.
+Run these inside a `naiveit` game folder. Install the Playwright browsers once.
 
 ```sh
-wgl browsers
-wgl check
-wgl playtest
-wgl critique
+naiveit browsers
+naiveit check
+naiveit playtest
+naiveit critique
 ```
 
 `check` tests the rig, grip, and reset. `playtest` builds the skit, replays both endings, and saves screenshots and `result.json` under `.scratch/playtest/<run>/`. `critique` checks framing and control overlap. Check the feel on a real phone separately.
 
-Run `wgl build` for a static export in `dist/` and serve that folder over HTTP. With FFmpeg installed, run `wgl film --take handoff --out handoff.mp4` to export the successful ending at 1080 × 1920. Use `--take spill` for the early pass.
+Run `naiveit build` for a static export in `dist/` and serve that folder over HTTP. With FFmpeg installed, run `naiveit film --take handoff --out handoff.mp4` to export the successful ending at 1080 × 1920. Use `--take spill` for the early pass.
 
 ## Build a carved character
 
-Run `wgl cast list` to see the existing actors and `wgl parts list` for adjustable parts. Try `wgl character create postie --base courier`, open the new directory, and run `wgl character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
+Run `naiveit cast list` to see the existing actors and `naiveit parts list` for adjustable parts. Try `naiveit character create postie --base courier`, open the new directory, and run `naiveit character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
 
-To try the bartender, run `wgl character create barman --base attendant` and enter `barman`. Set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Run `wgl character check barman` and `wgl character sheet barman`, then `wgl dev`. Scrub **Toss** to see the carved hands launch, catch and present the parcel. Try **Mishap** for the fumbled catch. The [head adapter](packages/stage/src/head.ts) follows the original gaze and gives the moustache its own bounce.
+To try the bartender, run `naiveit character create barman --base attendant` and enter `barman`. Set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Run `naiveit character check barman` and `naiveit character sheet barman`, then `naiveit dev`. Scrub **Toss** to see the carved hands launch, catch and present the parcel. Try **Mishap** for the fumbled catch. The [head adapter](packages/stage/src/head.ts) follows the original gaze and gives the moustache its own bounce.
 
-Export either 3.6-second take from that directory with `wgl film --take toss --out .scratch/toss.mp4` or `wgl film --take mishap --out .scratch/mishap.mp4`.
+Export either 3.6-second take from that directory with `naiveit film --take toss --out .scratch/toss.mp4` or `naiveit film --take mishap --out .scratch/mishap.mp4`.
 
 ## 3D story examples
 
@@ -209,7 +215,7 @@ Each example is a copyable Three.js project:
 - [The Flair Booth](examples/flair/README.md) uses sculpted hand poses for a high pour, an overhead pass, and two endings.
 - [The Last Stamp](examples/humanoid/README.md) is a close-up of a skinned GLB inspector handling a Sculta prop.
 
-To create the classic *Chomp!* chase game, run `wgl create ../chomp --2d` for Canvas or `wgl create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
+To create the classic *Chomp!* chase game, run `naiveit create ../chomp --2d` for Canvas or `naiveit create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
 
 ## Build the arcade
 
@@ -237,9 +243,9 @@ Try [a late cue with the burgundy vest and olive](http://127.0.0.1:8000/flair/#v
 To make your own [Flair Booth](examples/flair/README.md), start from the toolkit root after [installation](#install).
 
 ```sh
-wgl create ../flair --scene flair
+naiveit create ../flair --scene flair
 cd ../flair
-wgl dev
+naiveit dev
 ```
 
 Use `--scene skit` or omit the flag for The Handoff. Choose a scene or a Chomp! mode (`--2d` or `--3d`) separately. In the Flair project, run `bun scripts/context.mjs acting.remix` for the timing and costume files or `bun scripts/context.mjs capture.share` for sharing.
@@ -274,7 +280,7 @@ bun run check
 bun run test:e2e
 ```
 
-The first command runs Oxlint, Biome, type checks, both game builds, and unit tests. The second exercises the skit, both Chomp! variants, QR flows, and FREEZE touch controls. Run `bun run pack:cli` for the standalone Web Game Lab archive. Run `bun run verify` for the shared checks, seek benchmark, and portrait gates, then `bun run proof` to verify a fresh portrait project with FFmpeg. See the [workspace guide](examples/README.md#toolkit-development).
+The first command runs Oxlint, Biome, type checks, both game builds, and unit tests. The second exercises the skit, both Chomp! variants, QR flows, and FREEZE touch controls. Run `bun run pack:cli` for the unified CLI archive. Run `bun run test:packages` to exercise separate CLI and SDK installations. Run `bun run verify` for the shared checks, seek benchmark, and portrait gates, then `bun run proof` to verify a fresh portrait project with FFmpeg. See the [workspace guide](examples/README.md#toolkit-development).
 
 After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
 

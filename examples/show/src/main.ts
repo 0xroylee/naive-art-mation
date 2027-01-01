@@ -23,7 +23,7 @@ function mask(element: HTMLElement, kind: 'ui' | 'thumb') {
 }
 
 async function run() {
-  const mode = new URLSearchParams(location.search).get('wgl')
+  const mode = new URLSearchParams(location.search).get('naiveit')
   const stage = await createStage(canvas)
   let pose = sample(0)
 
@@ -43,7 +43,7 @@ async function run() {
   if (mode === 'critique' || mode === 'film') {
     root.dataset.mode = mode
     Object.assign(window, {
-      wglStory: {
+      naiveitStory: {
         beats,
         takes: [{ id: 'performance', durationMs }],
         inspect(beat: Beat) {

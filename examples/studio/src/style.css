@@ -331,3 +331,42 @@ body.proof {
 #sun-direction[hidden] {
   display: none;
 }
+
+#carve h2 {
+  margin: 0;
+  font:
+    1.5rem Georgia,
+    serif;
+}
+#carve .row {
+  margin-bottom: 12px;
+}
+#carve button {
+  min-height: 40px;
+  color: var(--gold);
+}
+#carve button:disabled {
+  opacity: 0.55;
+}
+#carve #download-glb {
+  color: #241c15;
+  font-weight: 650;
+  background: var(--gold);
+  padding-inline: 14px;
+  border-radius: 5px;
+}
+#carve p {
+  font-size: 0.87rem;
+}
+#carve-status {
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+@media (max-width: 380px) {
+  .biped nav {
+    gap: 3px;
+  }
+  .biped nav button {
+    font-size: 11px;
+  }
+}

@@ -1,52 +1,55 @@
 #!/usr/bin/env bun
-import { Effect } from 'effect'
-import { assets } from './nam/assets.ts'
-import { bake } from './nam/bake.ts'
-import { checkMobile } from './nam/mobile.ts'
-import { root, create, production, serve } from './nam/project.ts'
-
-const [command, ...args] = Bun.argv.slice(2)
 const help =
   'nam create <directory> | dev | studio | cast [mei|hand] | pack | doctor | build | values | playtest | bake [fps] [ms] | verify'
-const program = Effect.gen(function* () {
+
+async function run([command, ...args]: string[]) {
+  if (!command || command === '--help' || command === 'help') return help
+  const { Effect } = await import('effect')
+  const { root, projectRoot, create, production, serve } = await import('./nam/project.ts')
   switch (command) {
-    case undefined:
-    case '--help':
-    case 'help':
-      return help
     case 'create':
       return create(args[0])
     case 'doctor':
     case 'pack':
-    case 'cast':
-      return yield* assets(command, root, args)
+    case 'cast': {
+      const { assets } = await import('./nam/assets.ts')
+      return Effect.runPromise(assets(command, command === 'doctor' ? root : projectRoot(), args))
+    }
     case 'dev':
     case 'studio':
-      return (yield* Effect.tryPromise(() => serve(command === 'studio'))).url
+      return (await serve(command === 'studio')).url
     case 'bake':
-      return yield* Effect.tryPromise(() => bake(args))
+      return (await import('./nam/bake.ts')).bake(args)
     case 'verify': {
-      const doctor = yield* assets('doctor', root, [])
-      const build = yield* Effect.tryPromise(production)
-      const values = yield* checkMobile('values')
-      const playtest = yield* checkMobile('playtest')
+      const { assets } = await import('./nam/assets.ts')
+      const doctor = await Effect.runPromise(assets('doctor', projectRoot(), []))
+      const build = await production()
+      const { checkMobile } = await import('./nam/mobile.ts')
+      const values = await Effect.runPromise(checkMobile('values'))
+      const playtest = await Effect.runPromise(checkMobile('playtest'))
       return { doctor, build, values, playtest }
     }
     case 'values':
     case 'playtest': {
-      yield* Effect.tryPromise(production)
-      return yield* checkMobile(command)
+      await production()
+      const { checkMobile } = await import('./nam/mobile.ts')
+      return Effect.runPromise(checkMobile(command))
     }
     case 'build':
-      return yield* Effect.tryPromise(production)
+      return production()
     default:
-      return yield* Effect.fail(new Error(help))
+      throw new Error(help)
   }
-})
-try {
-  const report = await Effect.runPromise(program)
-  console.log(typeof report === 'string' ? report : JSON.stringify(report, null, 2))
-} catch (error) {
-  console.error(error)
-  process.exitCode = 1
 }
+
+export async function portrait(args: string[]) {
+  try {
+    const report = await run(args)
+    console.log(typeof report === 'string' ? report : JSON.stringify(report, null, 2))
+  } catch (error) {
+    console.error(error)
+    process.exitCode = 1
+  }
+}
+
+if (import.meta.main) await portrait(Bun.argv.slice(2))

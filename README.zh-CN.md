@@ -27,15 +27,15 @@
 
 | 路线 | 命令行 | 适合场景 | 美术管线 | 入口 |
 | --- | --- | --- | --- | --- |
-| **Web Game Lab**（默认） | `wgl` | 3D 雕刻木偶短剧（如《递杯子》）与 2D/3D Chomp! 追逐小游戏，内置手机扫码预览和智能体技能 | `.sculta` 参数化 3D 模型、GLB、SVG、PNG | [快速开始](#快速开始) |
-| **FREEZE 竖屏引擎** | `nam` | 基于无动画骨骼人偶、时间戳动作表、动作预览台和 500 KB gzip 体积预算的竖屏 3D 游戏 | Blender + MPFB（MakeHuman）`.glb` 模型 | [FREEZE 竖屏游戏](#freeze-竖屏游戏) |
+| **Web Game Lab**（默认） | `naiveit` | 3D 雕刻木偶短剧（如《递杯子》）与 2D/3D Chomp! 追逐小游戏，内置手机扫码预览和智能体技能 | `.sculta` 参数化 3D 模型、GLB、SVG、PNG | [快速开始](#快速开始) |
+| **FREEZE 竖屏引擎** | `naiveit portrait` | 基于无动画骨骼人偶、时间戳动作表、动作预览台和 500 KB gzip 体积预算的竖屏 3D 游戏 | Blender + MPFB（MakeHuman）`.glb` 模型 | [FREEZE 竖屏游戏](#freeze-竖屏游戏) |
 
 ## 安装
 
 ### 环境要求
 
 - **必需：** [Bun](https://bun.sh/) 1.4.4 及以上版本，以及 [Node.js](https://nodejs.org/) 22.18+ 或 24 LTS（供 Vite 和 Playwright 工具链使用）。
-- **可选：** Playwright 浏览器（`wgl browsers` 或 `bunx playwright install chromium`，用于自动试玩）、FFmpeg（用于导出 1080 × 1920 竖屏 MP4）、[uv](https://docs.astral.sh/uv/) 与 Python 3（用于[构建剧场](#构建剧场)），以及 Blender 5.3 + MPFB 2.0.18（仅在重新导出 FREEZE 骨骼角色时需要）。
+- **可选：** Playwright 浏览器（`naiveit browsers` 或 `bunx playwright install chromium`，用于自动试玩）、FFmpeg（用于导出 1080 × 1920 竖屏 MP4）、[uv](https://docs.astral.sh/uv/) 与 Python 3（用于[构建剧场](#构建剧场)），以及 Blender 5.3 + MPFB 2.0.18（仅在重新导出 FREEZE 骨骼角色时需要）。
 
 ### 克隆并安装依赖
 
@@ -45,18 +45,18 @@ cd naiveit
 bun install --frozen-lockfile
 ```
 
-### 安装 `wgl` 命令（Web Game Lab）
+### 安装 `naiveit` 命令
 
-推荐全局安装 `wgl`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
+推荐全局安装 `naiveit`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
 
 ```sh
-bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
-wgl --help
+bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+naiveit --help
 ```
 
-请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `wgl init` 和 `wgl create`。
+请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `naiveit init` 和 `naiveit create`。
 
-如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naiveit/bin/wgl`，或在仓库根目录运行 `bun run wgl -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-wgl)。
+如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naiveit/bin/naiveit`，或在仓库根目录运行 `bun run naiveit -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-naiveit)。
 
 使用 **FREEZE 竖屏引擎**无需配置 `PATH`，在仓库根目录运行 `bun run nam help` 即可。
 
@@ -65,16 +65,24 @@ wgl --help
 完成[安装](#安装)后，在与工具包并列的位置创建一个新的 `handoff` 目录。目标目录必须为空。
 
 ```sh
-wgl create ../handoff &&
+naiveit create ../handoff &&
   cd ../handoff &&
-  wgl dev --lan
+  naiveit dev --lan
 ```
 
 手机连上同一个 Wi-Fi，扫描终端里的二维码。点 **Start** 开始，留意店员的眼神，等他的肩膀放低后点 **Pass the cup**。递早了，茶会洒到领带上。两种结局都可以保存一张没有操作按钮的 1080 × 1920 剧照。
 
-分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `wgl dev`。
+分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `naiveit dev`。
+
+## 在浏览器里雕刻帽子
+
+运行 `naiveit character create postie --base courier`，进入 `postie` 目录，运行 `naiveit dev`。打开 **Carve** 调整帽檐和帽冠，按 **Bow** 检查木偶鞠躬时帽子是否跟随头部。可以下载 GLB 或保存 Sculta 源文件。只有打开雕刻面板时才会加载编译器。
+
+独立 Three.js 应用可在仓库根目录运行 `bun run pack:puppet`，使用[木偶 SDK](packages/puppet/README.md) 提供的关节、彩绘、道具挂点和动作工具。
 
 ## FREEZE 竖屏游戏
+
+统一入口是 `naiveit portrait`，原有的 `nam` 命令仍然可用。
 
 FREEZE 是一个独立的竖屏 3D 游戏模板：守卫转头时按住前进，画面变暗时松手躲避。
 
@@ -86,7 +94,7 @@ bun run dev        # 试玩游戏
 bun run studio     # 动作预览台（另开终端运行）
 
 # 或生成独立项目
-bun run nam create ../my-game
+bun run naiveit portrait create ../my-game
 cd ../my-game
 bun run dev
 ```
@@ -95,9 +103,9 @@ bun run dev
 
 ## 用智能体修改游戏
 
-`wgl create` 会把 [web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `wgl init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naiveit`，换成仓库绝对路径并选择两个技能。
+`naiveit create` 会把 [naiveit](skills/naiveit/SKILL.md)、[web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `naiveit init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naiveit`，换成仓库绝对路径并选择需要的技能。
 
-由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `wgl`，或在提示中提供绝对路径 `/path/to/naiveit/bin/wgl`。技能只提供指引，执行仍依赖本地 CLI。
+由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `naiveit`，或在提示中提供绝对路径 `/path/to/naiveit/bin/naiveit`。技能只提供指引，执行仍依赖本地 CLI。
 
 停止预览，留在 `handoff` 目录，启动 `codex` 或 `claude`。使用 Codex 时在请求开头加上 `$web-game-lab`，使用 Claude Code 时加上 `/web-game-lab`。
 
@@ -111,24 +119,24 @@ Web Game Lab 无需注册账号。所用智能体的额度限制和费用仍然�
 
 ## 测试与导出
 
-在 `wgl` 游戏目录里运行以下命令。浏览器只需安装一次。
+在 `naiveit` 游戏目录里运行以下命令。浏览器只需安装一次。
 
 ```sh
-wgl browsers
-wgl check
-wgl playtest
-wgl critique
+naiveit browsers
+naiveit check
+naiveit playtest
+naiveit critique
 ```
 
 `check` 验证关节、握杯和重置。`playtest` 会构建短剧并重放两种结局，把截图和 `result.json` 保存到 `.scratch/playtest/<run>/`。`critique` 检查画面构图及操作按钮是否遮挡主体。操作手感还需要在真机上验证。
 
-运行 `wgl build` 静态导出，然后通过 HTTP 提供 `dist/` 里的文件。安装 FFmpeg 后，运行 `wgl film --take handoff --out handoff.mp4` 将顺利递杯的结局导出为 1080 × 1920 竖屏短片。用 `--take spill` 可以导出茶洒出来的结局。
+运行 `naiveit build` 静态导出，然后通过 HTTP 提供 `dist/` 里的文件。安装 FFmpeg 后，运行 `naiveit film --take handoff --out handoff.mp4` 将顺利递杯的结局导出为 1080 × 1920 竖屏短片。用 `--take spill` 可以导出茶洒出来的结局。
 
 ## 制作木偶
 
-用 `wgl cast list` 查看现有角色，用 `wgl parts list` 查看可调部件。运行 `wgl character create postie --base courier` 创建邮差，进入新目录后运行 `wgl character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)和[造型对照](docs/art-direction.md)。
+用 `naiveit cast list` 查看现有角色，用 `naiveit parts list` 查看可调部件。运行 `naiveit character create postie --base courier` 创建邮差，进入新目录后运行 `naiveit character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)和[造型对照](docs/art-direction.md)。
 
-要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
+要创建 Chomp! 追逐游戏，用 `naiveit create ../chomp --2d` 创建 Canvas 版，或用 `naiveit create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
 
 ## 构建剧场
 

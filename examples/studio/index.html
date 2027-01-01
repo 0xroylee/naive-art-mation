@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The last word · WGL Studio</title>
+  <title>The last word · Naiveit Studio</title>
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
     <p id="loading" role="status">Carving the cast…</p>
   </section>
   <aside>
-    <header><span>WGL Studio</span><button id="reset">Reset</button></header>
+    <header><span>Naiveit Studio</span><button id="reset">Reset</button></header>
     <label class="actor">Character <select id="actor"><option value="ken">Ken</option><option value="biped">Courier</option><option value="attendant">Attendant</option></select></label>
     <h1>The last word</h1>
     <p class="byline">Ken has one small objection.</p>
@@ -24,6 +24,7 @@
     </section>
     <nav aria-label="Studio tools">
       <button data-panel="cast">Cast</button>
+      <button class="modular" data-panel="carve">Carve</button>
       <button data-panel="skeleton">Skeleton</button>
       <button data-panel="acting">Acting</button>
       <button data-panel="environment">Light</button>
@@ -47,6 +48,14 @@
         </div>
       </div>
       <label class="check"><input type="checkbox" id="grain" checked> Painted wood grain</label>
+    </section>
+    <section id="carve" hidden>
+      <div class="row"><h2>Postal cap</h2><button id="restore-cap">Restore cap</button></div>
+      <label>Brim depth <output></output><input type="range" id="brim" min="80" max="125" value="100"></label>
+      <label>Crown height <output></output><input type="range" id="crown" min="85" max="135" value="100"></label>
+      <div class="row"><button id="download-glb" disabled>Download GLB</button><button id="download-source" disabled>Save Sculta</button></div>
+      <p role="status" id="carve-status"></p>
+      <p>Try a bow. To keep this shape in Watch and future builds, save the source as <code>art/cap.sculta</code> and rebuild.</p>
     </section>
     <section id="skeleton" hidden>
       <label class="check"><input type="checkbox" id="joints"> Show joints and bones</label>
