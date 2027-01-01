@@ -17,6 +17,22 @@ test('installed CLI generates independent story and portrait projects', (t) => {
   const cli = (dir, bin, ...args) =>
     execFileSync(join(tools, 'node_modules/.bin', bin), args, { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
   assert.equal(cli(cwd, 'naivemation', 'portrait', '--help'), cli(cwd, 'nam', '--help'))
+  for (const route of [['nam'], ['naivemation', 'portrait']]) {
+    for (const [command, expected] of [
+      ['unknown', /nam create/],
+      ['build', /Run inside a portrait project/],
+    ]) {
+      assert.throws(
+        () => cli(cwd, ...route, command),
+        (error) => {
+          assert.equal(error.status, 1)
+          assert.equal(error.stdout, '')
+          assert.match(error.stderr, expected)
+          return true
+        },
+      )
+    }
+  }
   assert.equal(JSON.parse(cli(cwd, 'naivemation', 'create', 'story', '--no-install')).mode, 'skit')
   assert.equal(JSON.parse(cli(cwd, 'naivemation', 'portrait', 'create', game)).next, 'bun run dev')
   for (const path of [

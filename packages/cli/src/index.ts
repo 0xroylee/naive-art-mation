@@ -5,7 +5,7 @@ const help =
 async function run([command, ...args]: string[]) {
   if (!command || command === '--help' || command === 'help') return help
   const { Effect } = await import('effect')
-  const { root, create, production, serve } = await import('./nam/project.ts')
+  const { root, projectRoot, create, production, serve } = await import('./nam/project.ts')
   switch (command) {
     case 'create':
       return create(args[0])
@@ -13,7 +13,7 @@ async function run([command, ...args]: string[]) {
     case 'pack':
     case 'cast': {
       const { assets } = await import('./nam/assets.ts')
-      return Effect.runPromise(assets(command, root, args))
+      return Effect.runPromise(assets(command, command === 'doctor' ? root : projectRoot(), args))
     }
     case 'dev':
     case 'studio':
@@ -22,7 +22,7 @@ async function run([command, ...args]: string[]) {
       return (await import('./nam/bake.ts')).bake(args)
     case 'verify': {
       const { assets } = await import('./nam/assets.ts')
-      const doctor = await Effect.runPromise(assets('doctor', root, []))
+      const doctor = await Effect.runPromise(assets('doctor', projectRoot(), []))
       const build = await production()
       const { checkMobile } = await import('./nam/mobile.ts')
       const values = await Effect.runPromise(checkMobile('values'))

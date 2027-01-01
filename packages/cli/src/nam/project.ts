@@ -9,6 +9,16 @@ export const templateFiles = ['src', 'index.html', 'studio.html', 'public', 'rec
 
 const workspace = resolve(import.meta.dir, '../../../..')
 export const root = existsSync('src/plan.json') ? process.cwd() : join(workspace, 'games/freeze')
+
+// The installed template has no workspace links. Only build or edit a real project.
+export function projectRoot() {
+  assert(
+    existsSync(join(root, 'package.json')),
+    'Run inside a portrait project. Start with nam create <directory>.',
+  )
+  return root
+}
+
 export function create(directory: string) {
   assert(directory, 'Usage: nam create <directory>')
   const target = resolve(directory)
@@ -77,7 +87,7 @@ export function create(directory: string) {
 
 async function validate() {
   const { decodeStagePlan } = await import('../../../stage/src/schema.ts')
-  return decodeStagePlan(JSON.parse(readFileSync(join(root, 'src/plan.json'), 'utf8')))
+  return decodeStagePlan(JSON.parse(readFileSync(join(projectRoot(), 'src/plan.json'), 'utf8')))
 }
 
 export function budget(dir: string) {
