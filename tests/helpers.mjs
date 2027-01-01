@@ -9,6 +9,6 @@ export function temp(t) {
   return p
 }
 export function run(cwd, ...args) {
-  return execFileSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8', stdio: 'pipe' })
+  return execFileSync('bun', [bin, ...args], { cwd, encoding: 'utf8', stdio: 'pipe' })
 }
 export const json = (path) => JSON.parse(readFileSync(path, 'utf8'))

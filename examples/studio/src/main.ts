@@ -16,7 +16,14 @@ const tools = query.has('naivemation')
 const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
 const kenCues = { Rest: 0, Glance: 1100, Feint: 2200, Release: 3000, Sneeze: 3900, Recovery: 5450 }
-const duration = 6000
+const tricks = {
+  toss: { Glance: 250, Launch: 900, Apex: 1300, Catch: 1700, Present: 2500 },
+  mishap: { Glance: 250, Fumble: 560, Bump: 870, Blink: 920, Crooked: 2200 },
+}
+const action = get('action') as HTMLSelectElement
+function trick() {
+  return action.value === 'toss' || action.value === 'mishap' ? action.value : null
+}
 
 async function mount() {
   if (query.has('sheet') || query.has('compare')) {
@@ -31,7 +38,7 @@ async function mount() {
     ? selectedActor!
     : local.defaultActor
   const modular = actor.value !== 'ken'
-  const cues = modular ? { Rest: 0, Walk: 750, Glance: 2100, Bow: 3220, Offer: 4950 } : kenCues
+  const performanceCues = modular ? { Rest: 0, Walk: 750, Glance: 2100, Bow: 3220, Offer: 4950 } : kenCues
   for (const slot of slots) {
     const menu = get(slot) as HTMLSelectElement
     for (const [value, label] of Object.entries(wardrobe[slot])) {
@@ -63,13 +70,24 @@ async function mount() {
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   const camera = new PerspectiveCamera(36, 9 / 16, 0.04, 65)
   const { setLight } = createEnvironment(scene, renderer)
-  const biped = modular ? await loadBiped() : null
-  const model =
-    biped?.model ?? (await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/ken.glb')).scene
-  scene.add(model)
-  const kenGrain = biped ? null : paintCast(model)
-  const ken = biped ? null : bindKen(model)
-  const syncFeet = bindFootContacts(scene, model)
+  const biped = modular || tools ? await loadBiped({ propActions: true }) : null
+  const guest = { ...readRecipe('attendant'), head: 'bartender-face', cap: true }
+  // Foot patches are siblings of their model. Hide the guest's patches with the guest.
+  const guestStage = biped && !modular ? new Scene() : null
+  if (guestStage) {
+    guestStage.add(biped!.model)
+    scene.add(guestStage)
+  }
+  const model = modular
+    ? biped!.model
+    : (await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/ken.glb')).scene
+  const primaryStage = guestStage ? new Scene() : scene
+  if (guestStage) scene.add(primaryStage)
+  primaryStage.add(model)
+  const kenGrain = modular ? null : paintCast(model)
+  const ken = modular ? null : bindKen(model)
+  const syncFeet = bindFootContacts(primaryStage, model)
+  const syncGuestFeet = guestStage ? bindFootContacts(guestStage, biped!.model) : null
   const timeline = input('time')
   const play = get('play') as HTMLButtonElement
   const still = get('still') as HTMLButtonElement
@@ -110,6 +128,7 @@ async function mount() {
   ]
   if (watch) {
     for (const id of settings) {
+      if (id === 'action' && !modular) continue
       const value = query.get(id)
       if (value === null) continue
       const field = input(id)
@@ -118,6 +137,11 @@ async function mount() {
       } else if (field.type === 'checkbox') field.checked = value === 'true'
       else field.value = value
     }
+  }
+  let duration = 6000
+  function currentCues() {
+    const id = trick()
+    return id ? tricks[id] : performanceCues
   }
   function currentRecipe() {
     const values = { ...recipe, defaultActor: 'biped' }
@@ -144,24 +168,31 @@ async function mount() {
       lastLight = lightKey
     }
     kenGrain?.(input('grain').checked)
-    if (biped) {
+    const useBiped = modular || !!trick()
+    if (guestStage) {
+      primaryStage.visible = !useBiped
+      guestStage.visible = useBiped
+    }
+    if (biped && useBiped) {
       biped.pose(
         ms,
         input('action').value as Action,
-        currentRecipe(),
+        modular ? currentRecipe() : guest,
         Number(input('gaze').value) / 100,
         !film && input('joints').checked,
         input('grain').checked,
       )
     }
-    ken?.pose(ms, {
-      headScale: Number(input('headScale').value) / 100,
-      shoulderScale: Number(input('shoulderScale').value) / 100,
-      skeleton: !film && input('joints').checked,
-      gaze: Number(input('gaze').value) / 100,
-    })
-    syncFeet()
-    const close = shot.value === 'close' || (shot.value === 'auto' && !modular && ms >= 930 && ms < 3450)
+    if (!useBiped)
+      ken?.pose(ms, {
+        headScale: Number(input('headScale').value) / 100,
+        shoulderScale: Number(input('shoulderScale').value) / 100,
+        skeleton: !film && input('joints').checked,
+        gaze: Number(input('gaze').value) / 100,
+      })
+    if (useBiped && syncGuestFeet) syncGuestFeet()
+    else syncFeet()
+    const close = shot.value === 'close' || (shot.value === 'auto' && !useBiped && ms >= 930 && ms < 3450)
     const angle = (Number(input('angle').value) * Math.PI) / 180
     const detail = !carving.hidden && capMount
     const distance = detail ? 1.42 : close ? 2.13 : 3.6
@@ -171,7 +202,7 @@ async function mount() {
       detail.getWorldPosition(focus)
       focus.y -= 0.14
     } else {
-      focus.set(0, close ? (biped ? 1.03 : 1.245) : biped ? 0.75 : 0.84, 0)
+      focus.set(0, close ? (useBiped ? 1.03 : 1.245) : useBiped ? 0.75 : 0.84, 0)
     }
     camera.position
       .set(Math.sin(view) * distance, detail ? 0.18 : close ? 0.1 : 0.28, Math.cos(view) * distance)
@@ -197,14 +228,14 @@ async function mount() {
   function seek(ms: number) {
     clock = ms
     timeline.value = String(ms)
-    document.querySelector('time')!.textContent = (ms / 1000).toFixed(2) + ' / 6.00'
-    const action = get('action') as HTMLSelectElement
+    document.querySelector('time')!.textContent =
+      (ms / 1000).toFixed(2) + ' / ' + (duration / 1000).toFixed(2)
     get('moment').textContent =
-      modular && action.value !== 'performance'
+      modular && action.value !== 'performance' && !trick()
         ? action.selectedOptions[0].textContent
-        : Object.entries(cues)
+        : (Object.entries(currentCues())
             .filter(([, at]) => at <= ms)
-            .at(-1)![0]
+            .at(-1)?.[0] ?? 'Ready')
     draw(ms)
   }
   function pause() {
@@ -230,28 +261,48 @@ async function mount() {
   get('loading').hidden = true
   play.disabled = false
   still.disabled = false
+  function setDuration() {
+    duration = trick() ? 3600 : 6000
+    timeline.max = String(duration)
+  }
+  setDuration()
   seek(0)
   if (tools) {
-    const beats = Object.keys(cues).map((name) => name.toLowerCase())
+    const takes = { performance: performanceCues, ...tricks }
+    const beats = Object.entries(takes).flatMap(([take, cues]) =>
+      Object.entries(cues).map(([name, ms]) => ({
+        id: (take === 'performance' ? '' : take + '-') + name.toLowerCase(),
+        take,
+        ms,
+      })),
+    )
     Object.assign(window, {
       naivemationStory: {
-        beats,
-        takes: [{ id: 'performance', durationMs: duration }],
+        beats: beats.map((beat) => beat.id),
+        takes: Object.keys(takes).map((id) => ({ id, durationMs: id === 'performance' ? 6000 : 3600 })),
         inspect(name: string) {
-          const ms = Object.values(cues)[beats.indexOf(name)]
-          if (ms === undefined) throw Error('Unknown beat: ' + name)
-          seek(ms)
+          const beat = beats.find((entry) => entry.id === name)
+          if (!beat) throw Error('Unknown beat: ' + name)
+          action.value = beat.take
+          setDuration()
+          seek(beat.ms)
+          const subject = trick() ? biped!.model : model
           return {
             targets: [
-              marker('left-eye', model.getObjectByName('pupilL')!),
-              marker('right-eye', model.getObjectByName('pupilR')!),
-              ...(ms >= 3450 ? [marker('hand', biped?.hand ?? ken!.hand)] : []),
+              marker('left-eye', subject.getObjectByName('pupilL')!),
+              marker('right-eye', subject.getObjectByName('pupilR')!),
+              ...(trick()
+                ? [marker('parcel', subject.getObjectByName('contactR')!), marker('hand', biped!.hand)]
+                : beat.ms >= 3450
+                  ? [marker('hand', modular ? biped!.hand : ken!.hand)]
+                  : []),
             ],
             masks: [],
           }
         },
         render(take: string, ms: number) {
-          if (take !== 'performance') throw Error('Unknown take')
+          if (!Object.hasOwn(takes, take)) throw Error('Unknown take')
+          action.value = take
           return capture(ms)
         },
       },
@@ -286,17 +337,22 @@ async function mount() {
     get('watch').setAttribute('href', '?' + params)
     draw(clock)
   }
-  for (const [name, ms] of Object.entries(cues)) {
-    const button = document.createElement('button')
-    button.textContent = name
-    button.addEventListener('click', () => {
-      if (modular) input('action').value = 'performance'
-      seek(ms)
-      pause()
-      update()
-    })
-    get('beats').append(button)
+  function setBeats() {
+    setDuration()
+    get('beats').replaceChildren()
+    for (const [name, ms] of Object.entries(currentCues())) {
+      const button = document.createElement('button')
+      button.textContent = name
+      button.addEventListener('click', () => {
+        if (!trick()) action.value = 'performance'
+        seek(ms)
+        pause()
+        update()
+      })
+      get('beats').append(button)
+    }
   }
+  setBeats()
   for (const button of document.querySelectorAll<HTMLButtonElement>('nav button')) {
     button.addEventListener('click', () => {
       const controls = document.querySelector('aside')!
@@ -332,7 +388,8 @@ async function mount() {
       pause()
       return
     }
-    if (event.target === get('action')) {
+    if (event.target === action) {
+      setBeats()
       seek(0)
       pause()
     }
@@ -365,6 +422,7 @@ async function mount() {
     editor?.reset()
     for (const menu of document.querySelectorAll('select')) if (menu !== actor) menu.selectedIndex = 0
     for (const id of slots) input(id).value = recipe[id]
+    setBeats()
     seek(0)
     pause()
     update()

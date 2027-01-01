@@ -8,8 +8,9 @@ for (const [file, source, ...copies] of [
   ...Object.entries(runtimeCopies).map(([name, projects]) => [name, 'packages/puppet', ...projects]),
   ['rig.ts', 'examples/studio', 'elevator'],
   ['two-bone.ts', 'examples/studio', 'elevator', 'show', 'flair'],
-  ['hands.ts', 'packages/stage', 'flair'],
-  ['choreo.ts', 'packages/stage', 'flair'],
+  ['hands.ts', 'packages/stage', 'flair', 'studio'],
+  ['choreo.ts', 'packages/stage', 'flair', 'studio'],
+  ['head.ts', 'packages/stage', 'studio'],
 ]) {
   test('independent starter copies match ' + source + '/src/' + file, () => {
     const original = readFileSync(`${source}/src/${file}`)
@@ -21,12 +22,14 @@ for (const [file, source, ...copies] of [
   })
 }
 
-test('The Flair Booth can install independently', () => {
-  const manifest = JSON.parse(readFileSync('examples/flair/package.json', 'utf8'))
-  for (const deps of [manifest.dependencies, manifest.devDependencies]) {
-    for (const [name, version] of Object.entries(deps)) {
-      assert.notEqual(name, 'effect')
-      assert.doesNotMatch(version, /^workspace:/)
+for (const project of ['flair', 'studio']) {
+  test(project + ' can install independently', () => {
+    const manifest = JSON.parse(readFileSync(`examples/${project}/package.json`, 'utf8'))
+    for (const deps of [manifest.dependencies, manifest.devDependencies]) {
+      for (const [name, version] of Object.entries(deps)) {
+        assert.notEqual(name, 'effect')
+        assert.doesNotMatch(version, /^workspace:/)
+      }
     }
-  }
-})
+  })
+}

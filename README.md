@@ -133,7 +133,7 @@ New projects include the skill. To add it to an existing workspace, run `naivema
 
 ## Use with an agent
 
-`naivemation create` installs [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naivemation init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
+`naivemation create` and `naivemation character create` install [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naivemation init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
 
 Because agent tools run each command in a fresh shell, install `naivemation` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/naivemation`. The skills contain instructions and require the local CLI.
 
@@ -163,6 +163,10 @@ Run `naivemation build` for a static export in `dist/` and serve that folder ove
 ## Build a carved character
 
 Run `naivemation cast list` to see the existing actors and `naivemation parts list` for adjustable parts. Try `naivemation character create postie --base courier`, open the new directory, and run `naivemation character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
+
+To try the bartender, run `naivemation character create barman --base attendant` and enter `barman`. Set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Run `naivemation character check barman` and `naivemation character sheet barman`, then `naivemation dev`. Scrub **Toss** to see the carved hands launch, catch and present the parcel. Try **Mishap** for the fumbled catch. The [head adapter](packages/stage/src/head.ts) follows the original gaze and gives the moustache its own bounce.
+
+Export either 3.6-second take from that directory with `naivemation film --take toss --out .scratch/toss.mp4` or `naivemation film --take mishap --out .scratch/mishap.mp4`.
 
 ## 3D story examples
 

@@ -113,6 +113,35 @@ export default async function test({
   for (const slot of ['head', 'hair', 'outfit']) {
     assert.equal(await page.locator('#' + slot).inputValue(), mix[slot])
   }
+  await page.goto(pageUrl.origin + '/?actor=attendant')
+  await page.locator('#play:enabled').waitFor()
+  await page.selectOption('#head', 'bartender-face')
+  await page.locator('#armScale').press('Home')
+  await page.locator('#legScale').press('End')
+  await press('Acting')
+  for (const [action, contact, result] of [
+    ['toss', 'Catch', 'Present'],
+    ['mishap', 'Fumble', 'Crooked'],
+  ]) {
+    await page.selectOption('#action', action)
+    assert.equal(await page.locator('#time').getAttribute('max'), '3600')
+    await press('Play')
+    await page.clock.fastForward(650)
+    await press('Pause')
+    await press(contact)
+    const held = await page.locator('canvas').screenshot()
+    await shot(action + '-contact')
+    await press(result)
+    await shot(action + '-result')
+    await page.locator('#time').press('ArrowLeft')
+    await press(contact)
+    assert.equal(await page.locator('#action').inputValue(), action)
+    assert(held.equals(await page.locator('canvas').screenshot()), action + ' seeks back to contact')
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await press('Reset')
+  assert.equal(await page.locator('#time').getAttribute('max'), '6000')
+  assert.equal(await page.locator('#head').inputValue(), 'attendant-face')
   await page.goto(pageUrl.origin + '/?actor=ken')
   await page.locator('#play:enabled').waitFor()
   await shot('rest')
