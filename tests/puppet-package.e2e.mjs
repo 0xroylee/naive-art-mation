@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import test from 'node:test'
 import { chromium, webkit } from 'playwright'
@@ -12,8 +12,16 @@ async function editInStudio(t) {
   const tools = temp(t)
   const project = temp(t)
   const archive = resolve('naiveit-' + json('packages/cli/package.json').version + '.tgz')
+  assert(statSync(archive).size < 2500000)
   execFileSync('npm', ['install', '--no-fund', '--no-audit', '--prefer-offline', archive], { cwd: tools })
   const bin = join(tools, 'node_modules/.bin/naiveit')
+  const installed = join(tools, 'node_modules/naiveit')
+  assert.deepEqual(Object.keys(json(join(installed, 'package.json')).bin), ['naiveit'])
+  assert.deepEqual(readdirSync(join(installed, 'packages')).toSorted(), ['cli', 'game'])
+  for (const [mode, ...flags] of [['skit'], ['flair', '--scene', 'flair'], ['2d', '--2d'], ['3d', '--3d']]) {
+    const output = execFileSync(bin, ['create', mode, ...flags, '--no-install'], { cwd: project })
+    assert.equal(JSON.parse(output.toString()).mode, mode)
+  }
   execFileSync(bin, ['character', 'create', 'postie', '--base', 'courier'], { cwd: project, stdio: 'pipe' })
   const cwd = join(project, 'postie')
   const server = spawn(bin, ['dev', '--port', '0'], { cwd, stdio: ['ignore', 'pipe', 'inherit'] })
