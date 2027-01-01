@@ -33,7 +33,7 @@ try {
   .scenery svg,canvas{display:block;width:100%;height:100%}
   canvas{position:absolute;inset:0}
   </style>
-  <header><img src="/logo.svg" alt=""><h1>Naive<span>it</span></h1><p>Make a puppet, then naive it.</p></header>
+  <header><img src="/logo.svg" alt=""><h1>Naive<span>it</span></h1><p><i>naive it</i> (verb): to carve it, paint it bright, and throw it across the room.</p></header>
   <section><div class="art"><div class="scenery"></div><canvas width="1500" height="1000"></canvas></div></section>`,
     }),
   )
