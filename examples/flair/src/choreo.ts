@@ -26,7 +26,10 @@ export function sampleKeys(
   while (i + 1 < frames.length && time >= frames[i + 1][0]) i++
   const a = frames[i],
     b = frames[i + 1] ?? a
-  const t = a === b ? 0 : clamp((time - a[0]) / (b[0] - a[0]))
+  // Halve opposite finite timestamps before subtraction if their span overflows.
+  const scale = Number.isFinite(b[0] - a[0]) ? 1 : 0.5
+  const start = a[0] * scale
+  const t = a === b ? 0 : clamp((time * scale - start) / (b[0] * scale - start))
   const weight = t * t * (3 - 2 * t)
   out.length = a.length - 1
   for (let j = 1; j < a.length; j++) out[j - 1] = a[j] + (b[j] - a[j]) * weight

@@ -104,6 +104,15 @@ const frames = [
   [2, 0, 3],
 ] as const
 
+test('smooth keys preserve their midpoint when the time span overflows', () => {
+  const wideFrames = [
+    [-1e308, 0],
+    [1e308, 1],
+  ]
+  expect(sampleKeys(0, wideFrames)).toEqual([0.5])
+  expect(sampleKeys(5e307, wideFrames)).toEqual([0.84375])
+})
+
 test('clamped flights, impulse and smooth keys match analytical values', () => {
   expect(arc(-1)).toBe(0)
   expect(arc(1.1)).toBe(0)
