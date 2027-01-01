@@ -1,5 +1,5 @@
 {
-  "name": "naive-art-mation",
+  "name": "naiveit",
   "private": true,
   "license": "MIT",
   "packageManager": "bun@1.4.4",
@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "wgl": "bun packages/cli/src/cli.ts",
-    "typecheck": "tsc --noEmit && bun run --filter escape-game --filter @naive-art-mation/cli typecheck",
+    "typecheck": "tsc --noEmit && bun run --filter escape-game --filter @naiveit/cli typecheck",
     "build": "bun run typecheck && bun run --filter escape-game build",
     "test": "bun test && bun test ./examples/humanoid/tests/actor.test.ts",
     "test:e2e": "bun run test:wgl",
@@ -34,6 +34,6 @@
     "effect": "4.2.2",
     "three": "0.188.0",
     "vite": "8.4.6",
-    "@naive-art-mation/stage": "workspace:*"
+    "@naiveit/stage": "workspace:*"
   }
 }

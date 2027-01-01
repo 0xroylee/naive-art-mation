@@ -7,8 +7,8 @@
 安装 [Bun](https://bun.sh/) 1.4.4 及以上版本和 [Node.js](https://nodejs.org/) 22.18+ 或 24 LTS，然后在存放项目的目录里克隆仓库：
 
 ```sh
-git clone https://github.com/0xroylee/naive-art-mation.git
-cd naive-art-mation
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
 ```
 
 接着完成[安装](../README.zh-CN.md#安装)。[快速开始](../README.zh-CN.md#快速开始)会创建短剧《递杯子》。要运行下面的 Chomp! 示例，请在工具包根目录运行 `wgl create ../chomp --2d`。在同一个终端里继续输入命令前，请按 **Ctrl+C** 停止正在运行的预览。
@@ -29,7 +29,7 @@ export PATH="$PWD/bin:$PATH"
 wgl --help
 ```
 
-也可以直接用绝对路径 `/path/to/naive-art-mation/bin/wgl` 运行，不修改 `PATH`。
+也可以直接用绝对路径 `/path/to/naiveit/bin/wgl` 运行，不修改 `PATH`。
 
 在其他工作区使用技能时，先在目标目录执行 `wgl init`，再重启智能体。命令会在 `.agents/skills/` 和 `.claude/skills/` 下安装技能文件。如果已有的同名技能内容不同，命令会停止并保留原文件。
 
@@ -38,7 +38,7 @@ wgl --help
 在 **chomp** 目录里查看[小狐狸](buddy.svg)的素材信息，导入后重新启动预览。
 
 ```sh
-art=../naive-art-mation/examples
+art=../naiveit/examples
 wgl asset inspect "$art/buddy.svg"
 wgl asset import "$art/buddy.svg"
 wgl dev --lan
@@ -48,10 +48,10 @@ wgl dev --lan
 
 ## 试试立体小蜜蜂
 
-在同一个终端里回到 **naive-art-mation** 目录，创建一个独立的 Three.js 游戏。[Sculta 源文件](bumble.sculta)定义了蜜蜂的身体、翅膀、眼睛和条纹。修改源文件后，重新运行建模和导入命令即可更新角色。
+在同一个终端里回到 **naiveit** 目录，创建一个独立的 Three.js 游戏。[Sculta 源文件](bumble.sculta)定义了蜜蜂的身体、翅膀、眼睛和条纹。修改源文件后，重新运行建模和导入命令即可更新角色。
 
 ```sh
-art=../naive-art-mation/examples
+art=../naiveit/examples
 wgl create ../chomp-3d --3d &&
   cd ../chomp-3d &&
   wgl model "$art/bumble.sculta" \

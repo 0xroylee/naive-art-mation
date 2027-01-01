@@ -1,15 +1,8 @@
 import { expect, spyOn, test } from 'bun:test'
 import { Object3D, Quaternion, Vector3 } from 'three'
-import * as stage from '@naive-art-mation/stage'
-import { glove, localPoint, poses, sleeve } from '@naive-art-mation/stage/hands'
-import {
-  aimStream,
-  arc,
-  handoffSpace,
-  parabolicFlight,
-  recoil,
-  sampleKeys,
-} from '@naive-art-mation/stage/choreo'
+import * as stage from '@naiveit/stage'
+import { glove, localPoint, poses, sleeve } from '@naiveit/stage/hands'
+import { aimStream, arc, handoffSpace, parabolicFlight, recoil, sampleKeys } from '@naiveit/stage/choreo'
 
 const names = ['SoftHand', 'CloseHand', 'OfferHand'] as const
 

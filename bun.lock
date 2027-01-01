@@ -3,10 +3,10 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "naive-art-mation",
+      "name": "naiveit",
       "devDependencies": {
         "@biomejs/biome": "2.6.12",
-        "@naive-art-mation/stage": "workspace:*",
+        "@naiveit/stage": "workspace:*",
         "@oxlint/plugins": "1.100.0",
         "@types/bun": "1.4.4",
         "@types/three": "0.188.0",
@@ -21,7 +21,7 @@
       },
     },
     "packages/cli": {
-      "name": "@naive-art-mation/cli",
+      "name": "@naiveit/cli",
       "version": "0.2.0",
       "dependencies": {
         "effect": "4.2.2",
@@ -53,7 +53,7 @@
       },
     },
     "packages/stage": {
-      "name": "@naive-art-mation/stage",
+      "name": "@naiveit/stage",
       "version": "0.1.0",
       "dependencies": {
         "three": "0.188.0",
@@ -141,9 +141,9 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.6", "", { "os": "win32", "cpu": "x64" }, "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ=="],
 
-    "@naive-art-mation/cli": ["@naive-art-mation/cli@workspace:packages/cli"],
+    "@naiveit/cli": ["@naiveit/cli@workspace:packages/cli"],
 
-    "@naive-art-mation/stage": ["@naive-art-mation/stage@workspace:packages/stage"],
+    "@naiveit/stage": ["@naiveit/stage@workspace:packages/stage"],
 
     "@oxc-project/types": ["@oxc-project/types@0.164.0", "", {}, "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g=="],
 

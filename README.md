@@ -1,8 +1,10 @@
-# Naive Art Mation
+# Naiveit
 
-[![Naive Art Mation puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naive-art-mation/)
+*Make a puppet, then naive it.*
 
-[Play the live theatre](https://0xroylee.github.io/naive-art-mation/) · [See the interactive script](https://0xroylee.github.io/naive-art-mation/#script) · [Start with a prompt](#start-with-a-prompt)
+[![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
+
+[Play the live theatre](https://0xroylee.github.io/naiveit/) · [See the interactive script](https://0xroylee.github.io/naiveit/#script) · [Start with a prompt](#start-with-a-prompt)
 
 A Bun toolkit and example collection for building small, touch-first portrait 3D puppet games for mobile web. Scaffold standalone Three.js projects, preview them on a phone over LAN with a QR code, verify framing and touch controls with Playwright, or direct changes with Codex and Claude Code.
 
@@ -34,8 +36,8 @@ Try **Remix** after either ending. Change only the eye cue and pass the cup at t
 ### Clone and install dependencies
 
 ```sh
-git clone https://github.com/0xroylee/naive-art-mation.git
-cd naive-art-mation
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
 bun install --frozen-lockfile
 ```
 
@@ -50,7 +52,7 @@ wgl --help
 
 Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `wgl init` and `wgl create`.
 
-If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naive-art-mation/bin/wgl` directly, or run `bun run wgl -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-wgl) for details.
+If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naiveit/bin/wgl` directly, or run `bun run wgl -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-wgl) for details.
 
 ## Quick start
 
@@ -73,8 +75,8 @@ Challenge links from this preview work while the server is running and the recip
 Give your agent access to the repository and paste this prompt to install the tools and start designing.
 
 ```text
-Install https://github.com/0xroylee/naive-art-mation in this workspace.
-Follow skills/naive-art-mation/SKILL.md in the checkout to set up the tools.
+Install https://github.com/0xroylee/naiveit in this workspace.
+Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.
 ```
 
@@ -85,26 +87,26 @@ For setup only, leave out the last line. See [Install](#install) for prerequisit
 Paste this into Codex or Claude Code. You can skip `wgl init` in the checkout.
 
 ```text
-Use Naive Art Mation to make a sleepy baker with a floury apron.
+Use Naiveit to make a sleepy baker with a floury apron.
 Show me the character from several angles before adding animation.
 ```
 
 If you have no design in mind, try a shorter prompt.
 
 ```text
-Help me design a character with Naive Art Mation.
+Help me design a character with Naiveit.
 ```
 
 The agent asks for missing details before modeling. It might ask "Who should I make?" or "What should stand out about them?" A role and one distinctive trait are usually enough. Say "surprise me" to let the agent choose.
 
 ## Create a character with an agent
 
-Use `$naive-art-mation` in Codex or `/naive-art-mation` in Claude Code. Try these prompts one at a time in the same conversation.
+Use `$naiveit` in Codex or `/naiveit` in Claude Code. Try these prompts one at a time in the same conversation.
 
 **Create a figure**
 
 ```text
-$naive-art-mation Make Edwin, a tall, serious station attendant with narrow shoulders.
+$naiveit Make Edwin, a tall, serious station attendant with narrow shoulders.
 Show me a contact sheet and wait for my feedback.
 ```
 
@@ -121,15 +123,15 @@ Animate Edwin looking down at his shoes, then making a very formal bow.
 Open the browser preview so I can watch it.
 ```
 
-The [character skill](skills/naive-art-mation/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
+The [character skill](skills/naiveit/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
 
-New projects include the skill. To add it to an existing workspace, run `wgl init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naive-art-mation/SKILL.md` directly from the toolkit checkout.
+New projects include the skill. To add it to an existing workspace, run `wgl init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naiveit/SKILL.md` directly from the toolkit checkout.
 
 ## Use with an agent
 
-`wgl create` and `wgl character create` install [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
+`wgl create` and `wgl character create` install [naiveit](skills/naiveit/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and select the skills you need.
 
-Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/wgl`. The skills contain instructions and require the local CLI.
+Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naiveit/bin/wgl`. The skills contain instructions and require the local CLI.
 
 Stop the preview and stay in `handoff`. Start `codex` or `claude` in that directory. Prefix your request with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code.
 
@@ -209,7 +211,7 @@ wgl dev
 
 Use `--scene skit` or omit the flag for The Handoff. Choose a scene or a Chomp! mode (`--2d` or `--3d`) separately. In the Flair project, run `bun scripts/context.mjs acting.remix` for the timing and costume files or `bun scripts/context.mjs capture.share` for sharing.
 
-The editable hand and motion helpers also ship as `@naive-art-mation/stage/hands` and `@naive-art-mation/stage/choreo` in this workspace.
+The editable hand and motion helpers also ship as `@naiveit/stage/hands` and `@naiveit/stage/choreo` in this workspace.
 
 - Bind [glove and sleeve](packages/stage/src/hands.ts) once. Each sculpt needs a named wrist socket such as `CloseHandSocket`. Put `CloseHandTarget` where the palm meets the prop. The solver works back from that contact to the cuff.
 - Sample [choreography](packages/stage/src/choreo.ts) at the requested time. Pass reusable outputs to `sampleKeys`, `parabolicFlight`, and `localPoint`. Use `aimStream` for the pour and `handoffSpace` to ease the loose lid into the moving head's coordinates. Drive `recoil` from milliseconds since impact so scrubbing repeats the same bounce.
