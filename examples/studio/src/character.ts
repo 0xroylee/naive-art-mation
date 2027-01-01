@@ -106,7 +106,16 @@ export async function loadBiped() {
       return scene
     }),
   )
-  const props = { cap, satchel, parcel }
+  // Keep the original cap for Reset. The same head socket carries each replacement.
+  const holder = new Group()
+  holder.add(cap)
+  const props = { cap: holder, satchel, parcel }
+  let previewFinish: ReturnType<typeof paintCast> | undefined
+  function setCap(part?: Object3D) {
+    previewFinish = part && paintCast(part)
+    cap.visible = !part
+    if (part) holder.add(part)
+  }
   const originals = Object.fromEntries(
     slots.map((slot) => [slot, courierMeshes[slot].map((name) => model.getObjectByName(name)!)]),
   ) as Record<Slot, Object3D[]>
@@ -125,6 +134,7 @@ export async function loadBiped() {
   const selected: Partial<Record<Slot, string>> = {}
   function pose(time: number, action: Action, settings: Recipe, gaze = 0, skeleton = false, grain = true) {
     for (const finish of finishes) finish(grain)
+    previewFinish?.(grain)
     for (const slot of slots) {
       if (selected[slot] === settings[slot]) continue
       selected[slot] = settings[slot]
@@ -136,5 +146,5 @@ export async function loadBiped() {
     for (const key of extras) props[key].visible = settings[key]
     rig.pose(time, { ...settings, action, gaze, skeleton })
   }
-  return { model, pose, head: rig.head, hand: rig.hand }
+  return { model, pose, setCap, head: rig.head, hand: rig.hand }
 }
