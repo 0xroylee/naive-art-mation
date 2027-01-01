@@ -1,9 +1,14 @@
 {
   "name": "@naiveit/puppet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "description": "Paint and articulate rigid Three.js puppets, with optional browser carving.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0xroylee/naiveit.git",
+    "directory": "packages/puppet"
+  },
   "files": [
     "dist"
   ],

@@ -54,7 +54,7 @@
     },
     "packages/puppet": {
       "name": "@naiveit/puppet",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
         "sculta-3d": "0.6.0",
       },

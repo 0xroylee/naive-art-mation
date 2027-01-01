@@ -2,9 +2,138 @@
 
 Paint a Three.js model, bind rigid joints and attach props. The runtime imports Three.js as a peer. Browser carving is a separate import with a worker and a self-hosted WebAssembly file.
 
+## Install the SDK
+
+```sh
+npm install https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.1/naiveit-puppet-0.1.1.tgz three@0.188.0
+```
+
 ## Install from a checkout
 
-From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naiveit/naiveit-puppet-0.1.0.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
+From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naiveit/naiveit-puppet-0.1.1.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
+
+## Paint a courier and mark a collision
+
+Use the loaded courier and its cap socket. Paint the character once before posing. The socket can move or change parents during playback.
+
+```js
+import { paintCast, effect } from '@naiveit/puppet'
+
+const paint = paintCast(courier, { finish: 'weathered' })
+const hit = effect(cap, 'impact')
+function afterPose(ms) { hit.sample(ms - 830) }
+function unmount() { hit.dispose() }
+```
+
+Call `afterPose` after the host sets the pose and before rendering. Time is in milliseconds from the start of the take. Scrub to 900, then 2200, then 900 again. The rays reappear in the same place. Dispose the effect before disposing the puppet.
+
+Switch finishes with `paint.setFinish('polished')`. Use `paint(false)` to hide the grain and `paint(true)` to show it. A finish changes the surface, so hiding grain alone won't restore Classic. Use a single paint controller for each independently owned set of geometries and materials. The helper replaces UVs, vertex colors, color maps and bump maps on single-material MeshStandardMaterial meshes. Clone shared geometry and materials before giving copies different finishes.
+
+| Finish | Surface |
+| --- | --- |
+| `classic` | Original matte cast, the default |
+| `natural` | Authored pigment and roughness with long fibres |
+| `tempera` | Brushed pigment and soft highlights |
+| `weathered` | Faded paint, rubbed edges and shaded recesses |
+| `polished` | Smooth highlights with little brush relief |
+
+For more control, pass strengths from zero to one. Material keys are the names authored on the model. Overrides remain active when switching finishes. Wear follows local mesh curvature. Separate pieces still need lighting for contact shadows.
+
+```js
+paintCast(actor, {
+  finish: 'tempera', grain: 0.6, brush: 0.4, wear: 0.25,
+  materials: { brass: 'polished', leather: 'worn', limewood: 'natural' }
+})
+```
+
+## Compose a reaction
+
+```js
+import { performanceOf, lighting } from '@naiveit/puppet'
+
+const lights = lighting(scene, 'theatre')
+const reaction = performanceOf(actor, {
+  at: 830, motion: 'recoil', expression: 'surprised',
+  effect: 'impact', anchor: cap, sound: playClink
+})
+```
+
+Call `reaction.play(ms)` for live playback or `reaction.sample(ms)` for a silent seek or capture. The optional host function `playClink` runs once when live time crosses the cue, even if frames skip over it. Call `reaction.reset()` before replay. Release both controllers with `reaction.dispose()` and `lights.dispose()`. No audio files, timers or renderer setup are required.
+
+You can also import each helper separately. Bind once, then call `.sample(ageMs)` with elapsed time since the event. Negative ages hide effects and restore the pose. Each controller has `.dispose()`.
+
+| Helper | Choices |
+| --- | --- |
+| `secondary(satchel, 'swing')` | swing, bounce, wobble, follow-through, breathing, recoil |
+| `expression(actor, 'blink')` | blink, surprised, frown, gaze, nervous, relief |
+| `effect(socket, 'dust')` | dust, splash, impact, sweat, surprise, glint, breath, streak, trail, looping steam and particles |
+| `lighting(scene, 'studio')` | studio, theatre, daylight |
+
+Use a dedicated pivot for secondary motion. Avoid two controllers writing the same transform. Expressions use available Studio controls named eyeL, eyeR, pupilL, pupilR, browL and browR. Missing controls are skipped. The optional anchor positions the effect in local metres, Y up. It defaults to the actor origin. Streak and trail extend toward local negative X. Adjust `hit.group` to orient or scale an effect. Position the lighting group at the feet and hide `lights.shadow` if your scene already provides contact shadows. Its soft disc is independent of renderer shadow maps.
+
+## Reach for a target
+
+With an assembled courier, load the named pivots once and move the left hand. The two points are world coordinates in metres. The second point guides the elbow.
+
+```js
+import { Vector3 } from 'three'
+import { courierSkeleton, limbIK } from '@naiveit/puppet'
+
+const rig = courierSkeleton(courier)
+const arm = limbIK(rig, 'armL')
+const result = arm.solve(new Vector3(0.22, 0.82, 0.22), new Vector3(0.4, 0.8, -0.1))
+```
+
+Use `armL`, `armR`, `legL` or `legR`. A third argument blends the captured forward kinematics (FK) pose at 0 with the inverse kinematics (IK) solution at 1. Set a new base pose and call `arm.captureFK()` before solving against it. `arm.reset()` restores the captured pose. The tip keeps its local orientation. The result reports root-to-target `distance`, whether the full solution was `reachable`, and the remaining distance `error` after blending. For arbitrary three-node limbs use `twoBoneIK(shoulder, elbow, hand, { angles: [45, 166] })`. Angles are interior degrees with 180° straight.
+
+In Studio open **Workshop → Pose rig** for a live example. The blue rings drive hands and feet, green diamonds guide elbows and knees, and gold dots show the 15 body joints. Inspect facial controls and sockets separately. Moving a handle updates the code for that limb. Apply the same base pose before reusing the example.
+
+## Build a skeleton before modeling
+
+```js
+import { biped, limb, buildSkeleton } from '@naiveit/puppet'
+
+const tall = biped({ legScale: 1.1, shoulderScale: 0.95 })
+scene.add(tall.model)
+tall.socket('capMount').add(cap)
+
+const boom = limb('boom', 'base', ['pivot', 'hinge', 'tip'],
+  [[0, 0.6, 0], [0.4, 0, 0], [0.35, 0, 0]])
+const crane = buildSkeleton({ joints: [{ name: 'base' }] }, boom)
+```
+
+`biped()` makes an unmeshed bone tree matching the courier's rest pivots. Adjust arm, leg, shoulder and head scale with positive multipliers. Head scale moves the face controls and cap socket. Attach rigid pieces relative to `joint(name)`, controls through `control(name)` and props at `socket(name)`. Extra modules can reference existing joints by name. Module offsets are local, Y up, in metres. To validate an existing hierarchy without changing it, use `skeleton(model, ...modules)`. Binding preserves existing transforms. Definitions require a single root, unique names, connected parents, valid limits and nonzero limb segments.
+
+## Transfer motion and deform a sleeve
+
+```js
+import { skin, retarget, chainIK, springChain } from '@naiveit/puppet'
+
+const sleeveBinding = skin(sleeve, tall.chain('armL'))
+const motion = retarget(rig, tall)
+motion.apply() // after each source pose
+```
+
+Capture both rigs at rest. Matching skeletons transfer joint rotations by name. For different names or raw Three.js groups pass a source-to-target map such as `retarget(courier, inspector, { head: 'cranium' })`. The transfer compensates for rest orientations and leaves the recipient's lengths, translations and scale intact. Call `motion.reset()` to restore its rotations. Solve grip and floor targets on the recipient after transfer when proportions differ.
+
+Use a mounted, subdivided leaf mesh aligned with a consecutive chain of Three.js bones at rest. Keep both under the same actor. `skin` creates a weighted sibling sharing the material and hides the source. It blends between adjacent bones over the final fraction of each segment (default 0.35). Use separate meshes for separate chains. `sleeveBinding.dispose()` removes the generated mesh and restores the original. Use `validateSkin(skinnedMesh)` to check imported four-influence attributes and weights.
+
+For longer links, `const tail = chainIK(nodes)` provides a FABRIK solver with `tail.solve(worldTarget, weight)`. For live follow-through use `const spring = springChain(nodes)` and `spring.update(deltaSeconds)` instead. Springs depend on frame history. Call `spring.reset()` after teleports and replay the same time steps for repeatable captures. Solvers require direct parent links, fixed offsets and positive uniform joint and ancestor scales.
+
+## Replay construction
+
+Pass a visible, painted Three.js group in its assembled pose to `workshop(courier).play()` in a browser with an existing render loop. For playback controls, keep the returned controller.
+
+```js
+import { workshop } from '@naiveit/puppet'
+
+const build = workshop(courier, { skeleton: rig, accessories: ['crown', 'visor'], pose: bowAt })
+build.seek('dress')
+build.explode(0.6)
+console.log(build.inspect('crown'))
+```
+
+Pass the skeleton returned by `courierSkeleton(courier)` as `rig`. Workshop uses declared joints or Three.js bones. Without either it starts with blockout. Supply the mesh names to hold back until Dress. A pose callback receives elapsed milliseconds from Animation onwards, with zero representing the starting pose. Without it the preview turns. An optional `render(ms, stage)` callback can redraw the scene. Use `.sample(ms)` for an external clock, `.seek(ms)` or `.seek('paint')` to pause and inspect, and `.explode(0)` to reassemble before playing. `.dispose()` restores the original group and releases preview resources. Studio's **Workshop** uses the courier's own Sculta files for its source inspector.
 
 ## Pose a puppet
 
