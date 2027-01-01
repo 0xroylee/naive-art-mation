@@ -7,11 +7,31 @@
 <link rel="icon" href="data:,">
 </head>
 <body>
-<main>
+<main id="flair" data-phase="loading">
 <canvas id="stage" aria-label="A bartender juggling a cocktail shaker"></canvas>
 <header><span>◆ &nbsp; THE &nbsp; ◆</span><h1>Flair Booth</h1></header>
-<footer><p role="status">Opening the bar…</p><button id="action" disabled>Start</button></footer>
+<p id="notice" hidden>Unknown challenge. Playing the original.</p>
+<footer><p role="status">Opening the bar…</p><button id="action" disabled>Start</button>
+<button id="remix" aria-haspopup="dialog" hidden>Remix</button>
+<button id="save" hidden>Save still</button></footer>
 </main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <button id="close" aria-label="Close remix">×</button>
+  <h2 id="editor-title">Remix the trick</h2>
+  <label>Vest<select id="vest">
+    <option value="emerald">Emerald</option><option value="burgundy">Burgundy</option>
+  </select></label>
+  <label>Garnish<select id="garnish">
+    <option value="cherry">Cherry</option><option value="olive">Olive</option>
+  </select></label>
+  <label>Shoulder drop<select id="cue">
+    <option value="early">Early</option><option value="normal">Normal</option><option value="late">Late</option>
+  </select></label>
+  <button id="apply">Play remix</button>
+  <div><button id="copy-link">Copy link</button> <button id="copy-recipe">Copy JSON</button></div>
+  <p id="feedback" aria-live="polite"></p>
+  <input id="manual" readonly hidden aria-label="Select and copy">
+</dialog>
 <script type="module" src="./src/main.ts"></script>
 </body>
 </html>

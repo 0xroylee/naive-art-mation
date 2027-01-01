@@ -1,27 +1,46 @@
-// A press commits the take. Even an impatient guest sees the full trick.
+import { defaultRecipe, type Recipe } from './recipe'
+
+// Retiming the lead preserves every contact. The throw itself always runs at full speed.
 export const tell = 2100
 export const finish = 2180
 export const launch = 270
 export const landing = 1020
-export const takes = [
-  { id: 'serve', input: 2350, durationMs: 5100 },
-  { id: 'mishap', input: 920, durationMs: 4950 },
-] as const
+const offsets = { early: -300, normal: 0, late: 300 }
 
-export const beats = {
-  setup: 0,
-  pour: 850,
-  cap: 1640,
-  tell,
-  pass: 2350 + 640,
-  catch: 2350 + landing,
-  serve: 2350 + finish,
-  spill: tell + 1350,
-  flinch: tell + 1500,
-  mishap: tell + finish,
+export function cueTime(recipe: Recipe) {
+  return tell + offsets[recipe.cue]
 }
-export function result(input: number) {
-  return input < tell ? 'mishap' : 'serve'
+
+export function takesFor(recipe: Recipe) {
+  const shift = offsets[recipe.cue]
+  return [
+    { id: 'serve', input: 2350 + shift, durationMs: 5100 + shift },
+    { id: 'mishap', input: 920, durationMs: 4950 + shift },
+  ] as const
+}
+
+export function beatsFor(recipe: Recipe) {
+  const cue = cueTime(recipe)
+  const [{ input }] = takesFor(recipe)
+  return {
+    setup: 0,
+    pour: Math.round((850 * cue) / tell),
+    cap: Math.round((1640 * cue) / tell),
+    tell: cue,
+    pass: input + 640,
+    catch: input + landing,
+    serve: input + finish,
+    spill: cue + 1350,
+    flinch: cue + 1500,
+    mishap: cue + finish,
+  }
+}
+export function result(input: number, recipe = defaultRecipe) {
+  return input < cueTime(recipe) ? 'mishap' : 'serve'
+}
+
+export function pass(at: number, recipe = defaultRecipe) {
+  return { at, kind: result(at, recipe) } as const
 }
 
 // [time, x, y, z, roll]. The tin waits in the crook of the throwing arm.
