@@ -21,6 +21,50 @@ export default async function test({
   await page.locator('#play:enabled').waitFor()
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const pageUrl = new URL(page.url())
+  await press('Workshop ↗')
+  await page.locator('#chapters').waitFor()
+  await press('Dress')
+  // A fractional canvas edge can include a row of the scrolling tool panel.
+  const assembly = async () => {
+    const box = (await page.locator('canvas').boundingBox())!
+    return page.screenshot({
+      clip: {
+        x: Math.ceil(box.x) + 1,
+        y: Math.ceil(box.y) + 1,
+        width: Math.floor(box.width) - 3,
+        height: Math.floor(box.height) - 3,
+      },
+    })
+  }
+  const assembled = await assembly()
+  await page.selectOption('#piece', 'crown')
+  await press('Show part')
+  assert.match(await page.locator('pre').innerText(), /crown = .*loft/)
+  assert(!assembled.equals(await assembly()), 'Exploded crown must be visible')
+  await press('Skeleton')
+  await press('Dress')
+  assert(assembled.equals(await assembly()), 'Rewinding must restore the painted assembly')
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await press('Pose rig')
+  const pose = () =>
+    page
+      .locator('#rig-overlay circle')
+      .evaluateAll((joints) =>
+        joints.map((joint) => ['cx', 'cy'].map((axis) => Math.round(Number(joint.getAttribute(axis))))),
+      )
+  const rest = await pose()
+  const target = page.locator('[data-target="handL"]')
+  const code = page.locator('#rig-source')
+  const original = await code.innerText()
+  for (let i = 0; i < 8; i++) await target.press('ArrowUp')
+  assert.notEqual(await code.innerText(), original, 'The SDK example must follow the moved target')
+  assert.notDeepEqual(await pose(), rest, 'Reaching must move the arm joints')
+  await page.locator('#rig-weight').press('Home')
+  assert.deepEqual(await pose(), rest, 'Zero IK weight should recover the authored pose')
+  await press('Reset rig')
+  assert.equal(await code.innerText(), original)
+  await press('Build')
+  assert(assembled.equals(await assembly()), 'Leaving the rig must restore Dress')
   await page.goto(pageUrl.origin + '/?actor=biped')
   await page.locator('#play:enabled').waitFor()
   assert.equal(await page.locator('#carve').count(), 1)

@@ -1,3 +1,4 @@
+import { validateSkin } from './skin'
 import { Bone, Matrix4, Mesh, Object3D, Quaternion, SkinnedMesh, Vector3 } from 'three'
 
 export type LocalAxis = [number, number, number]
@@ -47,42 +48,7 @@ export function bindActor(model: Object3D, rig: RigMap) {
     if (node instanceof SkinnedMesh) skins.push(node)
   })
   if (!skins.length) throw Error('Actor has no skinned mesh')
-  for (const mesh of skins) {
-    const skeleton = mesh.skeleton
-    const weights = mesh.geometry.getAttribute('skinWeight')
-    const joints = mesh.geometry.getAttribute('skinIndex')
-    const vertices = mesh.geometry.getAttribute('position')?.count
-    if (
-      !skeleton?.bones.length ||
-      skeleton.boneInverses.length !== skeleton.bones.length ||
-      !weights ||
-      weights.count !== vertices ||
-      weights.itemSize !== 4 ||
-      !joints ||
-      joints.count !== vertices ||
-      joints.itemSize !== 4
-    ) {
-      throw Error(`Incomplete skin on ${mesh.name}`)
-    }
-    for (let vertex = 0; vertex < weights.count; vertex++) {
-      let sum = 0
-      for (let influence = 0; influence < 4; influence++) {
-        const index = joints.getComponent(vertex, influence)
-        const weight = weights.getComponent(vertex, influence)
-        if (
-          !Number.isInteger(index) ||
-          index < 0 ||
-          index >= skeleton.bones.length ||
-          !Number.isFinite(weight) ||
-          weight < 0
-        ) {
-          throw Error(`Invalid skin influence on ${mesh.name} at vertex ${vertex}`)
-        }
-        sum += weight
-      }
-      if (Math.abs(1 - sum) > 0.002) throw Error(`Invalid skin weights on ${mesh.name} at vertex ${vertex}`)
-    }
-  }
+  for (const mesh of skins) validateSkin(mesh)
   const joints = {} as Record<Joint, JointBinding>
   const boundBones = new Set<Bone>()
   for (const name of Object.keys(rig.joints) as Joint[]) {

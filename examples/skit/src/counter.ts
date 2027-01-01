@@ -16,7 +16,7 @@ import {
   type Scene,
   type WebGLRenderer,
 } from 'three'
-import { paintCast } from './paint'
+import { paintClassic } from './paint'
 
 // A painted landscape sits behind the turned wooden rim of the moon window.
 function landscape() {
@@ -229,6 +229,6 @@ export function dressCounter(scene: Scene, renderer: WebGLRenderer) {
   pot.scale.setScalar(0.79)
   pot.rotation.y = -0.22
   wood.add(pot)
-  paintCast(wood)
+  paintClassic(wood)
   scene.add(wood)
 }

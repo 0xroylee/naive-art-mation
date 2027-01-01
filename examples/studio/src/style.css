@@ -370,3 +370,198 @@ body.proof {
     font-size: 11px;
   }
 }
+#open-workshop,
+.workshop #locate,
+.workshop small {
+  color: var(--gold);
+  font-size: 13px;
+}
+.workshop h1 {
+  font-size: clamp(26px, 3vw, 43px);
+}
+.workshop #chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0;
+}
+.workshop #chapters button {
+  padding: 7px 10px;
+  border: 1px solid #64625b;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.workshop #chapters button[aria-pressed="true"] {
+  background: var(--gold);
+  color: #241c15;
+  border-color: var(--gold);
+}
+.workshop #hint {
+  min-height: 3em;
+  font-size: 14px;
+}
+.workshop label input[type="range"] {
+  width: 72%;
+  margin: 0;
+}
+.workshop pre {
+  margin: 0;
+  height: 90px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: #111516;
+  color: #f5ecdc;
+  font: 13px / 1.5 monospace;
+}
+.workshop canvas {
+  cursor: crosshair;
+}
+.workshop header {
+  float: none;
+}
+.workshop aside {
+  min-width: 0;
+}
+@media (max-width: 730px) {
+  .workshop .byline {
+    display: block;
+    font-size: 13px;
+  }
+  .workshop #chapters {
+    gap: 4px;
+  }
+  .workshop #chapters button {
+    font-size: 12px;
+  }
+}
+.workshop nav {
+  justify-content: start;
+  gap: 28px;
+}
+.workshop nav button,
+#rig-reset {
+  min-height: 44px;
+}
+.workshop .transport {
+  margin: 14px 0;
+}
+#build,
+#rig {
+  margin-bottom: 14px;
+}
+.workshop {
+  --target: #7bcaff;
+  --hint: #97e7aa;
+}
+#rig .row {
+  margin: 12px 0;
+}
+#rig .row label {
+  margin: 0;
+  min-height: 44px;
+  gap: 7px;
+}
+#rig p,
+#rig .check,
+#rig-status {
+  font-size: 14px;
+}
+#rig-reset {
+  color: var(--gold);
+}
+#rig-source {
+  display: block;
+  padding: 12px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #111516;
+  font: 13px / 1.5 monospace;
+}
+#rig-overlay,
+#rig-overlay svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#rig-overlay {
+  color: #ffedcf;
+}
+.workshop .target {
+  color: var(--target);
+}
+.workshop .hint {
+  color: var(--hint);
+}
+.workshop .miss {
+  color: #ff806e;
+}
+#rig-overlay line,
+#rig-overlay polyline {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+#rig-overlay polyline {
+  color: var(--gold);
+  stroke-width: 3;
+}
+#rig-overlay line:not(.link) {
+  stroke-dasharray: 4 3;
+}
+#rig-overlay circle,
+#rig-overlay rect {
+  stroke: #241c15;
+  stroke-width: 1.5;
+  fill: var(--gold);
+}
+#rig-overlay rect {
+  fill: #e5b0ff;
+  pointer-events: auto;
+}
+#rig-overlay .controls {
+  fill: #ffb596;
+}
+#rig-overlay button {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#rig-overlay button::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: auto;
+  border: 4px solid currentColor;
+  border-radius: 50%;
+  outline: 2px solid #191d1e;
+}
+#rig-overlay button.hint::after {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+#rig-overlay button:active {
+  cursor: grabbing;
+}
+#rig-overlay button:is(:hover, :focus-visible)::after {
+  outline-color: white;
+}
+@media (max-width: 730px) and (min-height: 535px) {
+  body.workshop .monitor {
+    min-width: 206px;
+  }
+}

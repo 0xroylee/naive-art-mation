@@ -70,6 +70,61 @@ test('paint stays stable and the final painted material releases the shared grai
   assert.equal(new Set(freed).size, 3)
 })
 
+test('finish changes preserve authored hues and restore classic paint even while grain is hidden', () => {
+  const { root, arm } = puppet()
+  const material = arm.material
+  material.name = 'limewood'
+  material.roughness = 0.47
+  const authored = material.color.clone()
+  const toggle = paintCast(root, { finish: 'natural' })
+  assert.equal(material.roughness, 0.47)
+  assert(material.color.equals(authored))
+  const natural = arm.geometry.attributes.uv.array.slice()
+  toggle(false)
+  toggle.setFinish('classic')
+  assert.equal(material.map, null)
+  assert(!material.color.equals(authored))
+  const classic = arm.geometry.attributes.color.array.slice()
+  toggle.setFinish('weathered')
+  assert.notDeepEqual(arm.geometry.attributes.color.array, classic)
+  toggle.setFinish('classic')
+  assert.deepEqual(arm.geometry.attributes.color.array, classic)
+  toggle.setFinish('natural')
+  toggle(true)
+  assert(material.map)
+  assert.deepEqual(arm.geometry.attributes.uv.array, natural)
+  disposePuppet(root)
+})
+
+test('polished hardware stays smoother than worn leather across wardrobe finish changes', () => {
+  const { root, arm } = puppet()
+  const strap = puppet().arm
+  root.add(strap)
+  arm.material.name = 'brass'
+  strap.material.name = 'leather'
+  const toggle = paintCast(root, { materials: { brass: 'polished', leather: 'worn' } })
+  for (const finish of ['tempera', 'natural']) {
+    toggle.setFinish(finish)
+    assert(arm.material.roughness < strap.material.roughness)
+    assert(arm.material.bumpScale < strap.material.bumpScale)
+  }
+  disposePuppet(root)
+})
+
+test('weathering highlights exposed corners and darkens the same corners inside a recess', () => {
+  for (const inside of [true, false]) {
+    const { root, arm } = puppet()
+    const indices = arm.geometry.index.array
+    if (inside) indices.reverse()
+    const toggle = paintCast(root)
+    const shades = arm.geometry.attributes.color
+    const before = shades.getX(0)
+    toggle.setFinish('weathered')
+    assert(inside ? shades.getX(0) < before : shades.getX(0) > before)
+    disposePuppet(root)
+  }
+})
+
 for (const [reason, invalid, expected] of [
   ['model root as part', { parts: ['actor'] }, /root/i],
   ['missing parent', { parent: 'Absent' }, /Absent/],

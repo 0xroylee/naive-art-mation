@@ -1,7 +1,9 @@
 import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadBiped, extras, readRecipe, sizes, slots, wardrobe, type Action } from './character'
-import { paintCast } from './paint'
+import { paintCast, type PaintFinish } from './paint'
+import { effect } from './effect'
+import { capImpactMs } from './biped'
 import { bindKen } from './motion'
 import { createEnvironment, bindFootContacts } from './environment'
 
@@ -26,11 +28,18 @@ function trick() {
 }
 
 async function mount() {
+  if (query.has('workshop')) {
+    const { openWorkshop } = await import('./workshop-view')
+    return openWorkshop(canvas)
+  }
   if (query.has('sheet') || query.has('compare')) {
     const { sheet } = await import('./sheet')
     await sheet(query.has('compare'), recipe)
     return
   }
+  get('open-workshop').addEventListener('click', () => {
+    location.search = '?workshop'
+  })
   const actor = get('actor') as HTMLSelectElement
   const local = readRecipe(null)
   actor.options[1].textContent = actorName(local.id) + (local.id === 'attendant' ? ' (recipe)' : '')
@@ -60,6 +69,8 @@ async function mount() {
     canvas.setAttribute('aria-label', recipe.id + ' character preview')
     for (const id of sizes) input(id).defaultValue = String(Math.round(recipe[id] * 100))
     for (const id of extras) input(id).defaultChecked = recipe[id]
+    input('finish').value = recipe.finish ?? 'classic'
+    input('impact').defaultChecked = recipe.impact ?? false
   }
   actor.addEventListener('change', () => {
     location.search = '?actor=' + actor.value
@@ -71,6 +82,7 @@ async function mount() {
   const camera = new PerspectiveCamera(36, 9 / 16, 0.04, 65)
   const { setLight } = createEnvironment(scene, renderer)
   const biped = modular || tools ? await loadBiped({ propActions: true }) : null
+  let impact: ReturnType<typeof effect> | undefined
   const guest = { ...readRecipe('attendant'), head: 'bartender-face', cap: true }
   // Foot patches are siblings of their model. Hide the guest's patches with the guest.
   const guestStage = biped && !modular ? new Scene() : null
@@ -125,6 +137,8 @@ async function mount() {
     'shot',
     'preset',
     'grain',
+    'finish',
+    'impact',
   ]
   if (watch) {
     for (const id of settings) {
@@ -148,6 +162,8 @@ async function mount() {
     for (const id of slots) values[id] = input(id).value
     for (const id of sizes) values[id] = Number(input(id).value) / 100
     for (const id of extras) values[id] = input(id).checked
+    values.finish = input('finish').value as PaintFinish
+    values.impact = input('impact').checked
     return values
   }
   const carving = get('carve')
@@ -174,14 +190,19 @@ async function mount() {
       guestStage.visible = useBiped
     }
     if (biped && useBiped) {
+      const appearance = modular ? currentRecipe() : guest
       biped.pose(
         ms,
         input('action').value as Action,
-        modular ? currentRecipe() : guest,
+        appearance,
         Number(input('gaze').value) / 100,
         !film && input('joints').checked,
         input('grain').checked,
       )
+      if (appearance.impact && trick() === 'mishap') {
+        impact ??= effect(biped.cap, 'impact')
+        impact.sample(ms - capImpactMs)
+      } else impact?.sample(-1)
     }
     if (!useBiped)
       ken?.pose(ms, {
@@ -422,6 +443,7 @@ async function mount() {
     editor?.reset()
     for (const menu of document.querySelectorAll('select')) if (menu !== actor) menu.selectedIndex = 0
     for (const id of slots) input(id).value = recipe[id]
+    input('finish').value = recipe.finish ?? 'classic'
     setBeats()
     seek(0)
     pause()

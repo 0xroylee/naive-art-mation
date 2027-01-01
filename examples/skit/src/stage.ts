@@ -13,7 +13,7 @@ import {
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { dressCounter } from './counter'
-import { paintCast } from './paint'
+import { paintClassic } from './paint'
 import { alignSockets, bindRig, socket } from './rig'
 import type { sample } from './script'
 
@@ -34,7 +34,7 @@ export async function createStage(canvas: HTMLCanvasElement) {
     ),
   )
   for (const model of [clerk, cup]) {
-    paintCast(model)
+    paintClassic(model)
     scene.add(model)
   }
   const rig = bindRig(clerk, {

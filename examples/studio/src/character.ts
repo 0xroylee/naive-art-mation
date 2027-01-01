@@ -2,7 +2,7 @@ import { Group, Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindBiped, type Action } from './biped'
 import { fitHead } from './head'
-import { paintCast } from './paint'
+import { isPaintFinish, paintCast, type PaintFinish } from './paint'
 import library from './manifest.json'
 import recipe from './recipe.json'
 
@@ -15,11 +15,13 @@ export const wardrobe = {
 }
 export const slots = ['head', 'hair', 'outfit'] as const
 type Slot = (typeof slots)[number]
-type Recipe = typeof library.presets.courier
-export function readRecipe(actor: string | null) {
+type Recipe = typeof library.presets.courier & { finish?: PaintFinish; impact?: boolean }
+export function readRecipe(actor: string | null): Recipe {
   if (actor === 'attendant') return library.presets.attendant
-  const local: Omit<Recipe, Slot> & Partial<Pick<Recipe, Slot>> = recipe
-  return { ...library.presets.courier, ...local }
+  const local: Omit<Recipe, Slot | 'finish'> & Partial<Pick<Recipe, Slot>> & { finish?: string } = recipe
+  const { finish = 'classic' } = local
+  if (!isPaintFinish(finish)) throw Error('Unknown paint finish: ' + finish)
+  return { ...library.presets.courier, ...local, finish }
 }
 
 export type { Action }
@@ -140,7 +142,11 @@ export async function loadBiped({ propActions = false } = {}) {
     : undefined
   const selected: Partial<Record<Slot, string>> = {}
   function pose(time: number, action: Action, settings: Recipe, gaze = 0, skeleton = false, grain = true) {
-    for (const finish of finishes) finish(grain)
+    for (const finish of finishes) {
+      finish.setFinish(settings.finish ?? 'classic')
+      finish(grain)
+    }
+    previewFinish?.setFinish(settings.finish ?? 'classic')
     previewFinish?.(grain)
     const active = settings.head === 'bartender-face'
     if (active && !retarget) throw Error('Load the bartender portrait before selecting this head')
@@ -158,5 +164,5 @@ export async function loadBiped({ propActions = false } = {}) {
     const { rebound, tilt } = rig.pose(time, { ...settings, action, gaze, skeleton })
     retarget?.(active, rebound, tilt)
   }
-  return { model, pose, setCap, head: rig.head, hand: rig.hand }
+  return { model, pose, setCap, cap: holder, skeleton: rig.skeleton, head: rig.head, hand: rig.hand }
 }

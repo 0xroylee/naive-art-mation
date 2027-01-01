@@ -53,6 +53,8 @@ Run `naiveit film --take performance --out .scratch/ken.mp4` with FFmpeg install
 
 ## Toss the mail
 
+To compare finishes, select **Courier** and choose **Weathered** in **Cast → Finish**. In **Acting**, select **Mishap** and enable **Impact lines in Mishap**. Tap **Bump**, then **Crooked**, then **Bump** again. Toggle the lines or change the finish while paused. **Save recipe** stores the finish and impact preference. Replace `src/recipe.json` with that file to keep them across builds. **Watch story** also carries the selected action and lighting.
+
 Choose **Attendant** in Cast and **Bartender** under Head. For a saved character, use the attendant base and set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Under Acting choose **Toss** or **Mishap**. Each action runs for 3.6 seconds. Both supply the parcel and Mishap also supplies the cap. Returning to Performance restores your accessories and the original hands.
 
 | Beat | Toss | Mishap |
@@ -71,3 +73,11 @@ The original Studio films these two takes with the bartender. A generated charac
 naiveit film --take toss --out .scratch/toss.mp4
 naiveit film --take mishap --out .scratch/mishap.mp4
 ```
+
+## Workshop
+
+Open **Workshop ↗** or append `?workshop` to the Studio URL. The seven stages reconstruct the base courier from its visible meshes, rig pivots and authored bow. Scrub, turn or explode the figure. Select a carved part on the canvas or in the menu to see its Sculta assignment. **Show part** highlights it in gold. This reference demonstration uses the base courier independently of the current recipe.
+
+### Pose the rig
+
+Open **Workshop → Pose rig** or append `?workshop&rig`. Choose Rest, Bow or Step. Drag a blue target, then move its green guide to change how the elbow or knee bends. Arrow keys also work. The selected limb shows its angle, reach status and the corresponding SDK call. Turn the camera to adjust depth. The IK slider blends the target with the chosen pose. Toggle Sockets and Face independently. Reset rig restores the rest pose. Build returns to the assembly timeline. Rig edits are a preview and are not saved in the character recipe.

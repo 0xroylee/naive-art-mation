@@ -1,3 +1,5 @@
+import { courierAngles as angleLimitsDeg, courierBodyNames as joints, courierLengths as mm } from './courier'
+
 export const sizes = ['headScale', 'shoulderScale', 'armScale', 'legScale'] as const
 export type Proportions = Record<(typeof sizes)[number], number>
 
@@ -11,16 +13,7 @@ export function assertProportions(recipe: Proportions) {
 }
 
 // Interior angles in degrees. A completely straight limb would be 180°.
-export const angleLimitsDeg = { elbow: [45, 166], knee: [90, 175] } as const
-
-const joints = [
-  'pelvis',
-  'torso',
-  'head',
-  ...['L', 'R'].flatMap((side) =>
-    ['eye', 'pupil', 'brow', 'shoulder', 'elbow', 'hand', 'hip', 'knee', 'foot'].map((name) => name + side),
-  ),
-]
+export { angleLimitsDeg }
 
 // Straight bind-pose distances between courier.sculta pivots. The GLB check
 // verifies these values so the CLI can inspect a recipe without a renderer.
@@ -30,11 +23,11 @@ export function measurements(recipe: Proportions) {
   return {
     joints,
     angleLimitsDeg,
-    shoulderWidthMm: 368 * shoulderScale,
-    upperArmMm: 200 * armScale,
-    forearmMm: 195 * armScale,
-    thighMm: 240 * legScale,
-    shinMm: 240 * legScale,
-    neckToCapMm: 272 * headScale,
+    shoulderWidthMm: mm.shoulderWidth * shoulderScale,
+    upperArmMm: mm.upperArm * armScale,
+    forearmMm: mm.forearm * armScale,
+    thighMm: mm.thigh * legScale,
+    shinMm: mm.shin * legScale,
+    neckToCapMm: mm.neckToCap * headScale,
   }
 }

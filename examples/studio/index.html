@@ -13,7 +13,7 @@
     <p id="loading" role="status">Carving the cast…</p>
   </section>
   <aside>
-    <header><span>Naiveit Studio</span><button id="reset">Reset</button></header>
+    <header><span>Naiveit Studio</span><button id="open-workshop">Workshop ↗</button><button id="reset">Reset</button></header>
     <label class="actor">Character <select id="actor"><option value="ken">Ken</option><option value="biped">Courier</option><option value="attendant">Attendant</option></select></label>
     <h1>The last word</h1>
     <p class="byline">Ken has one small objection.</p>
@@ -47,6 +47,7 @@
           <label class="check"><input type="checkbox" id="parcel" checked>Parcel</label>
         </div>
       </div>
+      <label class="modular">Finish <select id="finish"><option value="classic">Classic</option><option value="natural">Natural</option><option value="tempera">Tempera</option><option value="weathered">Weathered</option><option value="polished">Polished</option></select></label>
       <label class="check"><input type="checkbox" id="grain" checked> Painted wood grain</label>
     </section>
     <section id="carve" hidden>
@@ -63,6 +64,7 @@
     </section>
     <section id="acting" hidden>
       <label class="modular">Action <select id="action"><option value="performance">Performance</option><option value="rest">Rest</option><option value="walk">Walk</option><option value="bow">Bow</option><option value="offer">Offer</option><option value="toss">Toss</option><option value="mishap">Mishap</option></select></label>
+      <div class="modular"><label class="check"><input type="checkbox" id="impact"> Impact lines in Mishap</label></div>
       <label>Eye direction <output></output><input id="gaze" type="range" min="-100" max="100" value="0"></label>
       <p id="hint">Watch the near shoulder during the false turn. It drops just before the sneeze.</p>
     </section>

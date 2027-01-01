@@ -4,8 +4,11 @@ import { bindBody, bindLimb } from './rig'
 import { poses } from './hands'
 import { arc, handoffSpace, parabolicFlight, recoil } from './choreo'
 import { debugRig } from './motion'
+import { courierSkeleton } from './skeleton'
 
 export type Action = 'rest' | 'walk' | 'bow' | 'offer' | 'performance' | 'toss' | 'mishap'
+
+export const capImpactMs = 830
 
 type Controls = Proportions & {
   skeleton: boolean
@@ -45,13 +48,12 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
   capMount.add(cap)
   satchelMount.add(satchel)
   torso.add(parcel)
-  const edges = [pelvis, torso, torso, head, head, capMount, torso, satchelMount]
   const sides = limbs.map(({ suffix: side, sign, eye, shoulder, elbow, hand, hip, knee, foot }) => {
     const pupil = joint('pupil' + side, head)
     const brow = joint('brow' + side, head)
     const grip = joint('grip' + side, hand)
     const contact = joint('contact' + side, parcel)
-    const sole = joint('sole' + side, foot)
+    joint('sole' + side, foot)
     const carved = sign > 0 ? hands : hands?.clone()
     if (carved) {
       carved.scale.x = sign
@@ -60,8 +62,6 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     const select = carved && poses(hand, ['CloseHand', 'SoftHand', 'OfferHand'] as const)
     const oldPalm = joint('palm' + side, hand)
     const thumb = joint('thumb' + side, hand)
-    edges.push(head, eye, torso, shoulder, shoulder, elbow, elbow, hand, hand, grip)
-    edges.push(pelvis, hip, hip, knee, knee, foot, foot, sole)
     return {
       sign,
       carved,
@@ -83,6 +83,8 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
       ankle: hip.position.clone().add(knee.position).add(foot.position).add(waist),
     }
   })
+  const skeleton = courierSkeleton(model)
+  const edges = skeleton.links.flatMap(({ from, to }) => [from, to])
   const debug = debugRig(model, edges, 'Courier skeleton')
   const chest = sides[0].shoulderRest.clone().lerp(sides[1].shoulderRest, 0.5)
   const goal = new Vector3()
@@ -169,14 +171,14 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
       }
       if (miss) {
         // Knock the cap free, then settle it crooked on the crown.
-        const knock = (t - 830) / 410
+        const knock = (t - capImpactMs) / 410
         parcel.position.z -= arc(flight) * (0.58 * arm - 0.12 * headScale)
         parcel.rotation.z = -0.57 * arc(flight)
         capLift.copy(head.position)
         capLift.y += headScale * capMount.position.y + 0.09 * arc(knock)
         capRest.copy(askew).multiplyScalar(startled)
         capRoll.slerpQuaternions(level, crooked, startled)
-        const free = step(830, 950) - step(970, 1240)
+        const free = step(capImpactMs, 950) - step(970, 1240)
         handoffSpace(cap, capLift, level, capMount, capRest, capRoll, 1 - free)
       }
     }
@@ -236,5 +238,5 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     debug(options.skeleton)
     return { rebound, tilt: -0.25 * startled }
   }
-  return { pose, head, hand: sides[1].hand }
+  return { pose, head, hand: sides[1].hand, skeleton }
 }

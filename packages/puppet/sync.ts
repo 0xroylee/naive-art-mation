@@ -3,9 +3,16 @@ import { resolve } from 'node:path'
 
 // Standalone projects carry editable files and never import the workspace.
 export const copies = {
+  'courier.ts': ['studio'],
+  'ik.ts': ['studio'],
+  'two-bone.ts': ['studio', 'elevator', 'show', 'flair'],
+  'skeleton.ts': ['studio'],
+  'skin.ts': ['humanoid'],
   'paint.ts': ['studio', 'elevator', 'skit', 'flair'],
   'carve.ts': ['studio'],
   'carve-worker.ts': ['studio'],
+  'workshop.ts': ['studio'],
+  'effect.ts': ['studio'],
   'dispose.ts': ['studio'],
   'rig.ts': ['skit'],
   'socket.ts': ['skit', 'studio', 'elevator', 'flair'],

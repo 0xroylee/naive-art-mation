@@ -26,6 +26,8 @@ type Recipe = {
   cap: boolean
   satchel: boolean
   parcel: boolean
+  finish?: string
+  impact?: boolean
 }
 
 type Manifest = {
@@ -126,6 +128,14 @@ async function recipeMeasurements(recipe: Recipe, directory: string) {
   for (const part of ['cap', 'satchel', 'parcel'] as const) {
     if (typeof recipe[part] !== 'boolean') throw Error(`${part} must be true or false.`)
   }
+  if (
+    recipe.finish !== undefined &&
+    !['classic', 'natural', 'tempera', 'weathered', 'polished'].includes(recipe.finish)
+  ) {
+    throw Error('Unknown paint finish: ' + recipe.finish)
+  }
+  if (recipe.impact !== undefined && typeof recipe.impact !== 'boolean')
+    throw Error('impact must be true or false.')
   const dimensionsPath = join(studio, 'src', 'dimensions.ts')
   const { measurements } = await import(dimensionsPath)
   return measurements(recipe)

@@ -7,7 +7,6 @@ import { readFileSync, lstatSync } from 'node:fs'
 for (const [file, source, ...copies] of [
   ...Object.entries(runtimeCopies).map(([name, projects]) => [name, 'packages/puppet', ...projects]),
   ['rig.ts', 'examples/studio', 'elevator'],
-  ['two-bone.ts', 'examples/studio', 'elevator', 'show', 'flair'],
   ['hands.ts', 'packages/stage', 'flair', 'studio'],
   ['choreo.ts', 'packages/stage', 'flair', 'studio'],
   ['head.ts', 'packages/stage', 'studio'],

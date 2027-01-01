@@ -25,6 +25,8 @@ A project can supply a default async scenario in `tests/playtest.ts`. The runner
 
 The Handoff uses one decision in one room. The Last Lantern runs three vignette scenes on one canvas, records choices in a versioned checkpoint, and reconstructs an ending album from the mishap poses. It builds Traditional Chinese and Japanese WOFF2 subsets from the translated strings and uses the interface's Latin face for English. Borrowed Light directs a timed handoff with one authored soundtrack.
 
+The Puppet SDK owns modular joint definitions, the courier proportions, analytic two-bone and iterative chain solvers, spring motion, retargeting and skin validation. Studio and Workshop share the same validated body links. Workshop overlays controls and sockets separately. The CLI reads the dependency-free courier measurements before project install. The inspector uses the same skin validator as the SDK. The sync manifest lists independent editable copies.
+
 The carved folk-art examples bind Sculta mesh parts to named rigid pivots and contact sockets. The Last Stamp bridges a self-contained skinned GLB using bone and morph aliases, bind-relative offsets, and a socket under the hand bone for its Sculta prop.
 
 ## Story tools

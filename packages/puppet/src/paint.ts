@@ -1,5 +1,6 @@
 import {
   BufferAttribute,
+  type BufferGeometry,
   Color,
   DataTexture,
   LinearFilter,
@@ -92,7 +93,7 @@ let users = 0
 let gesso: DataTexture
 
 // Sculta vertices are in metres. Bake UVs before posing so the paint follows each joint.
-export function paintCast(model: Object3D) {
+export function paintClassic(model: Object3D) {
   gesso ??= brushedGesso()
   const materials = new Set<MeshStandardMaterial>()
   const random = noise(935)
@@ -150,4 +151,161 @@ export function paintCast(model: Object3D) {
       material.needsUpdate = true
     }
   }
+}
+
+export type PaintFinish = 'classic' | 'natural' | 'tempera' | 'weathered' | 'polished'
+export type PaintOptions = {
+  finish?: PaintFinish
+  /** Strengths in [0, 1]. Grain stretches the fibres, brush controls relief. */
+  grain?: number
+  brush?: number
+  wear?: number
+  materials?: Record<string, PaintFinish | 'worn'>
+}
+
+const finishes = {
+  classic: { grain: 0, brush: 0.5, wear: 0 },
+  natural: { grain: 1, brush: 0.32, wear: 0.08 },
+  tempera: { grain: 0.15, brush: 0.78, wear: 0.12 },
+  weathered: { grain: 0.6, brush: 0.9, wear: 0.85 },
+  polished: { grain: 0.3, brush: 0.08, wear: 0 },
+}
+
+export function isPaintFinish(value: string): value is PaintFinish {
+  return Object.hasOwn(finishes, value)
+}
+
+function intensity(value: number | undefined, fallback: number) {
+  return value !== undefined && Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback
+}
+
+// Signed bend at each welded corner. Project the directions to neighbouring
+// vertices onto the average outward normal, including across split UV seams.
+function bends(geometry: BufferGeometry) {
+  const p = geometry.getAttribute('position')
+  const corners = new Map<string, { normal: Vector3; inward: Vector3; count: number }>()
+  const at = Array.from({ length: p.count }, (_, i) => {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)].join(',')
+    let corner = corners.get(key)
+    if (!corner) {
+      corner = { normal: new Vector3(), inward: new Vector3(), count: 0 }
+      corners.set(key, corner)
+    }
+    return corner
+  })
+  const index = geometry.index
+  const point = new Vector3()
+  const edge = new Vector3()
+  const next = new Vector3()
+  for (let i = 0; i < (index?.count ?? p.count); i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = index ? index.getX(i + j) : i + j
+      const b = i + ((j + 1) % 3)
+      const c = i + ((j + 2) % 3)
+      point.fromBufferAttribute(p, a)
+      edge
+        .fromBufferAttribute(p, index ? index.getX(b) : b)
+        .sub(point)
+        .normalize()
+      next
+        .fromBufferAttribute(p, index ? index.getX(c) : c)
+        .sub(point)
+        .normalize()
+      const corner = at[a]
+      corner.inward.sub(edge).sub(next)
+      corner.normal.add(edge.cross(next))
+      corner.count += 2
+    }
+  }
+  return Float32Array.from(at, ({ normal, inward, count }) =>
+    Math.max(-1, Math.min(1, (3 * normal.normalize().dot(inward)) / (count || 1))),
+  )
+}
+
+function surface(geometry: BufferGeometry) {
+  const uv = geometry.getAttribute('uv') as BufferAttribute
+  const color = geometry.getAttribute('color') as BufferAttribute
+  const original = uv.clone()
+  const shades = color.clone()
+  let bend: Float32Array | undefined
+  return (grain: number, wear: number, faded: boolean) => {
+    if (wear) bend ??= bends(geometry)
+    for (let i = 0; i < uv.count; i++) {
+      const u = original.getX(i)
+      const v = original.getY(i)
+      const wave = 0.003 * Math.sin(27 * v + 8 * u) + 0.001 * Math.sin(61 * v)
+      uv.setXY(i, u + grain * (0.55 * u + wave), v * (1 - 0.72 * grain))
+      const relief = (bend?.[i] ?? 0) * wear
+      const shade = shades.getX(i)
+      // Rub exposed ridges warmer, keep the shadows in recesses neutral.
+      const base = shade * (1 + 0.23 * Math.min(0, relief))
+      const rub = Math.max(0, relief) * (faded ? 3 : 1)
+      color.setXYZ(i, base + rub * 0.24, base + rub * 0.17, base + rub * 0.1)
+    }
+    uv.needsUpdate = color.needsUpdate = true
+  }
+}
+
+// Keep the original single-finish path tree-shakable for small playback builds.
+// Capture meshes before rigging moves them to other parents. Only snapshot
+// vertex data on the first departure from classic.
+export function paintCast(model: Object3D, options: PaintOptions = {}) {
+  const parts = new Map<MeshStandardMaterial, { color: Color; roughness: number; meshes: Mesh[] }>()
+  model.traverse((mesh) => {
+    if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshStandardMaterial)) return
+    const material = mesh.material
+    if (!parts.has(material)) {
+      parts.set(material, { color: material.color.clone(), roughness: material.roughness, meshes: [] })
+    }
+    parts.get(material)!.meshes.push(mesh)
+  })
+  const toggle = paintClassic(model)
+  const surfaces = new Map<BufferGeometry, ReturnType<typeof surface>>()
+  const painters = Array.from(parts, ([material, { color, roughness, meshes }]) => {
+    const classic = material.color.clone()
+    return (finish: PaintFinish) => {
+      const override =
+        options.materials && Object.hasOwn(options.materials, material.name)
+          ? options.materials[material.name]
+          : undefined
+      const requested = override === 'worn' ? 'weathered' : (override ?? finish)
+      const complexion = ['limewood', 'skin', 'cheek', 'rouge', 'rose'].includes(material.name)
+      const name = requested === 'weathered' && complexion ? 'classic' : requested
+      const preset = finishes[name]
+      const grain = intensity(options.grain, preset.grain)
+      const wear = intensity(options.wear, requested === 'weathered' && complexion ? 0.1 : preset.wear)
+      material.bumpScale = 0.003 * intensity(options.brush, preset.brush)
+      material.color.copy(name === 'natural' || name === 'polished' ? color : classic)
+      if (name === 'weathered') {
+        // Sun-bleached pigment loses chroma without washing out the darkest details.
+        const light = classic.r * 0.3 + classic.g * 0.6 + classic.b * 0.1
+        material.color.lerp(new Color(light * 1.4, light * 1.3, light * 1.1), 0.38 * wear)
+      }
+      switch (name) {
+        case 'classic':
+          material.roughness = Math.max(0.88, roughness)
+          break
+        case 'polished':
+          material.roughness = 0.42 * roughness
+          break
+        case 'natural':
+          material.roughness = roughness
+          break
+        default:
+          material.roughness = roughness + (1 - roughness) * (name === 'tempera' ? 0.55 : 0.35)
+      }
+      for (const { geometry } of meshes) {
+        if (!surfaces.has(geometry) && (grain || wear)) surfaces.set(geometry, surface(geometry))
+        surfaces.get(geometry)?.(grain, wear, name === 'weathered')
+      }
+    }
+  })
+  let current: PaintFinish | undefined
+  function setFinish(finish: PaintFinish) {
+    if (finish === current) return
+    for (const apply of painters) apply(finish)
+    current = finish
+  }
+  setFinish(options.finish ?? 'classic')
+  return Object.assign(toggle, { setFinish })
 }

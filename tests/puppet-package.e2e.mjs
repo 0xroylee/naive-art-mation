@@ -44,6 +44,27 @@ async function editInStudio(t) {
     await page.goto(url)
     await page.waitForSelector('#play:enabled')
     assert(!requests.some((path) => /cap-editor|carve-worker|sculta.*wasm/.test(path)))
+    await page.selectOption('#finish', 'weathered')
+    await page.tap('[data-panel=acting]')
+    await page.selectOption('#action', 'mishap')
+    const beat = (name) => page.getByRole('button', { name, exact: true }).tap()
+    await beat('Bump')
+    const frame = () => page.locator('canvas').screenshot()
+    const plain = await frame()
+    await page.check('#impact')
+    const enhanced = await frame()
+    assert(!plain.equals(enhanced), 'Impact must be visible at the cap bump')
+    await beat('Crooked')
+    await beat('Bump')
+    assert(enhanced.equals(await frame()), 'Seeking back must reproduce the impact')
+    const watch = new URL(await page.locator('#watch').getAttribute('href'), page.url())
+    assert.equal(watch.searchParams.get('finish'), 'weathered')
+    assert.equal(watch.searchParams.get('impact'), 'true')
+    const [recipe] = await Promise.all([page.waitForEvent('download'), page.tap('#save-recipe')])
+    const saved = json(await recipe.path())
+    assert.equal(saved.finish, 'weathered')
+    assert.equal(saved.impact, true)
+    await page.selectOption('#action', 'performance')
     await page.tap('[data-panel=carve]')
     await page.waitForSelector('#download-glb:enabled')
     const times = []
@@ -74,6 +95,8 @@ async function editInStudio(t) {
     assert.match(code, /def brimScale\(\) = 1.25/)
     assert.match(code, /def crownScale\(\) = 1.35/)
     assert(!bytes.equals(readFileSync(join(cwd, 'public/models/cap.glb'))))
+    writeFileSync(join(cwd, 'src/recipe.json'), JSON.stringify(saved))
+    execFileSync('bun', ['run', 'build'], { cwd, stdio: 'pipe' })
     return { code, bytes }
   } finally {
     server.kill()
@@ -132,7 +155,19 @@ test('an independent npm consumer paints and mounts a carved cap', { timeout: 18
     `
     import { Group, Mesh, Vector3 } from 'three'
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-    import { alignSockets, bindRig, disposePuppet, paintCast, socket } from '@naiveit/puppet'
+    import { alignSockets, bindRig, buildSkeleton, disposePuppet, effect, limb, limbIK, paintCast, retarget, socket } from '@naiveit/puppet'
+    // A differently sized actor should follow a solved arm, even in a standalone install.
+    function actor(length: number) {
+      return buildSkeleton({ joints: [{ name: 'body' }] },
+        limb('arm', 'body', ['shoulder', 'elbow', 'hand'], [[0,0,0],[0,-length,0],[0,-length,0]]))
+    }
+    const driver = actor(1), follower = actor(0.5)
+    const motion = retarget(driver, follower)
+    const target = new Vector3(1, -1, 0)
+    limbIK(driver, 'arm').solve(target, new Vector3(0,0,1))
+    motion.apply()
+    const hand = follower.joint('hand').getWorldPosition(new Vector3())
+    if (hand.distanceTo(target.multiplyScalar(0.5)) > 1e-6) throw Error('Retargeted hand missed')
     export async function mount(source: string) {
       const { createCarver } = await import('@naiveit/puppet/carve')
       const carver = createCarver(() => new Worker(import.meta.resolve('@naiveit/puppet/carve-worker'), {type: 'module'}),
@@ -147,7 +182,12 @@ test('an independent npm consumer paints and mounts a carved cap', { timeout: 18
           throw Error('Browser output differs from build-time cap')
         }
         const { scene } = await new GLTFLoader().parseAsync(reference.buffer, '')
-        paintCast(scene)
+        paintCast(scene, { finish: 'weathered' })
+        const hit = effect(scene, 'impact')
+        hit.sample(870 - 830)
+        if (!hit.group.visible) throw Error('Missing impact')
+        hit.dispose()
+        if (hit.group.parent) throw Error('Leaked impact')
         const rig = bindRig(scene, { Hat: {at:[0,0,0], parts:['crown','visor','hatband','welting','badge','badgeInset']} })
         const crown = rig.part('crown')
         if (!(crown instanceof Mesh) || !crown.material.map?.isDataTexture) throw Error('Missing shared Three.js paint')
