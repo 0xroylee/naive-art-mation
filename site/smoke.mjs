@@ -90,7 +90,10 @@ try {
         assert.equal(await page.evaluate(() => navigator.clipboard.readText()), expected)
       }
       assert(await fits())
-      assert.equal(await page.title(), 'Naiveit — make a puppet, then naive it.')
+      assert.equal(
+        await page.title(),
+        'Naiveit · naive it (verb): to carve it, paint it bright, and throw it across the room.',
+      )
       assert.equal(await page.getByRole('link', { name: 'Naiveit', exact: true }).count(), 1)
       for (const [name, panel] of Object.entries(panels)) {
         await verb(name)
