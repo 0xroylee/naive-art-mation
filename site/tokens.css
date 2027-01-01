@@ -1,0 +1,66 @@
+@import "@fontsource/darumadrop-one/latin-400.css";
+@import "@fontsource/shantell-sans/latin-400.css";
+@import "@fontsource/shantell-sans/latin-600.css";
+@import "@fontsource/shantell-sans/latin-800.css";
+@import "@fontsource/gochi-hand/latin-400.css";
+
+:root {
+  --f-display: "Darumadrop One", system-ui, sans-serif;
+  --f-body: "Shantell Sans", system-ui, sans-serif;
+  --f-hand: "Gochi Hand", cursive;
+  --f-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Poster paint. */
+  --paper: #fff6e0;
+  --card: #ffebbb;
+  --ink: #1e2b4f;
+  --sun: #ffc62e;
+  --poppy: #e8432a;
+  --poppy-ink: #c4301a;
+  --coral: #ff8164;
+  --sky: #8fd0ee;
+  --grass: #7ccb62;
+  --leaf: #2f8f5b;
+  --pink: #f9b4c2;
+  --lilac: #cdbdf5;
+  /* Night paint. body.night puts these into the roles. */
+  --cream: #fff1cf;
+  --night: #172043;
+  --night-card: #243166;
+  --night-shadow: #0a1029;
+  /* The blackboard and its chalk. */
+  --board: #223a3a;
+  --chalk: #f4f1de;
+  --chalk-faint: #f4f1de99;
+  --chalk-sun: #ffe08a;
+  --chalk-coral: #ffb3a0;
+  --chalk-leaf: #a9d9b4;
+  /* Wood and small things. */
+  --frame: #c98b4b;
+  --wood: #b9793f;
+  --note: #fff9ea;
+  --morning: #ffdfa6;
+  --focus: #2777ac;
+  /* Roles. The night page swaps these. Colour fills keep dark text. */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --line: var(--ink);
+  --shadow: var(--ink);
+  --on: #1e2b4f;
+  --painted: #1e2b4f;
+  --muted: #1e2b4fb8;
+  --r1: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --r2: 18px 225px 18px 255px / 255px 18px 225px 18px;
+  --r3: 26px 14px 30px 12px / 14px 28px 12px 30px;
+  --pill: 999px 820px 999px 760px / 760px 999px 820px 999px;
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+body.night {
+  --bg: var(--night);
+  --card: var(--night-card);
+  --text: var(--cream);
+  --line: var(--cream);
+  --shadow: var(--night-shadow);
+  --muted: #fff1cfb8;
+  color-scheme: dark;
+}

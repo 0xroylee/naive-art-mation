@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "DESIGN.md"
       - "examples/studio/src/**"
       - "examples/studio/art/**"
       - ".github/workflows/pages.yml"
@@ -32,7 +33,7 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - run: bun test ./play.test.ts ./light.test.ts
+      - run: bun test ./play.test.ts ./light.test.ts ./design.test.ts
       - run: bun run build
       - uses: actions/upload-pages-artifact@v5
         with:

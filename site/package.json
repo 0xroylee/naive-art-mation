@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test ./play.test.ts ./light.test.ts && bun run build && bun smoke.mjs",
+    "test": "bun test ./play.test.ts ./light.test.ts ./design.test.ts && bun run build && bun smoke.mjs",
     "brand": "bun run assets && bun brand.mjs",
     "assets": "bun models.ts",
     "dev": "bun run assets && vite",

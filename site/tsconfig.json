@@ -11,5 +11,5 @@
       "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
     }
   },
-  "include": ["main.ts", "stage.ts"]
+  "include": ["main.ts", "stage.ts", "kit.ts"]
 }

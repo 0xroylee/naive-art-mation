@@ -57,6 +57,7 @@
   gap: 0.7rem;
 }
 .clip button {
+  min-width: 44px;
   min-height: 44px;
   text-decoration: underline wavy;
   text-underline-offset: 4px;

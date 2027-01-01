@@ -5,6 +5,46 @@ import { preview } from 'vite'
 
 const cap = (await readFile(new URL('../examples/studio/art/cap.sculta', import.meta.url), 'utf8')).trimEnd()
 const excerpts = ['cues', 'pose', 'suspend', 'advance', 'release', 'collide', 'lookAt']
+const parts = [
+  ...(await readFile(new URL('./kit.html', import.meta.url), 'utf8')).matchAll(
+    /<!-- COMPONENT: ([\w-]+) -->/g,
+  ),
+].map((match) => match[1])
+
+// The kit page: every part shows, and its switches work.
+async function checkKit(browser, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: width > 500 ? 850 : 640 },
+    reducedMotion: 'reduce',
+  })
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('requestfailed', (request) => errors.push(request.url()))
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(response.url())
+  })
+  await page.goto(new URL('kit.html', base).href)
+  await page.locator('[data-kit-swatches=paint] li').first().waitFor()
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+  assert(await fits(), 'kit')
+  assert(parts.length >= 24, 'kit parts')
+  for (const id of parts) assert(await page.locator('section#' + id).isVisible(), 'kit ' + id)
+  const night = () => page.evaluate(() => document.body.classList.contains('night'))
+  await page.getByRole('button', { name: 'Night', exact: true }).click()
+  assert(await night())
+  assert(await fits(), 'kit at night')
+  await page.getByRole('button', { name: 'Day', exact: true }).click()
+  assert(!(await night()))
+  const sky = () => page.locator('#painting .scenery .sky').getAttribute('fill')
+  const before = await sky()
+  await page.locator('#painting [data-time=sunset]').click()
+  assert.notEqual(await sky(), before)
+  await page.locator('#button summary').click()
+  await page.waitForFunction(() => document.querySelector('#button details code').textContent.includes('btn'))
+  assert(await fits(), 'kit with markup open')
+  assert.deepEqual(errors, [])
+  await page.close()
+}
 const panels = {
   animate: '#panel-animate',
   dress: '#panel-dress',
@@ -242,6 +282,7 @@ try {
       assert.equal(await page.locator('[data-verb]:disabled').count(), 5)
       assert(await fits())
       assert.deepEqual(errors, [])
+      await checkKit(browser, width)
       console.log(engine.name(), width, live ? 'live and fallback' : 'fallback only', 'passed')
     } finally {
       await browser.close()

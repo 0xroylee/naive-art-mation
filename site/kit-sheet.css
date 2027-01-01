@@ -1,0 +1,193 @@
+/* The kit sheet's own layout. The parts come from kit.css. */
+.kit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: clamp(12px, 2vh, 22px) 0;
+}
+.kit-head h1,
+.kit-head p,
+.kit-links {
+  width: 100%;
+}
+.kit-head h1 {
+  margin: 0.2em 0 0;
+}
+.kit-switch,
+.kit-links,
+.kit-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 22px;
+}
+.kit-switch {
+  gap: 10px;
+}
+
+.kit-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(30px, 4vw, 56px);
+  padding: clamp(20px, 4vh, 44px) 0 60px;
+}
+.kit-wide {
+  grid-column: 1 / -1;
+}
+.kit-spec {
+  min-width: 0;
+  scroll-margin-top: 2vh;
+}
+.kit-spec > h2 {
+  font: 400 clamp(28px, 2.7vw, 44px) / 1 var(--f-display);
+}
+.kit-spec > p {
+  margin: 0.4em 0 1.1em;
+  max-width: 44em;
+}
+.kit-demo {
+  min-width: 0;
+}
+.kit-demo > * + * {
+  margin-top: 18px;
+}
+.kit-demo.kit-flow > * {
+  margin-top: 0;
+}
+/* Parts that sit inside a panel on the page are shown on the card colour. */
+.kit-card {
+  padding: clamp(16px, 2vw, 30px);
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 22px 34px 20px 30px / 30px 20px 34px 22px;
+  box-shadow: 6px 7px 0 var(--shadow);
+}
+
+.kit-demo > h3 {
+  font: 400 clamp(19px, 1.5vw, 24px) / 1 var(--f-hand);
+}
+.kit-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 16px 14px;
+  padding: 0;
+  list-style: none;
+}
+.kit-swatches li {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+}
+.kit-swatches span {
+  justify-self: stretch;
+  padding: 14px 12px;
+  color: var(--ink);
+  font: 400 22px / 1 var(--f-display);
+  border: 3px solid var(--line);
+  border-radius: var(--r3);
+}
+.kit-swatches code {
+  font: 13px / 1.4 var(--f-code);
+}
+
+.kit-roles .panel {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+.kit-roles .blackboard {
+  grid-template-columns: minmax(0, 1fr);
+}
+.kit-roles .shows h2 {
+  text-align: left;
+}
+.kit-roles h1 {
+  margin: 0;
+}
+.kit-role {
+  display: block;
+  font: 13px / 1.4 var(--f-code);
+  color: var(--muted);
+}
+.kit-demo > .kit-role + * {
+  margin-top: 6px;
+}
+
+.kit-box {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 84px;
+  font: 13px var(--f-code);
+}
+.kit-sun {
+  width: 120px;
+  height: 120px;
+}
+.kit-sun .sun {
+  cursor: default;
+}
+
+.kit-demo footer {
+  padding-block: 0;
+}
+.kit-demo .shows ul {
+  justify-content: flex-start;
+  margin: 0;
+}
+.kit-signs {
+  align-items: flex-end;
+}
+/* The sign stands in a painting. On the sheet it stands alone, at every width. */
+.kit-signs .sign {
+  display: block;
+  position: static;
+  width: 160px;
+}
+#painting .painting,
+.kit-times {
+  max-width: 760px;
+}
+#painting .scenery .sun {
+  cursor: default;
+}
+#dialog dialog {
+  position: static;
+  width: 100%;
+  margin: 0;
+}
+
+.kit-code {
+  margin-top: 18px;
+}
+.kit-code summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  cursor: pointer;
+  font: 600 clamp(14.5px, 1.05vw, 17px) / 1 var(--f-body);
+}
+.kit-code summary::before {
+  content: "▸";
+}
+.kit-code[open] summary::before {
+  content: "▾";
+}
+.kit-code pre {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: 10px 16px 9px 14px;
+}
+
+@media (max-width: 860px) {
+  .kit-sheet {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

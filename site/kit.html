@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fff6e0" />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://0xroylee.github.io/naiveit/kit.html" />
+    <title>Naiveit UI kit</title>
+    <meta name="description" content="Every part of the Naiveit page, in every state, with its markup." />
+    <meta property="og:title" content="Naiveit UI kit" />
+    <meta property="og:description" content="Every part of the Naiveit page, in every state, with its markup." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://0xroylee.github.io/naiveit/banner.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="stylesheet" href="./tokens.css" />
+    <link rel="stylesheet" href="./kit.css" />
+    <link rel="stylesheet" href="./kit-sheet.css" />
+    <script type="module" src="./kit.ts"></script>
+  </head>
+  <body id="top">
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-animate" viewBox="0 0 24 24"><circle cx="8" cy="6" r="2.6"/><path d="M9.6 8.4 13 14l-1 7m1-7 3.4 6.6M10.8 10.4l4.6.8M17.2 5.2q2.6 2 2.8 5.6M15.6 2.6q5 2.6 5.6 9"/></symbol>
+      <symbol id="i-dress" viewBox="0 0 24 24"><path d="M4.5 14.6C4 8.6 8 5.4 12.6 5.4s7.8 3 7.4 7.4"/><path d="M3 15.2c5-1.6 12.400-2.200 18.200 1.200-.8 2-3 3-6 3H8.800c-3 0-5.200-1.600-5.800-4.200z"/><circle cx="12.400" cy="10.400" r="1.300"/></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9.200 5.800M12 3l2.800 2.800M12 21l-2.800-2.800M12 21l2.800-2.800M3 12l2.800-2.800M3 12l2.800 2.800M21 12l-2.800-2.800M21 12l-2.800 2.800"/></symbol>
+      <symbol id="i-throw" viewBox="0 0 24 24"><path d="M4 19C5.500 9 12.500 4.500 19.500 8.500M19.500 8.500l-4.800-.8M19.500 8.500l-1.200 4.600"/><circle cx="4.200" cy="20" r="1.600"/><path d="M15 17.500h5.500M17.750 14.800v5.400" opacity=".7"/></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.600M12 18.900v2.600M2.500 12h2.600M18.900 12h2.600M5.300 5.300l1.800 1.800M16.900 16.900l1.800 1.800M5.300 18.700l1.800-1.800M16.900 7.100l1.800-1.800"/></symbol>
+      <symbol id="i-make" viewBox="0 0 24 24"><path d="M12 4.500v15M4.500 12h15"/><path d="M18.500 3.500l.6 1.800 1.800.6-1.800.6-.6 1.800-.6-1.800-1.800-.6 1.800-.6z" stroke-width="1.600"/></symbol>
+      <symbol id="i-hold" viewBox="0 0 24 24"><path d="M12 21V9M12 9l-3.500 3.500M12 9l3.500 3.500"/><path d="M6 5.500q6-3.500 12 0"/></symbol>
+      <symbol id="i-turn" viewBox="0 0 24 24"><path d="M4 12a8 4 0 0 1 16 0M20 12l-3-2.600M20 12l.4-3.900"/><path d="M20 15.500a8 3.500 0 0 1-16 0" stroke-dasharray="1 4"/></symbol>
+      <symbol id="i-tap" viewBox="0 0 24 24"><circle cx="12" cy="13" r="3"/><path d="M12 4v2.500M5.500 7l1.800 1.800M18.500 7l-1.800 1.800M4 13.500h2.500M17.500 13.500H20"/></symbol>
+      <symbol id="i-sit" viewBox="0 0 24 24"><path d="M3 17.500h18M8 17.500v-6h5.500M13.500 11.500l3 6"/><circle cx="8" cy="7.500" r="2.300"/></symbol>
+      <symbol id="i-gh" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.550 11.550 0 0 0-3.650 22.500c.580.110.790-.250.790-.560v-2.170c-3.220.700-3.900-1.370-3.900-1.370-.520-1.340-1.280-1.700-1.280-1.700-1.050-.720.080-.710.080-.710 1.160.080 1.770 1.190 1.770 1.190 1.040 1.770 2.710 1.260 3.370.960.110-.750.410-1.260.740-1.550-2.570-.290-5.270-1.280-5.270-5.710 0-1.260.450-2.290 1.190-3.100-.120-.290-.520-1.470.110-3.060 0 0 .970-.310 3.180 1.180a11 11 0 0 1 5.780 0c2.210-1.490 3.180-1.180 3.180-1.180.630 1.590.230 2.770.110 3.060.740.810 1.190 1.840 1.190 3.100 0 4.440-2.710 5.410-5.290 5.700.420.360.790 1.060.790 2.140v3.220c0 .310.210.680.800.560A11.550 11.550 0 0 0 12 .7Z"/></symbol>
+    </svg>
+    <div class="kit-head">
+      <a class="wordmark" href="./"><img src="./logo.svg" width="52" height="52" alt="" /><span>Naive<span class="it">it</span></span></a>
+      <div class="kit-switch" role="group" aria-label="Page light">
+        <button type="button" class="chip" data-kit-mode="day" aria-pressed="true">Day</button>
+        <button type="button" class="chip" data-kit-mode="night" aria-pressed="false">Night</button>
+      </div>
+      <h1>UI kit</h1>
+      <p>Every part of the Naiveit page, in every state. The rules are in DESIGN.md.</p>
+      <div class="kit-links">
+        <a class="peek" href="./">← back to the page</a>
+        <a class="peek" href="https://github.com/0xroylee/naiveit/blob/main/DESIGN.md">DESIGN.md ↗</a>
+      </div>
+    </div>
+    <svg class="squiggle" viewBox="0 0 1200 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 Q 15 0 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5 T 390 5 T 420 5 T 450 5 T 480 5 T 510 5 T 540 5 T 570 5 T 600 5 T 630 5 T 660 5 T 690 5 T 720 5 T 750 5 T 780 5 T 810 5 T 840 5 T 870 5 T 900 5 T 930 5 T 960 5 T 990 5 T 1020 5 T 1050 5 T 1080 5 T 1110 5 T 1140 5 T 1170 5 T 1200 5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+
+    <main class="kit-sheet">
+      <section class="kit-spec kit-wide" id="colors" aria-labelledby="kit-colors">
+        <!-- COMPONENT: colors -->
+        <h2 id="kit-colors">Colours</h2>
+        <p>Read from tokens.css. The ratio is the contrast of the words on that colour: ink by day, the night text at night.</p>
+        <div class="kit-demo">
+          <h3>Paint</h3>
+          <ul class="kit-swatches" data-kit-swatches="paint"></ul>
+          <h3>Day roles</h3>
+          <ul class="kit-swatches" data-kit-swatches="day"></ul>
+          <h3>Night roles</h3>
+          <ul class="kit-swatches" data-kit-swatches="night"></ul>
+          <div class="step" style="--c: var(--sky)" data-kit-example><p>A paint name for the fill, <b>--on</b> for the words on it.</p></div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="type" aria-labelledby="kit-type">
+        <!-- COMPONENT: type -->
+        <h2 id="kit-type">Type</h2>
+        <p>Brush for titles and buttons, marker for reading, scribble for a voice, monospace for code.</p>
+        <div class="kit-demo kit-roles">
+          <span class="kit-role">display headline · h1</span>
+          <h1 aria-level="3" data-kit-example>Make a <span class="w1">puppet.</span></h1>
+          <span class="kit-role">section title · .shows h2</span>
+          <div class="shows" data-kit-example><h2 aria-level="3">How a puppet gets made</h2></div>
+          <span class="kit-role">panel title · .panel h2</span>
+          <div class="panel" style="--c: var(--sun)" data-kit-example><h2 aria-level="3"><i aria-hidden="true">1</i>Animate</h2></div>
+          <span class="kit-role">button · .btn</span>
+          <div data-kit-example><button type="button" class="btn">Bow</button></div>
+          <span class="kit-role">body · p</span>
+          <p data-kit-example>Describe a little wooden person. Your agent carves one you can pose.</p>
+          <span class="kit-role">label · .peek</span>
+          <a class="peek" href="./#script" data-kit-example>peek at the code ↓</a>
+          <span class="kit-role">hand-written kicker · .kicker</span>
+          <span class="kicker" data-kit-example>hand-painted 3D puppets, made with words</span>
+          <span class="kit-role">hand-written caption · #play-hint</span>
+          <a class="peek" href="#caption">see Caption ↓</a>
+          <span class="kit-role">code · pre code</span>
+          <div class="blackboard" data-kit-example><pre><code data-kit-source="times"></code></pre></div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="shapes" aria-labelledby="kit-shapes">
+        <!-- COMPONENT: shapes -->
+        <h2 id="kit-shapes">Shapes</h2>
+        <p>Four uneven corners, three line widths, five hard shadows and a small tilt. No blur.</p>
+        <div class="kit-demo kit-flow">
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r1)" data-kit-example>--r1</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r2)" data-kit-example>--r2</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3)" data-kit-example>--r3</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--pill)" data-kit-example>--pill</div>
+          <div class="kit-box" style="border: 2px solid var(--line); border-radius: var(--r3)" data-kit-example>2 px line</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3)" data-kit-example>3 px line</div>
+          <div class="kit-box" style="border: 4px solid var(--line); border-radius: var(--r3)" data-kit-example>4 px line</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3); background: var(--sun); color: var(--on); box-shadow: 3px 3px 0 var(--shadow)" data-kit-example>3 × 3</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3); background: var(--sky); color: var(--on); box-shadow: 4px 5px 0 var(--shadow)" data-kit-example>4 × 5</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3); background: var(--pink); color: var(--on); box-shadow: 5px 6px 0 var(--shadow)" data-kit-example>5 × 6</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3); background: var(--grass); color: var(--on); box-shadow: 6px 7px 0 var(--shadow)" data-kit-example>6 × 7</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r3); background: var(--lilac); color: var(--on); box-shadow: 7px 9px 0 var(--shadow)" data-kit-example>7 × 9</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r1); transform: rotate(-1deg)" data-kit-example>−1°</div>
+          <div class="kit-box" style="border: 3px solid var(--line); border-radius: var(--r2); transform: rotate(2deg)" data-kit-example>2°</div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="motion" aria-labelledby="kit-motion">
+        <!-- COMPONENT: motion -->
+        <h2 id="kit-motion">Motion</h2>
+        <p>Press 120 ms, day and night 500 ms, the sun’s rays 6 s in 12 steps. Reduced motion turns them all off.</p>
+        <div class="kit-demo kit-flow">
+          <button type="button" class="btn" data-kit-example>Press and hold</button>
+          <button type="button" class="btn" style="--c: var(--lilac)" data-kit-night aria-pressed="false">Night page</button>
+          <svg class="kit-sun" viewBox="-104 -104 208 208" role="img" aria-label="The sun with turning rays" data-kit-example>
+            <g class="sun">
+              <g class="rays" style="fill: var(--sun); stroke: var(--painted); stroke-width: 4; stroke-linejoin: round">
+                <path d="M0-98l11 28h-22zM0 98l11-28h-22zM-98 0l28 11v-22zM98 0l-28 11v-22zM-69-69l28 12-16 16zM69 69l-28-12 16-16zM69-69l-12 28-16-16zM-69 69l12-28 16 16z"/>
+              </g>
+              <circle class="disc" r="58" style="fill: var(--sun); stroke: var(--painted); stroke-width: 5"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="wordmark" aria-labelledby="kit-wordmark">
+        <!-- COMPONENT: wordmark -->
+        <h2 id="kit-wordmark">Wordmark</h2>
+        <p>The stage keeper’s head and the name. «it» takes the second colour.</p>
+        <div class="kit-demo">
+          <a class="wordmark" href="./" data-kit-example><img src="./logo.svg" width="52" height="52" alt="" /><span>Naive<span class="it">it</span></span></a>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="kicker" aria-labelledby="kit-kicker">
+        <!-- COMPONENT: kicker -->
+        <h2 id="kit-kicker">Kicker</h2>
+        <p>One scribbled line above a headline.</p>
+        <div class="kit-demo">
+          <span class="kicker" data-kit-example>hand-painted 3D puppets, made with words</span>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="headline" aria-labelledby="kit-headline">
+        <!-- COMPONENT: headline -->
+        <h2 id="kit-headline">Headline</h2>
+        <p>Two lines, two coloured words, then the lede.</p>
+        <div class="kit-demo">
+          <h1 aria-level="3" data-kit-example>Make a <span class="w1">puppet.</span><br>Then <span class="w2">bother</span> it.</h1>
+          <p class="lede" data-kit-example>Describe a little wooden person to <b>Codex</b> or <b>Claude Code</b>. It carves one you can pose, dress, light, throw and film.</p>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="button" aria-labelledby="kit-button">
+        <!-- COMPONENT: button -->
+        <h2 id="kit-button">Button</h2>
+        <p>Sun by default, another fill through --c. Big for the one main action, ghost for the way out.</p>
+        <div class="kit-demo kit-card kit-flow">
+          <button type="button" class="btn" data-kit-example>Sun</button>
+          <button type="button" class="btn" style="--c: var(--morning)" data-kit-example>Morning</button>
+          <button type="button" class="btn" style="--c: var(--sky)" data-kit-example>Sky</button>
+          <button type="button" class="btn" style="--c: var(--pink)" data-kit-example>Pink</button>
+          <button type="button" class="btn" style="--c: var(--coral)" data-kit-example>Coral</button>
+          <button type="button" class="btn" style="--c: var(--grass)" data-kit-example>Grass</button>
+          <button type="button" class="btn" style="--c: var(--lilac)" data-kit-example>Lilac</button>
+          <a class="btn big cta" href="./#make" data-kit-example>Make a puppet →</a>
+          <button type="button" class="btn ghost" data-kit-example>Reset</button>
+          <button type="button" class="btn" aria-pressed="true" data-kit-example>Pressed</button>
+          <button type="button" class="btn" disabled data-kit-example>Disabled</button>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="text-link" aria-labelledby="kit-text-link">
+        <!-- COMPONENT: text-link -->
+        <h2 id="kit-text-link">Text link</h2>
+        <p>A wavy underline for links in a panel. The footer has its own plain row.</p>
+        <div class="kit-demo">
+          <div class="kit-flow">
+            <a class="peek" href="./#script" data-kit-example>peek at the code ↓</a>
+            <a class="peek" href="https://github.com/0xroylee/naiveit#install" data-kit-example>Manual installation ↗</a>
+          </div>
+          <footer data-kit-example><a href="#top">Back to the top ↑</a><span>MIT code · OFL fonts</span><a href="https://github.com/0xroylee/naiveit">GitHub ↗</a></footer>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="verb-tile" aria-labelledby="kit-verb-tile">
+        <!-- COMPONENT: verb-tile -->
+        <h2 id="kit-verb-tile">Verb tile</h2>
+        <p>Number, verb, what you do and a line icon. The icons are the symbols at the top of index.html.</p>
+        <div class="kit-demo">
+          <div class="verbs" role="group" aria-label="Six things to try" data-kit-one data-kit-example>
+            <span class="verbs-title">Six things to try</span>
+            <button type="button" class="verb" data-verb="animate" aria-pressed="true" aria-controls="panel-animate"><span class="n">1</span><b>Animate</b><small>bow, walk, offer</small><svg class="icon" aria-hidden="true"><use href="#i-animate"/></svg></button>
+            <button type="button" class="verb" data-verb="dress" aria-pressed="false" aria-controls="panel-dress"><span class="n">2</span><b>Dress</b><small>swap the hat</small><svg class="icon" aria-hidden="true"><use href="#i-dress"/></svg></button>
+            <button type="button" class="verb" data-verb="move" aria-pressed="false" aria-controls="panel-move"><span class="n">3</span><b>Move</b><small>pick up, turn</small><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg></button>
+            <button type="button" class="verb" data-verb="throw" aria-pressed="false" aria-controls="panel-throw"><span class="n">4</span><b>Throw</b><small>then catch him</small><svg class="icon" aria-hidden="true"><use href="#i-throw"/></svg></button>
+            <button type="button" class="verb" data-verb="light" aria-pressed="false" aria-controls="panel-light"><span class="n">5</span><b>Light</b><small>drag the sun</small><svg class="icon" aria-hidden="true"><use href="#i-light"/></svg></button>
+            <button type="button" class="verb" data-verb="make" aria-pressed="false" aria-controls="make" disabled><span class="n">6</span><b>Make</b><small>disabled</small><svg class="icon" aria-hidden="true"><use href="#i-make"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="chip" aria-labelledby="kit-chip">
+        <!-- COMPONENT: chip -->
+        <h2 id="kit-chip">Chip</h2>
+        <p>A small toggle in a labelled row. Off, on, and dashed when unavailable, with the reason in the label.</p>
+        <div class="kit-demo kit-card">
+          <div class="toys col" style="--c: var(--pink)" data-kit-example>
+            <div class="row" role="group" aria-label="who" data-kit-one><span class="lab" aria-hidden="true">who</span><button type="button" class="chip" aria-pressed="false">Attendant</button><button type="button" class="chip" aria-pressed="true">Courier</button><button type="button" class="chip" disabled title="The boss is a single carving">Boss (he refuses)</button></div>
+            <div class="row" role="group" aria-label="wears"><span class="lab" aria-hidden="true">wears</span><button type="button" class="chip" aria-pressed="true">Cap</button><button type="button" class="chip" aria-pressed="true">Satchel</button><button type="button" class="chip" aria-pressed="false">Parcel</button></div>
+            <div class="row" role="group" aria-label="coat" style="--c: var(--grass)" data-kit-one><span class="lab" aria-hidden="true">coat</span><button type="button" class="chip" aria-pressed="true">Courier</button><button type="button" class="chip" aria-pressed="false">Attendant</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="panel" aria-labelledby="kit-panel">
+        <!-- COMPONENT: panel -->
+        <h2 id="kit-panel">Panel</h2>
+        <p>One verb: numbered title, a sentence, a link to the code, then the toys. The cue strip hides at 860 px and below.</p>
+        <div class="kit-demo">
+          <section class="panel" id="panel-animate" aria-labelledby="animate-title" data-kit-example>
+            <div>
+              <h2 id="animate-title" aria-level="3"><i aria-hidden="true">1</i>Animate</h2>
+              <p class="say">Every move is a cue on a clock. Ask for a bow in plain words, then scrub it, loop it or film it.</p>
+              <a class="peek" href="./#script">peek at the code ↓</a>
+            </div>
+            <div class="toys col">
+              <fieldset class="toys" aria-label="Direct the puppets">
+                <button type="button" class="btn" data-action="bow">Bow</button>
+                <button type="button" class="btn" data-action="walk">Walk</button>
+                <button type="button" class="btn" data-action="offer">Offer</button>
+                <button type="button" class="btn" data-action="performance">Surprise</button>
+                <button type="button" class="btn ghost" data-action="reset">Reset</button>
+              </fieldset>
+              <div class="timeline" role="img" aria-label="Cue sheet for Surprise, 6.9 seconds">
+                <svg viewBox="0 0 690 74" aria-hidden="true">
+                  <path d="M4 52q86-5 172 0t172 0 172 0 166 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                  <g stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                    <path d="M4 44v16M686 44v16"/>
+                    <rect x="4" y="30" width="140" height="14" rx="7" style="fill:var(--sky)"/>
+                    <rect x="181" y="30" width="70" height="14" rx="7" style="fill:var(--lilac)"/>
+                    <rect x="262" y="30" width="142" height="14" rx="7" style="fill:var(--sun)"/>
+                    <rect x="418" y="30" width="77" height="14" rx="7" style="fill:var(--pink)"/>
+                  </g>
+                  <g style="fill:var(--poppy)"><circle cx="153" cy="52" r="5"/><circle cx="295" cy="52" r="5"/><circle cx="403" cy="52" r="5"/></g>
+                  <text x="6" y="20">walk in</text><text x="181" y="20">glance</text><text x="262" y="20">bow</text><text x="418" y="20">offer the mail</text>
+                  <text x="4" y="73">0 s</text><text x="140" y="73">blink</text><text x="648" y="73">6.9 s</text>
+                </svg>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="tally" aria-labelledby="kit-tally">
+        <!-- COMPONENT: tally -->
+        <h2 id="kit-tally">Tally</h2>
+        <p>Three-digit counters with their labels, shown here with the weights and the throw button.</p>
+        <div class="kit-demo kit-card">
+          <div class="toys spread" data-kit-example>
+            <div class="tally" aria-live="polite">
+              <div class="count"><output id="tosses" aria-label="Boss tosses">007</output>boss tosses</div>
+              <div class="count"><output id="catches" aria-label="Catches">001</output>catches</div>
+            </div>
+            <div class="weights" role="img" aria-label="Weights: attendant 0.78, courier 1, boss 1.52">
+              <div><i></i>0.78</div>
+              <div><i></i>1</div>
+              <div><i></i>1.52</div>
+            </div>
+            <button type="button" class="btn" id="toss">Throw the boss for me</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="gesture-card" aria-labelledby="kit-gesture-card">
+        <!-- COMPONENT: gesture-card -->
+        <h2 id="kit-gesture-card">Gesture card</h2>
+        <p>An icon, what to do and what happens. Dashed, because it is optional.</p>
+        <div class="kit-demo kit-card">
+          <div class="gestures" data-kit-example>
+            <div class="gesture"><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg><b>Hold and pull up</b><span>lifts him by the coat</span></div>
+            <div class="gesture"><svg class="icon" aria-hidden="true"><use href="#i-turn"/></svg><b>Drag sideways</b><span>turns everybody round</span></div>
+            <div class="gesture"><svg class="icon" aria-hidden="true"><use href="#i-tap"/></svg><b>Tap a head</b><span>he flinches. Tap twice.</span></div>
+            <div class="gesture"><svg class="icon" aria-hidden="true"><use href="#i-sit"/></svg><b>Drop on a word</b><span>he sits on the title</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="ticket" aria-labelledby="kit-ticket">
+        <!-- COMPONENT: ticket -->
+        <h2 id="kit-ticket">Ticket</h2>
+        <p>Tabs, a prompt to copy and a stub below the tear line.</p>
+        <div class="kit-demo kit-card">
+          <div class="ticket" data-kit-example>
+            <div class="switcher" role="group" aria-label="Choose a prompt" data-kit-one>
+              <button type="button" aria-pressed="true" aria-controls="setup">Set up</button>
+              <button type="button" aria-pressed="false" aria-controls="character">New character</button>
+              <button type="button" aria-pressed="false" aria-controls="hat">New hat</button>
+            </div>
+            <p id="setup">Install https://github.com/0xroylee/naiveit in this workspace.
+Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
+Then help me create my first character.</p>
+            <p id="character" hidden>Use Naiveit to make a night porter who has just heard a noise in an empty hotel. Give him a brass key and one raised eyebrow.
+Show me the character from several angles before adding animation.</p>
+            <p id="hat" hidden>Use Naiveit to carve a straw boater for the courier. Keep the cap's pivot so it fits every head.
+Show me a contact sheet before swapping it in.</p>
+            <div class="stub">
+              <span class="note">paste into Codex or Claude Code</span>
+              <button type="button" class="btn" id="copy-prompt"><span>Copy prompt</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="caption" aria-labelledby="kit-caption">
+        <!-- COMPONENT: caption -->
+        <h2 id="kit-caption">Caption</h2>
+        <p>What the staff say, under the painting. The stylesheet adds the quotes.</p>
+        <div class="kit-demo">
+          <p id="play-hint" aria-live="polite" data-kit-example>The staff await instructions.</p>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="blackboard" aria-labelledby="kit-blackboard">
+        <!-- COMPONENT: blackboard -->
+        <h2 id="kit-blackboard">Blackboard</h2>
+        <p>A note and pills on the left, real source on the right. Chalk colours stay on the board.</p>
+        <div class="kit-demo">
+          <div class="blackboard" data-kit-example>
+            <div class="notes">
+              <h2 aria-level="3">Behind the paint</h2>
+              <p id="explain">The painted sun and the real light are the same number.</p>
+              <div id="moves" role="group" aria-label="Choose a piece of the script" data-kit-one>
+                <button type="button" aria-pressed="false">Call the cues</button>
+                <button type="button" aria-pressed="false">Swap a hat</button>
+                <button type="button" aria-pressed="true">Move the sun</button>
+              </div>
+            </div>
+            <div class="source-page">
+              <div class="listing"><span id="filename">site/light.ts</span><button type="button" id="copy-code"><span>copy code</span></button></div>
+              <pre tabindex="0" aria-label="Source code"><code data-kit-source="lookAt"></code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="step-card" aria-labelledby="kit-step-card">
+        <!-- COMPONENT: step-card -->
+        <h2 id="kit-step-card">Step card</h2>
+        <p>A numbered step with a quote on a slip of note paper. Three in a row, each its own fill and tilt.</p>
+        <div class="kit-demo">
+          <div class="steps" data-kit-example>
+            <div class="step"><h3>1. Say who</h3><q>Make Edwin, a tall, serious station attendant with narrow shoulders.</q><p>The agent asks what should stand out, then carves him in Sculta.</p></div>
+            <div class="step"><h3>2. Look him over</h3><q>Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.</q><p>You get a contact sheet from several angles before anything moves.</p></div>
+            <div class="step"><h3>3. Direct him</h3><q>Animate Edwin looking down at his shoes, then making a very formal bow.</q><p>Watch it in the browser, on your phone, or export a short film.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="pill" aria-labelledby="kit-pill">
+        <!-- COMPONENT: pill -->
+        <h2 id="kit-pill">Pill</h2>
+        <p>An outlined link to something elsewhere. It fills with sun on hover.</p>
+        <div class="kit-demo">
+          <div class="shows" data-kit-example>
+            <ul>
+              <li><a href="https://github.com/0xroylee/naiveit/tree/main/examples/skit">The Handoff</a></li>
+              <li><a href="https://github.com/0xroylee/naiveit/tree/main/examples/elevator">The Last Elevator</a></li>
+              <li><a href="https://github.com/0xroylee/naiveit/tree/main/examples/studio">The Last Word</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="sign" aria-labelledby="kit-sign">
+        <!-- COMPONENT: sign -->
+        <h2 id="kit-sign">Sign</h2>
+        <p>The house rule, and the same sign once it is disobeyed. In the painting it hides at 860 px and below.</p>
+        <div class="kit-demo kit-flow kit-signs">
+          <div class="sign" data-kit-example><div class="board">House rule No.&nbsp;1<b>Please <span class="dont">don't</span> throw the boss.</b></div><div class="post"></div></div>
+          <div class="sign disobeyed" data-kit-example><div class="board">House rule No.&nbsp;1<b>Please <span class="dont">don't</span> throw the boss.</b></div><div class="post"></div></div>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="painting" aria-labelledby="kit-painting">
+        <!-- COMPONENT: painting -->
+        <h2 id="kit-painting">Painting</h2>
+        <p>The dotted poppy frame, the drawn scenery and the still cast. The buttons change the light.</p>
+        <div class="kit-demo">
+          <div class="painting" data-kit-example>
+            <div class="scene">
+              <div class="scenery"></div>
+              <img src="./cast.webp" alt="Three carved wooden puppets: an attendant, a courier with a cap and parcel, and a boss with a moustache" id="cast" />
+            </div>
+          </div>
+          <div class="toys kit-times" role="group" aria-label="Time of day" data-kit-example>
+            <button type="button" class="btn" data-time="morning" aria-pressed="false">Morning</button>
+            <button type="button" class="btn" data-time="noon" aria-pressed="true">Noon</button>
+            <button type="button" class="btn" data-time="sunset" aria-pressed="false">Sunset</button>
+            <button type="button" class="btn" data-time="moon" aria-pressed="false">Moon</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="dialog" aria-labelledby="kit-dialog">
+        <!-- COMPONENT: dialog -->
+        <h2 id="kit-dialog">Dialog</h2>
+        <p>The recorded clip, shown here in the page. On the page it opens over a dimmed backdrop.</p>
+        <div class="kit-demo">
+          <dialog class="clip" open aria-labelledby="clip-heading" data-kit-example>
+            <div class="clip-row"><h2 id="clip-heading" aria-level="3">Your clip</h2>
+              <form method="dialog"><button aria-label="Close preview">Close</button></form></div>
+            <video controls muted playsinline poster="./cast.webp" aria-label="Your recorded performance"></video>
+            <div class="clip-row"><a class="btn" href="./cast.webp" download>Save video</a><button type="button">Share</button></div>
+            <p role="status" hidden></p>
+          </dialog>
+        </div>
+      </section>
+
+      <section class="kit-spec" id="squiggle" aria-labelledby="kit-squiggle">
+        <!-- COMPONENT: squiggle -->
+        <h2 id="kit-squiggle">Squiggle</h2>
+        <p>The hand-drawn wave that divides the page. Never a straight rule.</p>
+        <div class="kit-demo">
+          <svg class="squiggle" viewBox="0 0 1200 10" preserveAspectRatio="none" aria-hidden="true" data-kit-example><path d="M0 5 Q 15 0 30 5 T 60 5 T 90 5 T 120 5 T 150 5 T 180 5 T 210 5 T 240 5 T 270 5 T 300 5 T 330 5 T 360 5 T 390 5 T 420 5 T 450 5 T 480 5 T 510 5 T 540 5 T 570 5 T 600 5 T 630 5 T 660 5 T 690 5 T 720 5 T 750 5 T 780 5 T 810 5 T 840 5 T 870 5 T 900 5 T 930 5 T 960 5 T 990 5 T 1020 5 T 1050 5 T 1080 5 T 1110 5 T 1140 5 T 1170 5 T 1200 5" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        </div>
+      </section>
+
+      <section class="kit-spec kit-wide" id="focus" aria-labelledby="kit-focus">
+        <!-- COMPONENT: focus -->
+        <h2 id="kit-focus">Focus</h2>
+        <p>Press Tab to walk the row. Every control gets the same 3 px focus ring, 4 px away.</p>
+        <div class="kit-demo">
+          <div class="kit-flow" data-kit-example>
+            <button type="button" class="btn">Button</button>
+            <button type="button" class="chip" aria-pressed="false">Chip</button>
+            <a class="peek" href="./">Text link</a>
+            <div class="shows"><ul><li><a href="./">Pill</a></li></ul></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="sr-only" role="status" id="kit-status"></div>
+  </body>
+</html>

@@ -1,5 +1,7 @@
 # Naiveit
 
+This guide covers the brand. The full design standard is [DESIGN.md](../DESIGN.md).
+
 Write the name as one word, Naiveit. In the wordmark, «it» takes a second colour so that it reads as the verb in «naive it». Use poppy on paper and coral on the night page.
 
 The stage keeper wears a poppy cap with one star. Use the complete SVG on a light background. Leave room around the cap and moustache equal to the width of the star. Use banner.png at its native 1200 by 630 ratio for social previews.

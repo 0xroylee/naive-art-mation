@@ -36,6 +36,20 @@ Without WebGL the painting shows a still of the cast, and only Make is offered.
 
 The blackboard shows source from `play.ts`, `light.ts`, the Studio biped and character code, and the cap's Sculta recipe via Vite raw imports. Choosing a button, using a cue or lifting a puppet changes the selection. Choose a title to inspect it and copy it with its original formatting. The functions use the surrounding module state.
 
+## Design standard and kit
+
+[DESIGN.md](../DESIGN.md) at the repository root is the design standard. The kit shows every part of the page in every state, with its markup. Open it locally at `/kit.html` under the address `bun run dev` prints, or on the site at [naiveit/kit.html](https://0xroylee.github.io/naiveit/kit.html) once the change is on main. Nothing on the landing page links to it.
+
+Three stylesheets divide the work:
+
+- `tokens.css`: fonts and custom properties, and the night swap. Colours are defined here.
+- `kit.css`: base elements and every reusable part, with their narrow-screen and reduced-motion rules.
+- `style.css`: imports both, then only the landing page's layout.
+
+`kit-sheet.css` lays out the kit page itself.
+
+Check a design change with `bun run test` here, which includes `bun test ./design.test.ts` (DESIGN.md, the tokens, the palette, the brand table and the kit agree). Run `npx @google/design.md@0.5.0 lint DESIGN.md` from the repository root to check the format of the standard.
+
 ## Test and refresh artwork
 
 Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to build and check the panels, controls, copy actions, recording and fallback in Chromium and WebKit. No physical phones are required.
