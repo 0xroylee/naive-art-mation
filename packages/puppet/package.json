@@ -1,0 +1,44 @@
+{
+  "name": "@naive-art-mation/puppet",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Paint and articulate rigid Three.js puppets, with optional browser carving.",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./carve": {
+      "types": "./dist/carve.d.ts",
+      "import": "./dist/carve.js"
+    },
+    "./carve-worker": {
+      "types": "./dist/carve-worker.d.ts",
+      "import": "./dist/carve-worker.js"
+    },
+    "./sculta.wasm": "./dist/sculta.wasm",
+    "./hands": {
+      "types": "./dist/hands.d.ts",
+      "import": "./dist/hands.js"
+    },
+    "./choreo": {
+      "types": "./dist/choreo.d.ts",
+      "import": "./dist/choreo.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.motion.json && bun build.ts",
+    "prepack": "npm run build",
+    "sync": "bun sync.ts"
+  },
+  "peerDependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "sculta-3d": "0.6.0"
+  }
+}
