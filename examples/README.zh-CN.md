@@ -11,7 +11,7 @@ git clone https://github.com/0xroylee/naiveit.git
 cd naiveit
 ```
 
-接着完成[安装](../README.zh-CN.md#安装)。[快速开始](../README.zh-CN.md#快速开始)会创建短剧《递杯子》。要运行下面的 Chomp! 示例，请在工具包根目录运行 `naiveit create ../chomp --2d`。在同一个终端里继续输入命令前，请按 **Ctrl+C** 停止正在运行的预览。
+接着完成[安装](../README.zh-CN.md#安装)。创建短剧《递杯子》的方法见[示例游戏（英文）](../docs/advanced.md#starter-games)。要运行下面的 Chomp! 示例，请在工具包根目录运行 `naiveit create ../chomp --2d`。在同一个终端里继续输入命令前，请按 **Ctrl+C** 停止正在运行的预览。
 
 ### 终端找不到 naiveit
 
