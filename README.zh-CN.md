@@ -33,7 +33,7 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### 安装 `naivemation` 命令（Web Game Lab）
+### 安装 `naivemation` 命令
 
 推荐全局安装 `naivemation`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
 
@@ -59,6 +59,12 @@ naivemation create ../handoff &&
 手机连上同一个 Wi-Fi，扫描终端里的二维码。点 **Start** 开始，留意店员的眼神，等他的肩膀放低后点 **Pass the cup**。递早了，茶会洒到领带上。两种结局都可以保存一张没有操作按钮的 1080 × 1920 剧照。
 
 分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `naivemation dev`。
+
+## 在浏览器里雕刻帽子
+
+运行 `naivemation character create postie --base courier`，进入 `postie` 目录，运行 `naivemation dev`。打开 **Carve** 调整帽檐和帽冠，按 **Bow** 检查木偶鞠躬时帽子是否跟随头部。可以下载 GLB 或保存 Sculta 源文件。只有打开雕刻面板时才会加载编译器。
+
+独立 Three.js 应用可在仓库根目录运行 `bun run pack:puppet`，使用[木偶 SDK](packages/puppet/README.md) 提供的关节、彩绘、道具挂点和动作工具。
 
 ## 用智能体修改游戏
 

@@ -39,7 +39,7 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### Make `naivemation` available (Web Game Lab)
+### Make `naivemation` available
 
 Install `naivemation` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
 
@@ -65,6 +65,12 @@ naivemation create ../handoff &&
 Scan the terminal QR code on the same Wi-Fi. Tap **Start**, watch the clerk's eyes, and tap **Pass the cup** after his shoulder drops. An early pass spills tea on his tie. Either ending offers a clean 1080 × 1920 still.
 
 Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `naivemation dev` for this computer only.
+
+## Carve in the browser
+
+Run `naivemation character create postie --base courier`, then `cd postie` and `naivemation dev`. Open **Carve**, adjust the brim and crown, then press **Bow**. Download the cap as GLB or save the editable Sculta file. The compiler loads only when you open the editor. See [Studio](examples/studio/README.md#carve-a-cap) for saving changes.
+
+For an independent Three.js app, build the [puppet SDK](packages/puppet/README.md) with `bun run pack:puppet`. It includes rigid joints, paint, sockets, motion helpers and optional browser carving.
 
 ## Start with a prompt
 

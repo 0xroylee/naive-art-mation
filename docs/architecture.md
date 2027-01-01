@@ -1,5 +1,11 @@
 # Naive Art Mation
 
+## Puppet SDK
+
+[The runtime](../packages/puppet/README.md) owns the rigid binding, sockets, paint and cleanup. Studio and skits keep editable copies synchronized by `packages/puppet/sync.ts`. The SDK also compiles the stage hand and choreography helpers as isolated entries. The direct Three.js import does not load the CLI, Effect or the compiler.
+
+Studio loads the cap editor only after a creator opens Carve. Its worker compiles bounded variations of the local Sculta template. Only the newest valid result replaces the cap on its existing socket. The browser exports the compiled GLB and the corresponding source. [ADR 002](adr/002-puppet-sdk.md) explains the boundary.
+
 ## Web Game Lab
 
 The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the naive-art-mation, web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
