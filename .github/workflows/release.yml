@@ -1,0 +1,126 @@
+name: Release naiveit CLI
+
+on:
+  push:
+    branches: [main]
+    paths: [packages/cli/package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select a stable CLI version
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          manifest=packages/cli/package.json
+          version=$(jq -er '.version' "$manifest")
+          if [[ -n "$BEFORE" && "$BEFORE" != 0000000000000000000000000000000000000000 ]]; then
+            previous=$(git show "$BEFORE:$manifest" | jq -er '.version')
+            if [[ "$version" == "$previous" ]]; then
+              echo "No CLI version change."
+              exit 0
+            fi
+            if [[ $(printf '%s\n' "$previous" "$version" | sort -V | tail -1) != "$version" ]]; then
+              echo "::error::The CLI version must increase."
+              exit 1
+            fi
+          fi
+          [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        if: steps.version.outputs.version
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v7
+        if: steps.version.outputs.version
+        with:
+          node-version: 24
+      - uses: actions/cache@v6
+        if: steps.version.outputs.version
+        with:
+          path: |
+            ~/.bun/install/cache
+            ~/.npm/_cacache
+            ~/.cache/ms-playwright
+          key: release-${{ runner.os }}-${{ hashFiles('bun.lock', 'examples/studio/package.json') }}
+          restore-keys: release-${{ runner.os }}-
+      - name: Build once and exercise the installed CLI in Chromium and WebKit
+        if: steps.version.outputs.version
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bunx --no-install playwright install --with-deps chromium webkit
+          bun run test:packages
+      - uses: actions/upload-artifact@v7
+        if: steps.version.outputs.version
+        with:
+          name: cli
+          path: naiveit-${{ steps.version.outputs.version }}.tgz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    needs: package
+    if: github.ref == 'refs/heads/main' && needs.package.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    concurrency: naiveit-production
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      VERSION: ${{ needs.package.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: cli
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Publish the tested archive or verify an earlier successful upload
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        shell: bash
+        run: |
+          file="naiveit-$VERSION.tgz"
+          tar -xOzf "$file" package/package.json |
+            jq -e --arg version "$VERSION" '.name == "naiveit" and .version == $version and .bin.naiveit'
+          status=$(curl -sS --retry 3 -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/naiveit/$VERSION")
+          case "$status" in
+            404) npm publish "$file" --access public --provenance --ignore-scripts ;;
+            200)
+              integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+              jq -e --arg expected "$integrity" '.dist.integrity == $expected' metadata.json ||
+                { echo "::error::This version has different bytes on npm. Bump the CLI version."; exit 1; }
+              ;;
+            *) echo "::error::npm registry returned HTTP $status"; exit 1 ;;
+          esac
+      - name: Create the GitHub release at the tested commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          file="naiveit-$VERSION.tgz"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets > release.json; then
+            jq -e --arg file "$file" '.assets | any(.name == $file)' release.json
+          else
+            gh release create "$tag" "$file" --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" --title "naiveit $VERSION" --generate-notes
+          fi

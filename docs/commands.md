@@ -69,6 +69,7 @@ Run these from the Naiveit repository root when you change the toolkit itself. S
 
 | Command | What it does |
 | --- | --- |
+| `bun run test:develop` | Create a game in an empty directory, run its checks and verify that another create preserves an edit |
 | `bun run check` | Lint, format check, type checks, builds and unit tests |
 | `bun run test:e2e` | Browser, QR code and touch tests for the skit and Chomp! |
 | `bun run pack:cli` | Builds the `naiveit` install file |

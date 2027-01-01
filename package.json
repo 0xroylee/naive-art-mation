@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit && bun run --filter escape-game --filter @naiveit/cli typecheck",
     "build": "bun run typecheck && bun run --filter escape-game build",
     "test": "bun test && bun test ./examples/humanoid/tests/actor.test.ts",
+    "test:develop": "bash scripts/smoke.sh",
     "test:e2e": "bun run test:naiveit",
     "lint": "oxlint --deny-warnings .",
     "format": "biome format --write .",

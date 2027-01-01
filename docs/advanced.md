@@ -217,6 +217,10 @@ Run `naiveit build` for a static export in `dist/` and serve that folder over HT
 
 ## Work on Naiveit itself
 
+Use `develop` for testing. Relevant pushes run `bun run test:develop`, which creates a fresh skit, checks the rig and attempts to overwrite an edited file. Site changes run the interaction and design checks. Later pushes cancel stale development runs. Only `main` deploys Pages. The site reuses a tested build only on an exact input match.
+
+Add end-to-end coverage for user workflows and focused checks for real edge cases. Avoid duplicating a working check or asserting implementation details.
+
 After [installing](../README.md#install), run these from the repository root with Playwright browsers installed and an active network interface.
 
 ```sh
@@ -229,3 +233,15 @@ The first command checks formatting, lint, types, the Chomp build and unit tests
 After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
 
 Instructions for AI helpers working on the toolkit: [toolkit instructions](../AGENTS.md) · [feature map](feature-map.md) · [component boundaries](components.md) · [game instructions](../packages/game/AGENTS.md) · [agent skill](../skills/web-game-lab/SKILL.md) · [architecture](architecture.md)
+
+## Release the CLI
+
+[Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK is installed as a test consumer and stays unpublished.
+
+1. For the first publish, confirm the npm name is available and configure the repository's `NPM_TOKEN` Actions secret with temporary publish access for the package. Keep the token out of source control. Run **Release naiveit CLI** from **Actions** on `main` to publish the current version.
+2. Once the package exists, [configure npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `0xroylee`, repository `naiveit`, workflow `release.yml`, no environment. Allow direct `npm publish`. Remove the bootstrap secret and revoke the token when switching to OIDC.
+3. For each subsequent release, increase the stable `major.minor.patch` version in `packages/cli/package.json` and merge to `main`. A dependency-only edit skips publication. A manual run also supports retrying an interrupted release.
+
+The workflow tests a clean install, publishes the tested tarball with provenance and attaches it to a GitHub Release tagged `v<version>`. If npm already holds identical bytes, the job continues to the GitHub release. A different archive at the same version fails. Rerun the failed job on the original commit or bump the version for changed code.
+
+For a local rehearsal, run `bun run test:packages` with Chromium and WebKit installed, then `npm publish --dry-run --access public ./naiveit-<version>.tgz` with the actual version.

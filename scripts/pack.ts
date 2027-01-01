@@ -11,6 +11,8 @@ try {
   const pkg = {
     name,
     version,
+    repository: { type: 'git', url: 'git+https://github.com/0xroylee/naiveit.git' },
+    description: 'Build, preview and film editable Three.js puppet games with Bun.',
     license,
     type,
     engines,
@@ -18,8 +20,10 @@ try {
     bin: { [name]: './bin/' + name },
   }
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
-  const generated = new Set(
+  const excluded = new Set(
     [
+      // The meadow is a standalone website download, never a CLI template or cast source.
+      'examples/meadow',
       'examples/skit/public/models',
       'examples/flair/public/models',
       'examples/studio/public/models',
@@ -43,7 +47,7 @@ try {
     cpSync(path, join(stage, path), {
       recursive: true,
       filter: (file) =>
-        !generated.has(resolve(file)) &&
+        !excluded.has(resolve(file)) &&
         !['node_modules', 'dist', '.scratch', '.DS_Store', 'bun.lock'].includes(basename(file)) &&
         !/^\.env(?:\.|$)/.test(basename(file)),
     })

@@ -27,7 +27,9 @@ Read [DESIGN.md](DESIGN.md) before changing how a page looks, and copy parts fro
 
 ## Checks
 
-Use `rtk` when installed. Run `bun run check` for Oxlint, Biome, types, build and tests. Run `bun run test:e2e` for browser and LAN flows. See [README](README.md) for setup. Report browser and device evidence separately.
+Add tests only for end-to-end user workflows and meaningful edge cases. Name the failure each test catches. Skip tests that repeat implementation details, mirror constants or duplicate existing coverage. Prefer one regression check at the user-visible boundary.
+
+Use `rtk` when installed. Test code on `develop` with `bun run test:develop` and checks for the affected workflow. Reserve `main` for releases. See [CLI publishing](docs/advanced.md#release-the-cli) for the version and first-publish steps. Report browser and device evidence separately.
 
 <!-- deliver-code:start -->
 ## Deliver Code navigation
