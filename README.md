@@ -1,5 +1,9 @@
 # Naive Art Mation
 
+[![Naive Art Mation puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naive-art-mation/)
+
+[Play the live theatre](https://0xroylee.github.io/naive-art-mation/) · [See the interactive script](https://0xroylee.github.io/naive-art-mation/#script) · [Start with a prompt](#start-with-a-prompt)
+
 A Bun toolkit and example collection for building small, touch-first portrait 3D puppet games for mobile web. Scaffold standalone Three.js projects, preview them on a phone over LAN with a QR code, verify framing and touch controls with Playwright, or direct changes with Codex and Claude Code.
 
 **Watch the clerk's eyes. When do you pass the tea?**
@@ -93,9 +97,68 @@ bun run dev
 
 Run `bun run verify` inside the game folder to check rigs, bundle budget, contrast, and Playwright touch journeys. See the [portrait guide](docs/portrait.md) for the Blender/MPFB cast workflow, mobile checks, and MP4 reel export.
 
+## Start with a prompt
+
+### Starting in an empty workspace
+
+Give your agent access to the repository and paste this prompt to install the tools and start designing.
+
+```text
+Install https://github.com/0xroylee/naive-art-mation in this workspace.
+Follow skills/naive-art-mation/SKILL.md in the checkout to set up the tools.
+Then help me create my first character.
+```
+
+For setup only, leave out the last line. See [Install](#install) for prerequisites and manual setup.
+
+### Already have the repository open?
+
+Paste this into Codex or Claude Code. You can skip `wgl init` in the checkout.
+
+```text
+Use Naive Art Mation to make a sleepy baker with a floury apron.
+Show me the character from several angles before adding animation.
+```
+
+If you have no design in mind, try a shorter prompt.
+
+```text
+Help me design a character with Naive Art Mation.
+```
+
+The agent asks for missing details before modeling. It might ask "Who should I make?" or "What should stand out about them?" A role and one distinctive trait are usually enough. Say "surprise me" to let the agent choose.
+
+## Create a character with an agent
+
+Use `$naive-art-mation` in Codex or `/naive-art-mation` in Claude Code. Try these prompts one at a time in the same conversation.
+
+**Create a figure**
+
+```text
+$naive-art-mation Make Edwin, a tall, serious station attendant with narrow shoulders.
+Show me a contact sheet and wait for my feedback.
+```
+
+**Refine the design**
+
+```text
+Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.
+```
+
+**Direct a gesture**
+
+```text
+Animate Edwin looking down at his shoes, then making a very formal bow.
+Open the browser preview so I can watch it.
+```
+
+The [character skill](skills/naive-art-mation/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
+
+New projects include the skill. To add it to an existing workspace, run `wgl init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naive-art-mation/SKILL.md` directly from the toolkit checkout.
+
 ## Use with an agent
 
-`wgl create` installs [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select both skills.
+`wgl create` installs [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
 
 Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/wgl`. The skills contain instructions and require the local CLI.
 

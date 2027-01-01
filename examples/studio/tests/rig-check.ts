@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { Group, Quaternion, Vector3 } from 'three'
+import { skyLight } from '../src/environment'
 import { bindBody, bindLimb } from '../src/rig'
 import { twoBone } from '../src/two-bone'
 
@@ -67,5 +68,25 @@ test('scaled off-axis arms keep the wrist orientation and socket size', () => {
     expect(wrist.getWorldPosition(new Vector3()).distanceTo(target)).toBeLessThan(1e-8)
     expect(wrist.getWorldQuaternion(new Quaternion()).angleTo(orientation)).toBeLessThan(1e-7)
     expect(wrist.getWorldScale(new Vector3()).distanceTo(new Vector3(1, 1, 1))).toBeLessThan(1e-8)
+  }
+})
+
+test('outdoor shadows point away from the disc and shorten as the light rises', () => {
+  for (const bearing of [-30, -17, 0, 17, 30]) {
+    let previous = Infinity
+    for (const elevation of [5, 28, 74, 80]) {
+      const { direction, discPosition } = skyLight(elevation, bearing)
+      expect(direction.length()).toBeCloseTo(1)
+      const shadow = direction
+        .clone()
+        .multiplyScalar(-1.7 / direction.y)
+        .setY(0)
+      expect(shadow.z).toBeGreaterThan(0)
+      expect(Math.sign(discPosition.x)).toBe(Math.sign(bearing))
+      expect(shadow.length()).toBeCloseTo(1.7 / Math.tan((elevation * Math.PI) / 180))
+      expect(shadow.length()).toBeLessThan(previous)
+      previous = shadow.length()
+      expect(shadow.normalize().dot(discPosition.setY(0).normalize())).toBeCloseTo(-1)
+    }
   }
 })

@@ -103,7 +103,20 @@ export default async function test({
   await press('Light')
   for (const light of ['noon', 'sunset', 'moonlight', 'interior', 'theatre', 'lantern', 'morning']) {
     await page.selectOption('#preset', light)
+    assert.equal(
+      await page.locator('#bearing').isVisible(),
+      !['interior', 'theatre', 'lantern'].includes(light),
+    )
     await shot(light)
+  }
+  for (const [key, value] of [
+    ['Home', '-30'],
+    ['End', '30'],
+  ] as const) {
+    await page.locator('#bearing').press(key)
+    const link = await page.locator('#watch').getAttribute('href')
+    assert.equal(new URLSearchParams(link).get('bearing'), value)
+    await shot('bearing' + value)
   }
   await press('Camera')
   await page.selectOption('#shot', 'full')

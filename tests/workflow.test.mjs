@@ -13,6 +13,7 @@ function installedSkill(root) {
     readFileSync(join(root, folder, 'skills/character-direction/SKILL.md'), 'utf8')
   assert.equal(direction('.agents'), direction('.claude'))
   assert.equal(direction('.agents'), readFileSync('skills/character-direction/SKILL.md', 'utf8'))
+  verifyCharacterSkill(root)
   assert.match(agent, /character-direction/)
   return agent
 }
@@ -138,4 +139,29 @@ test('init checks all skills before writing and preserves a custom character dir
   run(root, 'init')
   run(root, 'init')
   installedSkill(root)
+})
+
+test('init preserves a customized performance guide without partial installation', (t) => {
+  const root = temp(t)
+  const folder = join(root, '.claude/skills/naive-art-mation/references')
+  mkdirSync(folder, { recursive: true })
+  const guide = join(folder, 'performance.md')
+  writeFileSync(guide, 'Custom gesture notes')
+  assert.throws(() => run(root, 'init'), /Existing skill differs/)
+  assert.equal(readFileSync(guide, 'utf8'), 'Custom gesture notes')
+  assert.ok(!existsSync(join(root, '.agents')))
+  assert.ok(!existsSync(join(folder, 'workshop.md')))
+})
+
+function verifyCharacterSkill(root) {
+  for (const file of ['SKILL.md', 'references/workshop.md', 'references/performance.md']) {
+    const path = join('skills/naive-art-mation', file)
+    for (const client of ['.agents', '.claude']) {
+      assert.equal(readFileSync(join(root, client, path), 'utf8'), readFileSync(path, 'utf8'))
+    }
+  }
+}
+
+test('the checkout exposes the character skill and both guides without init', () => {
+  verifyCharacterSkill('.')
 })
