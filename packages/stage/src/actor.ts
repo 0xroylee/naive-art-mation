@@ -77,6 +77,10 @@ export function bindBones(model: T.Object3D) {
   return { bone, turn, aim }
 }
 
+function ownWeight(weights: Weights, key: string) {
+  return Object.hasOwn(weights, key) ? weights[key] : undefined
+}
+
 function faceControls(model: T.Group) {
   const channels: { key: string; values: number[]; index: number }[] = []
   model.traverse((node) => {
@@ -104,10 +108,12 @@ function faceControls(model: T.Group) {
     const watchful: Weights = presets.watchful
     for (let i = 0; i < channels.length; i++) {
       const { key, values, index } = channels[i]
-      let weight = overrides[key] ?? preset[key] ?? 0
-      if (alert > 0 && watchful[key] !== undefined) weight = lerp(weight, watchful[key], alert)
-      if (key === 'eyeWideLeft') weight *= 1 - (overrides.eyeBlinkLeft ?? preset.eyeBlinkLeft ?? 0)
-      if (key === 'eyeWideRight') weight *= 1 - (overrides.eyeBlinkRight ?? preset.eyeBlinkRight ?? 0)
+      let weight = ownWeight(overrides, key) ?? ownWeight(preset, key) ?? 0
+      if (alert > 0 && Object.hasOwn(watchful, key)) weight = lerp(weight, watchful[key], alert)
+      if (key === 'eyeWideLeft')
+        weight *= 1 - (ownWeight(overrides, 'eyeBlinkLeft') ?? ownWeight(preset, 'eyeBlinkLeft') ?? 0)
+      if (key === 'eyeWideRight')
+        weight *= 1 - (ownWeight(overrides, 'eyeBlinkRight') ?? ownWeight(preset, 'eyeBlinkRight') ?? 0)
       values[index] = weight
     }
   }

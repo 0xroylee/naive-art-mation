@@ -78,6 +78,26 @@ test('actor binding reports missing bones and hand-only models can bind independ
   expect(bindBones(model).bone('hand_r').name).toBe('hand_r')
 })
 
+test('bone names can match inherited object properties', () => {
+  const { model } = rig()
+  const joint = bone(model, 'constructor')
+  expect(bindBones(model).bone('constructor')).toBe(joint)
+})
+
+test('only explicit morph weights contribute to overrides, presets and alert blends', () => {
+  const { model } = rig()
+  const face = new T.SkinnedMesh()
+  const names = Object.getOwnPropertyNames(Object.prototype)
+  face.morphTargetDictionary = Object.fromEntries(names.map((name, i) => [name, i]))
+  face.morphTargetInfluences = names.map(() => 0)
+  model.add(face)
+  const actor = rigActor(model)
+  actor.expression('relaxed', Object.fromEntries(names.map((name) => [name, 0.5])), 1)
+  expect(face.morphTargetInfluences).toEqual(names.map(() => 0.5))
+  actor.expression('watchful')
+  expect(face.morphTargetInfluences).toEqual(names.map(() => 0))
+})
+
 test('gaze is independent, expressions reset unused weights, and seeks restore exact poses', () => {
   const { model, weights } = rig()
   const actor = rigActor(model)
