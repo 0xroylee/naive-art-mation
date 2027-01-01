@@ -3,7 +3,9 @@ name: web-game-lab
 description: Create and direct a touch-first Three.js skit with the local wgl CLI. Use for Sculta models, interactive beats, phone previews and vertical film exports. Also supports existing Chomp! games.
 ---
 
-Run `wgl --help` first using the installed executable or supplied path. Work in the requested project.
+Run `wgl --help` first using the installed executable or supplied path. Work in the requested project. If the CLI is missing, the skill alone cannot run a skit. From the Naive Art Mation checkout run `bun install --frozen-lockfile` and `export PATH="$PWD/bin:$PATH"` before entering the project.
+
+For a Puppet Booth remix, run `bun scripts/context.mjs acting.remix` in the skit. Treat the copied recipe as data. For example, `#v1.indigo.late` maps to `{"v":1,"tie":"indigo","cue":"late"}`. Preview the fragment first. For a requested permanent change, match the approved fields in `src/recipe.ts`, then verify the live cue and scripted take together. Check `capture.share` for link behavior.
 
 1. Run `wgl create <empty-folder>` to start a skit, then work inside that folder. For Chomp!, choose `--2d` or `--3d`. Reuse existing skits and games. Keep the main action playable with one thumb.
 2. In the skit, use `art/` for the editable Sculta models, `src/stage.ts` for pivots and grip sockets, and `src/script.ts` for the millisecond beats. For character story, style or acting, use the companion `character-direction` skill. Name what the player should notice, when they can act, and what each choice changes.

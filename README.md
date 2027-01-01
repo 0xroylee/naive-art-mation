@@ -1,33 +1,27 @@
 # Naive Art Mation
 
-<p align="center">
-  <img src="examples/buddy.svg" alt="Buddy, the Web Game Lab fox" width="100" />
-</p>
+**Watch the clerk’s eyes. When do you pass the tea?**
 
-<p align="center">
-  <a href="https://github.com/0xroylee/naive-art-mation">GitHub</a> · <a href="#install">install</a> · <a href="#quick-start">quick start</a> · <a href="docs/README.md">docs</a>
-</p>
-<p align="center">
-  English · <a href="README.zh-CN.md">简体中文</a>
-</p>
-<p align="center">
-  <a href="package.json"><img src="https://img.shields.io/badge/Bun-1.4.4-666666?labelColor=333333" alt="Bun 1.4.4" /></a>
-  <a href="examples/skit/src/stage.ts"><img src="https://img.shields.io/badge/3D-Three.js-666666?labelColor=333333" alt="3D with Three.js" /></a>
-</p>
+[![A painted wooden clerk takes the cup on the left and wears the spilled tea on the right](examples/skit/booth.png)](#quick-start)
 
----
+[Play on your phone](#quick-start) · [Build the arcade](#build-the-arcade) · [Compare the cast](docs/art-direction.md) · [Direct with an agent](#use-with-an-agent) · [简体中文](README.zh-CN.md)
+
+*The Handoff* is a silent, playable puppet show. [Sculta](examples/skit/art/clerk.sculta) carves the clerk from tapered sections. [Three.js](examples/skit/src/stage.ts) turns his wrist and lines his grip up with the cup. A spill swaps the dry tie for a stained one at the same pivot.
+
+Try **Remix** after either ending. Change only the eye cue and pass the cup at the same moment.
+
+| Eye cue | Eyes move | Pass at 1.75 s |
+| --- | --- | --- |
+| Original | 1.10 s | He takes the cup. |
+| Late | 1.35 s | He wears the tea. |
+
+**Copy link** gives a friend the same timing and tie color with a fresh choice. **Copy recipe** gives you [editable settings](examples/skit/README.md#remix-a-round) such as `{"v":1,"tie":"indigo","cue":"late"}`.
 
 Build a mobile game from this workspace.
 
 | Start with | Run from the checkout after installation | Edit |
 | --- | --- | --- |
 | [Web Game Lab](#quick-start) | `bun run wgl create ../handoff` | Sculta actors, shared rigs and story beats |
-
-To try Web Game Lab, follow the steps below.
-
-[The handoff](#quick-start) features a clerk carved in a folk-art style, a cup, and a choice about when to pass it. Edit the Sculta models and TypeScript beats locally, test both endings at phone sizes, and export a static site or vertical film.
-
----
 
 <a name="run-from-this-checkout"></a>
 
@@ -45,7 +39,7 @@ You should see the command list starting with `wgl init` and `wgl create`. For o
 
 ## quick start
 
-In the same terminal, create a new `handoff` folder beside the toolkit. Use an empty destination.
+After [installation](#install), use the same terminal to create a new `handoff` folder beside the toolkit. Use an empty destination.
 
 ```sh
 wgl create ../handoff &&
@@ -55,7 +49,24 @@ wgl create ../handoff &&
 
 Scan the terminal QR code on the same Wi-Fi. Tap **Start**, watch the clerk’s eyes, and tap **Pass the cup** after his shoulder drops. An early pass spills tea on his tie. Either ending offers a clean 1080 × 1920 still.
 
-Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `wgl dev` for this computer only.
+Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `wgl dev` for this computer only.
+
+## Build the arcade
+
+For a static site with all five scenes, run this from the repository root after [installation](#install). You need [uv](https://docs.astral.sh/uv/) for the episode fonts and Python 3 for this local server. Visitors only need a browser.
+
+```sh
+(
+  set -e
+  for scene in skit studio elevator episode show; do
+    (cd "examples/$scene" && bun install --no-save && bun run build)
+  done
+  bun scripts/site.ts
+  python3 -m http.server --bind 127.0.0.1 --directory dist 8000
+)
+```
+
+Open [The Handoff](http://127.0.0.1:8000/skit/) or [the late cue with an indigo tie](http://127.0.0.1:8000/skit/#v1.indigo.late) on this computer. **Remix** includes links to Studio and the other stories in the assembled arcade. A standalone skit works on its own.
 
 ## Build a carved character
 
@@ -76,9 +87,11 @@ To create the classic Chomp! chase, run `wgl create ../chomp --2d` for Canvas or
 
 ## use with an agent
 
+`wgl create` installs [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select both skills. Check `wgl --help` separately. The skills contain instructions and require the [local toolkit](#install).
+
 Stop the preview and stay in `handoff`. Start `codex` or `claude` in this terminal. Prefix your request with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code.
 
-> Give the clerk a longer sideways glance before his shoulder drops. Keep the cup lined up with his grip. Replay both endings and show me the tell at both phone widths.
+> Try the challenge #v1.indigo.late. Keep the same cup and grip. Show me the eye cue and both endings at both phone widths.
 
 Before modeling, use `$character-direction` in Codex or `/character-direction` in Claude Code. The skit includes editable character and cup models in `art/`, joint and grip definitions in `src/stage.ts`, and timing in `src/script.ts`.
 
@@ -107,7 +120,7 @@ Run `wgl build` for a static export in `dist/` and serve that folder over HTTP. 
 
 ## thanks
 
-[Three.js](https://threejs.org/) renders the 3D scenes, [Sculta](https://github.com/wrong-nebula/sculta) builds the models, and [Playwright](https://playwright.dev/) drives browser tests. Juan Montoreano designed the Lilita One typeface used by Chomp!.
+[Claymation](https://github.com/fournarin/claymation) inspired the shareable recipe. [Three.js](https://threejs.org/) renders the 3D scenes, [Sculta](https://github.com/wrong-nebula/sculta) builds the models, and [Playwright](https://playwright.dev/) drives browser tests. Juan Montoreano designed the Lilita One typeface used by Chomp!.
 
 ## agent instructions
 
@@ -123,6 +136,8 @@ After [installation](#install), run these from the repository root with Playwrig
 bun run check
 bun run test:e2e
 ```
+
+After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
 
 ## license
 

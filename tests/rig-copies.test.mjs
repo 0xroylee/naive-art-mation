@@ -5,6 +5,7 @@ import { readFileSync, lstatSync } from 'node:fs'
 // The first project owns the source. The other starters ship editable copies
 // because wgl create and character create must also work outside the monorepo.
 for (const [file, source, ...copies] of [
+  ['paint.ts', 'studio', 'elevator', 'skit'],
   ['rig.ts', 'studio', 'elevator'],
   ['two-bone.ts', 'studio', 'elevator', 'show'],
   ['socket.ts', 'skit', 'studio', 'elevator'],
