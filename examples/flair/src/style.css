@@ -1,0 +1,76 @@
+body {
+  margin: 0;
+  background: #271929;
+  color: #ffedc3;
+  font-family: Georgia, serif;
+  text-align: center;
+}
+main {
+  position: relative;
+  width: min(100%, 62dvh);
+  height: 100dvh;
+  margin: auto;
+  overflow: hidden;
+  background: #572435;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+header,
+footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-shadow: 0 2px 3px #32131c;
+}
+header {
+  top: 0;
+  padding: max(3.5dvh, env(safe-area-inset-top)) 0 6dvh;
+  background: linear-gradient(#2e1221, transparent);
+}
+header span {
+  letter-spacing: 0.21em;
+  color: #fbc177;
+  font:
+    bold clamp(10px, 1.8dvh, 17px) Georgia,
+    serif;
+}
+h1 {
+  font-size: clamp(30px, 6dvh, 66px);
+  margin: 0;
+  letter-spacing: -0.045em;
+}
+footer {
+  bottom: 0;
+  padding: 3dvh 0 max(4.5dvh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #351520 58%);
+}
+p {
+  margin: 0 0 2dvh;
+  font-size: clamp(16px, 2.5dvh, 25px);
+}
+button {
+  border: 2px solid #ffe1a8;
+  border-radius: 99px;
+  padding: 0.46em 0;
+  width: 55%;
+  font:
+    bold clamp(20px, 3.3dvh, 32px) Georgia,
+    serif;
+  color: #451920;
+  background: #f1b566;
+  box-shadow:
+    0 5px #ac5832,
+    0 7px 12px #251016aa;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:active {
+  transform: translateY(3px);
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.68;
+}
