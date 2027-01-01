@@ -61,6 +61,15 @@ function brushedGesso() {
 }
 
 function tempera(material: MeshStandardMaterial, gesso: DataTexture) {
+  if (paintedMaterials.has(material)) return
+  paintedMaterials.add(material)
+  users++
+  function release() {
+    material.removeEventListener('dispose', release)
+    paintedMaterials.delete(material)
+    if (--users === 0) gesso.dispose()
+  }
+  material.addEventListener('dispose', release)
   if (material.map === gesso) return
   material.map = material.bumpMap = gesso
   material.bumpScale = 0.0015
@@ -77,6 +86,9 @@ function tempera(material: MeshStandardMaterial, gesso: DataTexture) {
   material.needsUpdate = true
 }
 
+// A shared grain map can outlive an individual actor, including while hidden.
+const paintedMaterials = new WeakSet<MeshStandardMaterial>()
+let users = 0
 let gesso: DataTexture
 
 // Sculta vertices are in metres. Bake UVs before posing so the paint follows each joint.

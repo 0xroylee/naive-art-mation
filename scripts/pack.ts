@@ -4,20 +4,24 @@ import { basename, join, resolve } from 'node:path'
 import manifest from '../packages/cli/package.json'
 
 // Ship the CLI and editable game together without workspace links or build output.
-const stage = mkdtempSync(join(tmpdir(), 'wgl-pack-'))
+const stage = mkdtempSync(join(tmpdir(), 'naiveit-pack-'))
 try {
   const { version, license, type, engines } = manifest
-  const name = 'web-game-lab'
-  const dependencies = Object.fromEntries(
-    Object.entries(manifest.dependencies).filter(
-      ([, spec]) => !spec.startsWith('workspace:'),
-    ),
-  )
-  const pkg = { name, version, license, type, engines, dependencies, bin: { wgl: './bin/wgl' } }
+  const name = 'naiveit'
+  const pkg = {
+    name,
+    version,
+    license,
+    type,
+    engines,
+    dependencies: manifest.dependencies,
+    bin: { [name]: './bin/' + name },
+  }
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
   const generated = new Set(
     [
       'examples/skit/public/models',
+      'examples/flair/public/models',
       'examples/studio/public/models',
       'examples/elevator/public/models',
       'examples/show/public/models',

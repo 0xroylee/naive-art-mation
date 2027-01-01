@@ -170,7 +170,7 @@ window.addEventListener('resize', () => stage.draw(elapsed, input, round))
 stage.draw(0, input, round)
 show('ready')
 Object.assign(window, {
-  wglStory: {
+  naiveitStory: {
     beats: Object.keys(beats),
     get takes() {
       return takes.map(({ id, durationMs }) => ({ id, durationMs }))

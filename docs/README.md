@@ -11,7 +11,7 @@
 | Load a skinned character | [Humanoid bridge example](../examples/humanoid/README.md) |
 | Make a 3D model and a sprite sheet | [Build the bee](../examples/README.md#try-the-3d-bee) |
 | Check timing or share the game | [Test and export](../README.md#test-and-export) |
-| Fix a setup issue | [Find wgl](../examples/README.md#if-the-terminal-cannot-find-wgl) · [Preview and browser problems](../examples/README.md#preview-and-test-problems) |
+| Fix a setup issue | [Find naiveit](../examples/README.md#if-the-terminal-cannot-find-naiveit) · [Preview and browser problems](../examples/README.md#preview-and-test-problems) |
 | Edit the toolkit | [Development](../README.md#development) · [Architecture](architecture.md) · [Feature map](feature-map.md) · [Components](components.md) |
 | Edit the starter | [Skit player actions](../examples/skit/docs/feature-map.md) · [Skit guide](../examples/skit/README.md) |
 
@@ -34,7 +34,7 @@
 | 更换角色 | [换成小狐狸](../examples/README.zh-CN.md#替换小兔子) · [准备自己的素材](../examples/README.zh-CN.md#使用自己的素材) |
 | 制作三维模型和精灵图集 | [生成小蜜蜂](../examples/README.zh-CN.md#试试立体小蜜蜂) |
 | 检查时序或分享游戏 | [测试与导出](../README.zh-CN.md#测试与导出) |
-| 解决安装问题 | [找不到 wgl](../examples/README.zh-CN.md#终端找不到-wgl) · [预览与测试排错](../examples/README.zh-CN.md#预览与测试排错) |
+| 解决安装问题 | [找不到 naiveit](../examples/README.zh-CN.md#终端找不到-naiveit) · [预览与测试排错](../examples/README.zh-CN.md#预览与测试排错) |
 | 修改工具包 | [开发](../README.zh-CN.md#开发) · [架构（英文）](architecture.md) · [功能地图（英文）](feature-map.md) · [组件（英文）](components.md) |
 | 修改短剧模板 | [玩家操作（英文）](../examples/skit/docs/feature-map.md) · [短剧指引（英文）](../examples/skit/README.md) |
 

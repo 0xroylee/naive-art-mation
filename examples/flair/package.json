@@ -1,8 +1,8 @@
 {
-  "name": "wgl-flair",
+  "name": "naiveit-flair",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

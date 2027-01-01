@@ -1,5 +1,5 @@
 import { Group, Matrix4, type Object3D } from 'three'
-export { socket } from './socket'
+export { socket } from './socket.js'
 
 type Vec = readonly [number, number, number]
 type Joint = { parent?: string; at: Vec; parts: readonly string[] }
@@ -19,6 +19,7 @@ export function bindRig(model: Object3D, spec: Record<string, Joint>) {
       const matches = nodes.get(name)
       if (matches?.length !== 1) throw Error('Expected one GLB part named ' + name)
       const part = matches[0]
+      if (part === model) throw Error('Cannot bind the model root as a part: ' + name)
       if (claimed.has(part)) throw Error('Part belongs to two joints: ' + name)
       claimed.add(part)
       parts.set(name, part)
@@ -36,13 +37,14 @@ export function bindRig(model: Object3D, spec: Record<string, Joint>) {
     const pivot = new Group()
     pivot.name = name
     pivot.position.set(...joint.at)
-    const parent = joint.parent ? build(joint.parent) : model
-    parent.add(pivot)
+    if (joint.parent !== undefined) build(joint.parent).add(pivot)
     visiting.delete(name)
     pivots.set(name, pivot)
     return pivot
   }
+  // Keep the pivot trees detached until every parent chain is valid.
   for (const name of Object.keys(spec)) build(name)
+  for (const pivot of pivots.values()) if (!pivot.parent) model.add(pivot)
   model.updateWorldMatrix(true, true)
   for (const [name, joint] of Object.entries(spec)) {
     for (const part of joint.parts) build(name).attach(parts.get(part)!)

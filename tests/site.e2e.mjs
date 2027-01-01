@@ -121,9 +121,9 @@ async function verifyFlairTools(page, base) {
           { id: 'serve', durationMs: 5100 + shift },
           { id: 'mishap', durationMs: 4950 + shift },
         ]
-        await visit(page, base + '?wgl=critique' + hash, () => !!window.wglStory)
+        await visit(page, base + '?naiveit=critique' + hash, () => !!window.naiveitStory)
         const story = await page.evaluate(() => {
-          const { beats, inspect, takes } = window.wglStory
+          const { beats, inspect, takes } = window.naiveitStory
           return { takes, frames: beats.map((id) => [id, inspect(id)]) }
         })
         assert.deepEqual(story.takes, expectedTakes)
@@ -137,9 +137,9 @@ async function verifyFlairTools(page, base) {
             for (const mask of ['save', 'remix']) assert.ok(frame.masks.some((m) => m.id === mask))
           }
         }
-        await visit(page, base + '?wgl=film' + hash, () => !!window.wglStory)
+        await visit(page, base + '?naiveit=film' + hash, () => !!window.naiveitStory)
         const film = await page.evaluate(() => {
-          const { render, takes } = window.wglStory
+          const { render, takes } = window.naiveitStory
           return { takes, png: render('mishap', takes[1].durationMs).startsWith('data:image/png;base64,') }
         })
         assert.deepEqual(film, { takes: expectedTakes, png: true })
@@ -156,15 +156,15 @@ async function verifyTools(page, base) {
   ]) {
     for (const tie of ['vermilion', 'indigo']) {
       const hash = '#v1.' + tie + '.' + cue
-      await visit(page, base + '?wgl=critique' + hash, () => !!window.wglStory)
+      await visit(page, base + '?naiveit=critique' + hash, () => !!window.naiveitStory)
       const frames = await page.evaluate(() =>
-        ['tell', 'spill', 'handoff'].map((id) => window.wglStory.inspect(id)),
+        ['tell', 'spill', 'handoff'].map((id) => window.naiveitStory.inspect(id)),
       )
       for (const frame of frames) assert.deepEqual(findVisualFindings(frame, page.viewportSize()), [])
       assert.ok(frames[1].masks.some((m) => m.id === 'remix'))
-      await visit(page, base + '?wgl=film' + hash, () => !!window.wglStory)
+      await visit(page, base + '?naiveit=film' + hash, () => !!window.naiveitStory)
       const take = await page.evaluate(() => {
-        const { takes, render } = window.wglStory
+        const { takes, render } = window.naiveitStory
         return { takes, png: render('spill', 940).startsWith('data:image/png;base64,') }
       })
       assert.equal(take.png, true)
@@ -181,11 +181,17 @@ for (const [engine, width, height, prefix] of [
   [webkit, 320, 568, '/'],
 ]) {
   test('static arcade at ' + prefix + ' in ' + engine.name(), { timeout: 180000 }, async (t) => {
+    let blockCompiler = false
+    let compilerRequests = 0
     const server = Bun.serve({
       hostname: '127.0.0.1',
       port: 0,
       async fetch(request) {
         const { pathname } = new URL(request.url)
+        if (pathname.endsWith('.wasm')) {
+          compilerRequests++
+          if (blockCompiler) return new Response('offline', { status: 503 })
+        }
         if (pathname.startsWith(prefix)) {
           const file = Bun.file(
             'dist/' + pathname.slice(prefix.length) + (pathname.endsWith('/') ? 'index.html' : ''),
@@ -251,6 +257,35 @@ for (const [engine, width, height, prefix] of [
       )
     }
     await verifyFlairTools(page, base + 'flair/')
+    await visit(page, base + 'studio/?watch=1&actor=biped', () => document.querySelector('#loading')?.hidden)
+    await visit(page, base + 'studio/?actor=biped', () => document.querySelector('#loading')?.hidden)
+    assert.equal(compilerRequests, 0)
+    assert(!requests.some((url) => /carve-worker|cap-editor/.test(url)))
+    // Fail one compile in a separate browser context so a cached module cannot mask the fault.
+    const editor = await browser.newPage(options)
+    try {
+      editor.setDefaultTimeout(15000)
+      await visit(editor, base + 'studio/?actor=biped', () => document.querySelector('#loading')?.hidden)
+      blockCompiler = true
+      await editor.click('[data-panel=carve]')
+      await editor.getByText('Kept the previous cap.', { exact: false }).waitFor()
+      assert.ok(await editor.isDisabled('#download-glb'))
+      blockCompiler = false
+      await editor.locator('#brim').press('End')
+      await editor.waitForSelector('#download-glb:enabled')
+      assert.ok(compilerRequests >= 2)
+      const original = await editor.locator('canvas').screenshot()
+      await editor.locator('#crown').press('End')
+      await editor.waitForSelector('#download-source:enabled')
+      assert.ok(!(await editor.locator('canvas').screenshot()).equals(original))
+      await editor.click('#restore-cap')
+      await editor.waitForSelector('#download-glb:enabled')
+      assert.equal(await editor.inputValue('#brim'), '100')
+      assert.equal(await editor.inputValue('#crown'), '100')
+    } finally {
+      blockCompiler = false
+      await editor.close()
+    }
     await verifyTools(page, skit)
     if (engine === chromium) await reviewCast(browser, base)
     await visit(page, skit + '#invalid', ready)

@@ -52,6 +52,16 @@
         "vite": "8.4.6",
       },
     },
+    "packages/puppet": {
+      "name": "@naiveit/puppet",
+      "version": "0.1.0",
+      "devDependencies": {
+        "sculta-3d": "0.6.0",
+      },
+      "peerDependencies": {
+        "three": "^0.188.0",
+      },
+    },
     "packages/stage": {
       "name": "@naiveit/stage",
       "version": "0.1.0",
@@ -142,6 +152,8 @@
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.6", "", { "os": "win32", "cpu": "x64" }, "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ=="],
 
     "@naiveit/cli": ["@naiveit/cli@workspace:packages/cli"],
+
+    "@naiveit/puppet": ["@naiveit/puppet@workspace:packages/puppet"],
 
     "@naiveit/stage": ["@naiveit/stage@workspace:packages/stage"],
 

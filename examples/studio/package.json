@@ -1,8 +1,8 @@
 {
-  "name": "wgl-studio",
+  "name": "naiveit-studio",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

@@ -15,12 +15,12 @@ export function project(): Project {
   }
   if (existsSync('package.json') && existsSync('art/build.ts')) {
     const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
-    if (manifest.wgl?.project === 'story') {
+    if ((manifest.naiveit ?? manifest.wgl)?.project === 'story') {
       const prepare = typeof manifest.scripts?.assets === 'string' ? ['run', 'assets'] : ['art/build.ts']
       return { kind: 'story', prepare, hasCheck: typeof manifest.scripts?.check === 'string' }
     }
   }
-  throw Error('Run inside a wgl game project. Start with wgl create <directory>.')
+  throw Error('Run inside a naiveit game project. Start with naiveit create <directory>.')
 }
 
 export function installSkill(dir: string) {
@@ -68,7 +68,11 @@ export function create(path: string, mode: 'skit' | 'flair' | LegacyMode, instal
   cpSync(join(root, 'LICENSE'), join(dir, 'LICENSE'))
   installSkill(dir)
   if (install) runBun(['install'], dir)
-  return { directory: dir, mode, next: install ? 'wgl dev --lan' : 'bun install && wgl dev --lan' }
+  return {
+    directory: dir,
+    mode,
+    next: install ? 'naiveit dev --lan' : 'bun install && naiveit dev --lan',
+  }
 }
 
 export function runBun(args: string[], cwd = process.cwd()) {

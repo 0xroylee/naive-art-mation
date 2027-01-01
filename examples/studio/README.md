@@ -7,23 +7,31 @@ Ken is about to make an objection. A sneeze interrupts him and leaves half his m
 The studio opens on Ken. Choose **courier** in Cast to work with the adjustable biped. From a new parent directory with the toolkit on your PATH, create a standalone project.
 
 ```sh
-wgl character create postie --base courier
+naiveit character create postie --base courier
 cd postie
-wgl character inspect postie
-wgl character sheet postie
-wgl character compare postie
-wgl character check postie
-wgl playtest
+naiveit character inspect postie
+naiveit character sheet postie
+naiveit character compare postie
+naiveit character check postie
+naiveit playtest
 bun run dev
 ```
 
 Use `--base attendant` for the night station uniform. In the studio, try `?actor=attendant` or choose individual head, hair and outfit parts.
 
-The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `wgl cast list` for examples and `wgl parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
+The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `naiveit cast list` for examples and `naiveit parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
 
 Edit `src/recipe.json` for permanent choices. The four scales range from 0.9 to 1.1. The cap, satchel and parcel are optional. The sliders and checkboxes preview variations. Save recipe downloads a JSON file you can put in `src/recipe.json`. Watch story carries the preview settings in its URL. The CLI renders the saved recipe. The catalog in `src/manifest.json` maps the body and accessories to their source files. Keep the pivot names when editing.
 
 Review the contact sheet under `.scratch/characters/` before changing timed motion. Compare the hat tilt, stride, knees and hand contact to the supplied reference. Test the smallest arms with the widest shoulders. Check the silhouette at 320 px. The original reference PNG is provided for local art direction.
+
+## Carve a cap
+
+Choose the courier, select **Carve** and adjust **Brim depth** and **Crown height**. The close-up tracks the head through **Bow**. The hatband and head socket stay fixed. Use **Restore cap** to return to the dimensions in the local file.
+
+**Download GLB** saves the cap model. **Save Sculta** saves the editable geometry source. The preview uses the same paint as the other parts. The exported GLB has the base materials. Use `paintCast` on load for the brushed finish. The recipe and Watch URL describe the actor and performance. To persist the sculpt, replace `art/cap.sculta` with the downloaded source and restart the preview or rebuild.
+
+The Carve panel loads the local Sculta worker and WebAssembly on demand. A failed edit leaves the last working cap in place. Adjust a slider to retry. Keep the two scale definitions in the source when hand editing.
 
 ## Open the studio
 
@@ -39,9 +47,9 @@ Edit the sculpt in [ken.sculta](art/ken.sculta) and restart the preview to rebui
 
 ## Check the performance
 
-Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `wgl playtest` for the studio and watch views. Use `wgl critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
+Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `naiveit playtest` for the studio and watch views. Use `naiveit critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
 
-Run `wgl film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.
+Run `naiveit film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.
 
 ## Toss the mail
 
@@ -60,6 +68,6 @@ Edit [the hands](art/hands.sculta) at the cuff socket and parcel target of each 
 The original Studio films these two takes with the bartender. A generated character project films its own saved recipe.
 
 ```sh
-wgl film --take toss --out .scratch/toss.mp4
-wgl film --take mishap --out .scratch/mishap.mp4
+naiveit film --take toss --out .scratch/toss.mp4
+naiveit film --take mishap --out .scratch/mishap.mp4
 ```

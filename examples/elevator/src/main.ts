@@ -10,7 +10,7 @@ const heading = document.querySelector('h1')!
 const status = document.querySelector('[role=status]')!
 const language = document.querySelector('select')!
 const line = (text: Line) => text[Number(language.value)]
-const tools = new URLSearchParams(location.search).get('wgl')
+const tools = new URLSearchParams(location.search).get('naiveit')
 type Phase = 'idle' | 'playing' | 'paused' | 'choice' | 'ending'
 
 async function start() {
@@ -85,7 +85,7 @@ async function start() {
   }
   if (tools === 'film' || tools === 'critique') {
     Object.assign(window, {
-      wglStory: {
+      naiveitStory: {
         beats: Object.keys(beats),
         takes: Object.keys(takes).map((id) => ({ id, durationMs: duration })),
         inspect(name: keyof typeof beats) {

@@ -20,4 +20,4 @@ Studio binds each hand once with `poses` from `src/hands.ts`. Its biped uses the
 
 Compute flight progress and time since impact from the requested frame. Reuse output vectors. Scrub across both contacts at 90% arm length and 110% leg length, then reverse those proportions. Watch the soles and the gap between cuff and hand.
 
-Preview `?watch=1&actor=biped&action=toss` and swap in `mishap` for the miss. Run `wgl critique --fail-on-findings`. For requested exports, run `wgl film --take toss` or `wgl film --take mishap` in the character folder with FFmpeg on PATH. Open each requested MP4 and check release, contact and recovery against the preview.
+Preview `?watch=1&actor=biped&action=toss` and swap in `mishap` for the miss. Run `naiveit critique --fail-on-findings`. For requested exports, run `naiveit film --take toss` or `naiveit film --take mishap` in the character folder with FFmpeg on PATH. Open each requested MP4 and check release, contact and recovery against the preview.

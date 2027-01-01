@@ -4,12 +4,12 @@ Look up the ID prefix in [components and boundaries](components.md). Paths are r
 
 | ID | Actor and action | Observable result | Entry point | Evidence or check | Related IDs |
 | --- | --- | --- | --- | --- | --- |
-| input.start | Player taps Run | Round starts with centered player and zero score | `src/main.ts#begin` | wgl playtest | `input.retry` shares begin |
-| input.steer | Player taps or drags | Character moves toward the selected lane | `src/main.ts#steer` | wgl playtest | `round.dodge` uses actual position |
-| input.pause | Player pauses or leaves the page | Time stops until Resume | `src/main.ts#pause` | wgl playtest for pause, manually switch tabs for background | `input.start` |
-| input.retry | Player retries after a hit or victory | New pattern clears score, warning and poses | `src/main.ts#begin` | wgl playtest | `input.start` |
+| input.start | Player taps Run | Round starts with centered player and zero score | `src/main.ts#begin` | naiveit playtest | `input.retry` shares begin |
+| input.steer | Player taps or drags | Character moves toward the selected lane | `src/main.ts#steer` | naiveit playtest | `round.dodge` uses actual position |
+| input.pause | Player pauses or leaves the page | Time stops until Resume | `src/main.ts#pause` | naiveit playtest for pause, manually switch tabs for background | `input.start` |
+| input.retry | Player retries after a hit or victory | New pattern clears score, warning and poses | `src/main.ts#begin` | naiveit playtest | `input.start` |
 | round.dodge | Player leaves the marked lane before impact | Dodge scores once, contact ends the run | `src/rules.ts#advance` | `tests/check.mjs` | `art.warning` shows the locked lane |
-| round.win | Player survives the countdown | Victory freezes the score and offers another round | `src/rules.ts#advance` | `tests/check.mjs`, wgl playtest | `input.retry` |
-| art.warning | Player watches the attack | Marked lane and ring show where and when to move | `src/art.ts#drawWorld` | Inspect wgl playtest warning screenshot | `round.dodge` |
+| round.win | Player survives the countdown | Victory freezes the score and offers another round | `src/rules.ts#advance` | `tests/check.mjs`, naiveit playtest | `input.retry` |
+| art.warning | Player watches the attack | Marked lane and ring show where and when to move | `src/art.ts#drawWorld` | Inspect naiveit playtest warning screenshot | `round.dodge` |
 | art.canvas | Player runs in 2D | Default or imported sprite moves on the board | `src/art.ts#drawRabbit` | Inspect ready and warning screenshots | `input.steer` |
-| art.scene | Player runs in 3D | Gaze holds on the marked lane. A miss recoils, a hit squashes the runner and victory lifts them. GLBs play an available clip | `src/scene.ts#createScene` | Compare wgl playtest locked, miss, recoil, lost, won and reset with a rigid and animated GLB | `input.steer` |
+| art.scene | Player runs in 3D | Gaze holds on the marked lane. A miss recoils, a hit squashes the runner and victory lifts them. GLBs play an available clip | `src/scene.ts#createScene` | Compare naiveit playtest locked, miss, recoil, lost, won and reset with a rigid and animated GLB | `input.steer` |

@@ -24,6 +24,8 @@ const scenes = [
 
 function checkAssets(folder: string, models: readonly string[]) {
   const required = ['index.html', ...models.map((id) => 'models/' + id + '.glb')]
+  const studio = basename(folder) === 'studio'
+  if (studio) required.push('LICENSE.sculta-3d.txt')
   if (basename(folder) === 'episode') required.push('fonts/ja.woff2', 'fonts/zh-Hant.woff2', 'fonts/OFL.txt')
   if (basename(folder) === 'show') required.push('audio/borrowed-light.mp3')
   // Check Vite's hashed entry points, lazy chunks and Studio's reference image.
@@ -32,13 +34,14 @@ function checkAssets(folder: string, models: readonly string[]) {
     const stat = lstatSync(path)
     if (stat.isDirectory()) continue
     const asset = /^assets\/[\w-]+\.(js|css|png)$/.test(file)
-    if (!stat.isFile() || !stat.size || (!asset && !required.includes(file))) {
+    const compiler = studio && /^assets\/sculta-[\w-]+\.wasm$/.test(file)
+    if (!stat.isFile() || !stat.size || (!asset && !compiler && !required.includes(file))) {
       throw Error('Unsupported or empty site asset: ' + path)
     }
     if (file.endsWith('.html') || file.endsWith('.js')) {
       const text = readFileSync(path, 'utf8')
       for (const [, name] of text.matchAll(
-        /(?:src=|href=|import\(|new URL\()["'`](?:\.\/)?(?:assets\/)?([\w-]+-[\w-]+\.(?:js|css|png))["'`]/g,
+        /(?:src=|href=|import\(|new URL\()["'`](?:\.\/)?(?:assets\/)?([\w-]+-[\w-]+\.(?:js|css|png|wasm))["'`]/g,
       ))
         required.push('assets/' + name)
     }

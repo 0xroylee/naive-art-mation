@@ -52,8 +52,8 @@ export default async function ({ page, input, shot }: Scenario) {
   await shot('serve')
   assert(
     await page.evaluate(() => {
-      const story = (window as unknown as { wglStory: { render: (take: string, t: number) => string } })
-        .wglStory
+      const story = (window as unknown as { naiveitStory: { render: (take: string, t: number) => string } })
+        .naiveitStory
       const spill = story.render('mishap', 3890)
       const pour = story.render('serve', 850)
       return spill !== pour && spill === story.render('mishap', 3890) && pour === story.render('serve', 850)

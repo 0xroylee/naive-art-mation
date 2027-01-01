@@ -158,7 +158,7 @@ test('critique rejects a missing asset requested during the last sampled beat', 
     join(dist, 'index.html'),
     `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
     <script>
-      window.wglStory = {
+      window.naiveitStory = {
         beats: ['handoff'],
         inspect() {
           if (innerWidth === 320) void fetch('/missing-cup.png')
@@ -176,4 +176,24 @@ test('critique rejects a missing asset requested during the last sampled beat', 
   )
   const reports = join(dir, '.scratch/critique')
   assert(readdirSync(reports).every((folder) => !existsSync(join(reports, folder, 'result.json'))))
+})
+
+test('existing standalone story projects still build and expose critique beats', (t) => {
+  const dir = temp(t)
+  const manifest = JSON.stringify({ wgl: { project: 'story' }, scripts: { build: 'echo ready' } })
+  writeFileSync(join(dir, 'package.json'), manifest)
+  mkdirSync(join(dir, 'art'))
+  writeFileSync(join(dir, 'art/build.ts'), '')
+  mkdirSync(join(dir, 'dist'))
+  writeFileSync(
+    join(dir, 'dist/index.html'),
+    `<!doctype html><script>
+    if (location.search === '?wgl=critique') {
+      window.wglStory = { beats: ['tell'], inspect: () => ({ targets: [], masks: [] }) }
+    }
+  </script>`,
+  )
+  assert.equal(JSON.parse(run(dir, 'build')).directory, 'dist')
+  assert.equal(JSON.parse(run(dir, 'critique')).checkedBeats, 2)
+  assert.equal(readFileSync(join(dir, 'package.json'), 'utf8'), manifest)
 })

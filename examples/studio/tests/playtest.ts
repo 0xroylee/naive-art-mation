@@ -23,6 +23,29 @@ export default async function test({
   const pageUrl = new URL(page.url())
   await page.goto(pageUrl.origin + '/?actor=biped')
   await page.locator('#play:enabled').waitFor()
+  assert.equal(await page.locator('#carve').count(), 1)
+  await press('Carve')
+  await page.locator('#download-glb:enabled').waitFor({ timeout: 15000 })
+  const cap = await page.locator('canvas').screenshot()
+  // The editable cap source may already contain a previous high-end export.
+  const crown = (await page.inputValue('#crown')) === '135' ? 'Home' : 'End'
+  await page.locator('#brim').press('End')
+  await page.locator('#crown').press(crown)
+  await page.locator('#download-glb:enabled').waitFor()
+  assert.ok(!(await page.locator('canvas').screenshot()).equals(cap), 'Crown height changes the silhouette')
+  await shot('cap')
+  await press('Bow')
+  await shot('cap-bow')
+  for (const [button, extension] of [
+    ['Download GLB', 'glb'],
+    ['Save Sculta', 'sculta'],
+  ]) {
+    const [download] = await Promise.all([page.waitForEvent('download'), press(button)])
+    const bytes = await readFile((await download.path())!)
+    if (extension === 'glb') assert.equal(bytes.subarray(0, 4).toString(), 'glTF')
+    else assert.ok(bytes.toString().includes('def crownScale() = ' + (crown === 'Home' ? '0.85' : '1.35')))
+  }
+  await press('Cast')
   await press('Offer')
   await page.locator('#armScale').press('Home')
   await page.locator('#legScale').press('End')
