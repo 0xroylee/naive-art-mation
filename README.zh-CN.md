@@ -1,4 +1,6 @@
-# Naive Art Mation
+# Naiveit
+
+*Make a puppet, then naive it.*
 
 一个基于 Bun 的移动端竖屏 3D 木偶小游戏工具包与示例合集。可以生成独立的 Three.js 项目、通过局域网二维码在手机上试玩、用 Playwright 做构图与触控测试，或交由 Codex 和 Claude Code 协作修改。
 
@@ -28,8 +30,8 @@
 ### 克隆并安装依赖
 
 ```sh
-git clone https://github.com/0xroylee/naive-art-mation.git
-cd naive-art-mation
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
 bun install --frozen-lockfile
 ```
 
@@ -44,7 +46,7 @@ naivemation --help
 
 请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `naivemation init` 和 `naivemation create`。
 
-如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naive-art-mation/bin/naivemation`，或在仓库根目录运行 `bun run naivemation -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-naivemation)。
+如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naiveit/bin/naivemation`，或在仓库根目录运行 `bun run naivemation -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-naivemation)。
 
 ## 快速开始
 
@@ -68,9 +70,9 @@ naivemation create ../handoff &&
 
 ## 用智能体修改游戏
 
-`naivemation create` 会把 [naive-art-mation](skills/naive-art-mation/SKILL.md)、[web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `naivemation init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成仓库绝对路径并选择需要的技能。
+`naivemation create` 会把 [naiveit](skills/naiveit/SKILL.md)、[web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `naivemation init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naiveit`，换成仓库绝对路径并选择需要的技能。
 
-由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `naivemation`，或在提示中提供绝对路径 `/path/to/naive-art-mation/bin/naivemation`。技能只提供指引，执行仍依赖本地 CLI。
+由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `naivemation`，或在提示中提供绝对路径 `/path/to/naiveit/bin/naivemation`。技能只提供指引，执行仍依赖本地 CLI。
 
 停止预览，留在 `handoff` 目录，启动 `codex` 或 `claude`。使用 Codex 时在请求开头加上 `$web-game-lab`，使用 Claude Code 时加上 `/web-game-lab`。
 

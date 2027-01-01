@@ -143,7 +143,7 @@ test('init checks all skills before writing and preserves a custom character dir
 
 test('init preserves a customized performance guide without partial installation', (t) => {
   const root = temp(t)
-  const folder = join(root, '.claude/skills/naive-art-mation/references')
+  const folder = join(root, '.claude/skills/naiveit/references')
   mkdirSync(folder, { recursive: true })
   const guide = join(folder, 'performance.md')
   writeFileSync(guide, 'Custom gesture notes')
@@ -155,7 +155,7 @@ test('init preserves a customized performance guide without partial installation
 
 function verifyCharacterSkill(root) {
   for (const file of ['SKILL.md', 'references/workshop.md', 'references/performance.md']) {
-    const path = join('skills/naive-art-mation', file)
+    const path = join('skills/naiveit', file)
     for (const client of ['.agents', '.claude']) {
       assert.equal(readFileSync(join(root, client, path), 'utf8'), readFileSync(path, 'utf8'))
     }

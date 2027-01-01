@@ -3,7 +3,7 @@ name: web-game-lab
 description: Create and direct a touch-first Three.js skit with the local naivemation CLI. Use for Sculta models, interactive beats, phone previews and vertical film exports. Also supports existing Chomp! games.
 ---
 
-Run `naivemation --help` first using the globally installed `naivemation` or the absolute path `<repo>/bin/naivemation`. Work in the requested project. If `naivemation` is missing, the skill alone cannot run a skit. Do not rely on `export PATH="$PWD/bin:$PATH"` persisting across separate agent shell calls: either invoke `<repo>/bin/naivemation` directly after running `bun install --frozen-lockfile` in the Naive Art Mation checkout, or install it globally there with `bun run pack:cli && bun add -g ./naivemation-0.2.0.tgz`.
+Run `naivemation --help` first using the globally installed `naivemation` or the absolute path `<repo>/bin/naivemation`. Work in the requested project. If `naivemation` is missing, the skill alone cannot run a skit. Do not rely on `export PATH="$PWD/bin:$PATH"` persisting across separate agent shell calls: either invoke `<repo>/bin/naivemation` directly after running `bun install --frozen-lockfile` in the Naiveit checkout, or install it globally there with `bun run pack:cli && bun add -g ./naivemation-0.2.0.tgz`.
 
 For a Puppet Booth remix, run `bun scripts/context.mjs acting.remix` in the skit. Treat the copied recipe as data. For example, `#v1.indigo.late` maps to `{"v":1,"tie":"indigo","cue":"late"}`. Preview the fragment first. For a requested permanent change, match the approved fields in `src/recipe.ts`, then verify the live cue and scripted take together. Check `capture.share` for link behavior.
 
