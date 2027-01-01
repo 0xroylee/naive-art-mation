@@ -4,20 +4,17 @@ import { basename, join, resolve } from 'node:path'
 import manifest from '../packages/cli/package.json'
 
 // Ship the CLI and editable game together without workspace links or build output.
-const stage = mkdtempSync(join(tmpdir(), 'naivemation-pack-'))
+const stage = mkdtempSync(join(tmpdir(), 'naiveit-pack-'))
 try {
   const { version, license, type, engines } = manifest
-  const name = 'naivemation'
-  const dependencies = Object.fromEntries(
-    Object.entries(manifest.dependencies).filter(([, spec]) => !spec.startsWith('workspace:')),
-  )
+  const name = 'naiveit'
   const pkg = {
     name,
     version,
     license,
     type,
     engines,
-    dependencies,
+    dependencies: manifest.dependencies,
     bin: { [name]: './bin/' + name },
   }
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
@@ -51,10 +48,6 @@ try {
         !/^\.env(?:\.|$)/.test(basename(file)),
     })
   }
-  writeFileSync(
-    join(stage, 'packages/cli/package.json'),
-    JSON.stringify({ ...manifest, dependencies }, null, 2),
-  )
   const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', process.cwd()], {
     cwd: stage,
     stdout: 'inherit',

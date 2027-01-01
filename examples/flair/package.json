@@ -1,8 +1,8 @@
 {
-  "name": "naivemation-flair",
+  "name": "naiveit-flair",
   "private": true,
   "type": "module",
-  "naivemation": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

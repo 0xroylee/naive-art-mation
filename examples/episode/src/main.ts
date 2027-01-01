@@ -171,10 +171,10 @@ async function run() {
     )
   }
 
-  const mode = new URLSearchParams(location.search).get('naivemation')
+  const mode = new URLSearchParams(location.search).get('naiveit')
   if (mode === 'critique' || mode === 'film') {
     Object.assign(window, {
-      naivemationStory: {
+      naiveitStory: {
         beats: takes.map(({ id }) => id),
         takes: takes.map(({ id, durationMs }) => ({ id, durationMs })),
         inspect(id: string) {

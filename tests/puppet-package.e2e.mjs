@@ -11,9 +11,9 @@ import { json, temp } from './helpers.mjs'
 async function editInStudio(t) {
   const tools = temp(t)
   const project = temp(t)
-  const archive = resolve('naivemation-' + json('packages/cli/package.json').version + '.tgz')
+  const archive = resolve('naiveit-' + json('packages/cli/package.json').version + '.tgz')
   execFileSync('npm', ['install', '--no-fund', '--no-audit', '--prefer-offline', archive], { cwd: tools })
-  const bin = join(tools, 'node_modules/.bin/naivemation')
+  const bin = join(tools, 'node_modules/.bin/naiveit')
   execFileSync(bin, ['character', 'create', 'postie', '--base', 'courier'], { cwd: project, stdio: 'pipe' })
   const cwd = join(project, 'postie')
   const server = spawn(bin, ['dev', '--port', '0'], { cwd, stdio: ['ignore', 'pipe', 'inherit'] })

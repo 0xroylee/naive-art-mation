@@ -17,13 +17,13 @@ These are adjustable bipeds. Other catalog entries such as the dog and skinned i
 ## Shape and finish
 
 1. Save permanent choices in `src/recipe.json`. Keep the ID and default actor intact. The head, shoulder, arm and leg scale fields each accept 0.9 through 1.1. Use existing head, hair and outfit IDs and the cap, satchel and parcel flags. Keep invented traits in the brief until modeled.
-2. Run `naivemation character inspect ID`. Judge head size, shoulder span, wrist reach and leg length together. For a lean figure, adjust shoulder spacing and leg length first. A uniform stretch also distorts the face and props.
+2. Run `naiveit character inspect ID`. Judge head size, shoulder span, wrist reach and leg length together. For a lean figure, adjust shoulder spacing and leg length first. A uniform stretch also distorts the face and props.
 3. For a missing detail, edit the matching Sculta source in the project. Keep named pivots, socket names and attachment points. Follow the existing contours for a tapered coat, rounded cheeks and raised brows. Reserve relief for details visible in silhouette. Rebuild through the project's art script.
 4. Preserve the painted grain in `src/paint.ts`. Start with muted teal #497C76, ivory #DECBA5, charcoal #252729, ochre #B18A43 and sparing oxide red #8B3930. Keep highlights broad on matte wood. Check the same figure under neutral lighting before changing pigment.
 
 ## Fit another head
 
-For a bartender, run `naivemation character create barman --base attendant` from the parent folder. In `barman/src/recipe.json`, set `"head": "bartender-face"` and `"cap": true`. Enter `barman` and run `naivemation character inspect barman`. Check that the eyes track the same point after switching heads and the cap clears the brow.
+For a bartender, run `naiveit character create barman --base attendant` from the parent folder. In `barman/src/recipe.json`, set `"head": "bartender-face"` and `"cap": true`. Enter `barman` and run `naiveit character inspect barman`. Check that the eyes track the same point after switching heads and the cap clears the brow.
 
 For a new carving, study `art/bartender-face.sculta`. Bind `fitHead(driverHead, template, originals, map)` from `src/head.ts` once at rest. Supply a dedicated portrait instance. List only the parts it replaces in `originals`, leaving the cap mount out. Studio controls visibility in its wardrobe, so it passes an empty list.
 
@@ -33,4 +33,4 @@ Pose the hidden driver first on every seek. Call the returned function with `(ac
 
 ## Review one sheet
 
-Run `naivemation character sheet ID` and open the returned PNG beside the lineup. Use `naivemation character compare ID` when a side-by-side comparison helps. Check the profile, limb lengths, cuffs, grip, feet and expression. Fix the most visible mismatch first. Regenerate after a correction. Honor an explicit request for user approval before proceeding to motion.
+Run `naiveit character sheet ID` and open the returned PNG beside the lineup. Use `naiveit character compare ID` when a side-by-side comparison helps. Check the profile, limb lengths, cuffs, grip, feet and expression. Fix the most visible mismatch first. Regenerate after a correction. Honor an explicit request for user approval before proceeding to motion.

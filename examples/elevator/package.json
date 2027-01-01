@@ -1,8 +1,8 @@
 {
-  "name": "naivemation-elevator",
+  "name": "naiveit-elevator",
   "private": true,
   "type": "module",
-  "naivemation": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

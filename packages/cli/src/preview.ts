@@ -12,9 +12,9 @@ async function lanAddress() {
     .filter((ip) => !ip.internal && ip.family === 'IPv4')
     .map((ip) => ip.address)
   if (!addresses.length) throw Error('No active LAN IPv4 address. Connect to Wi-Fi or omit --lan.')
-  const host = process.env.NAIVEMATION_HOST ?? process.env.WGL_HOST
+  const host = process.env.NAIVEIT_HOST ?? process.env.WGL_HOST
   if (host) {
-    if (!addresses.includes(host)) throw Error('NAIVEMATION_HOST must be a local IPv4 address.')
+    if (!addresses.includes(host)) throw Error('NAIVEIT_HOST must be a local IPv4 address.')
     return host
   }
   // A UDP connect chooses the default route without sending a datagram.

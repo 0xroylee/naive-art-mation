@@ -158,7 +158,7 @@ test('critique rejects a missing asset requested during the last sampled beat', 
     join(dist, 'index.html'),
     `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
     <script>
-      window.naivemationStory = {
+      window.naiveitStory = {
         beats: ['handoff'],
         inspect() {
           if (innerWidth === 320) void fetch('/missing-cup.png')

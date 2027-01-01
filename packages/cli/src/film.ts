@@ -15,8 +15,7 @@ const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
 async function* capture(page: Page, take: string, count: number) {
   for (let frame = 0; frame < count; frame++) {
     const image = await page.evaluate(
-      ({ id, timeMs }) =>
-        (window as unknown as { naivemationStory: Story }).naivemationStory.render(id, timeMs),
+      ({ id, timeMs }) => (window as unknown as { naiveitStory: Story }).naiveitStory.render(id, timeMs),
       { id: take, timeMs: (frame * 1000) / fps },
     )
     if (typeof image !== 'string' || !image.startsWith(pngPrefix)) {
@@ -109,14 +108,11 @@ export async function film(options: { take?: string; out?: string; audio?: strin
     throw Error(`Audio must be an existing local file: ${audio}`)
   }
   const ffmpeg = Bun.which('ffmpeg')
-  if (!ffmpeg)
-    throw Error('FFmpeg is required for naivemation film. Install it and make sure ffmpeg is on PATH.')
+  if (!ffmpeg) throw Error('FFmpeg is required for naiveit film. Install it and make sure ffmpeg is on PATH.')
 
   runBun(['run', 'build'])
   return runStory('film', 'film', async (page, assertHealthy) => {
-    const takes = await page.evaluate(
-      () => (window as unknown as { naivemationStory: Story }).naivemationStory.takes,
-    )
+    const takes = await page.evaluate(() => (window as unknown as { naiveitStory: Story }).naiveitStory.takes)
     if (!Array.isArray(takes) || !takes.length) throw Error('This story defines no film takes.')
     const take = options.take === undefined ? takes[0] : takes.find(({ id }) => id === options.take)
     if (!take)
@@ -132,7 +128,7 @@ export async function film(options: { take?: string; out?: string; audio?: strin
     const path = output ?? resolve('.scratch', 'film', String(Date.now()), `${name}.mp4`)
     checkOutput(path)
     mkdirSync(dirname(path), { recursive: true })
-    const temporary = mkdtempSync(join(dirname(path), '.naivemation-film-'))
+    const temporary = mkdtempSync(join(dirname(path), '.naiveit-film-'))
     try {
       const encoded = join(temporary, 'film.mp4')
       await encode(ffmpeg, encoded, page, take.id, frames, audio)

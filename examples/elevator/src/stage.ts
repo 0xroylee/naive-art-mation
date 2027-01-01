@@ -48,7 +48,7 @@ export async function stage(canvas: HTMLCanvasElement) {
     }),
   )
   const params = new URLSearchParams(location.search)
-  const lineup = params.has('lineup') && !params.has('naivemation')
+  const lineup = params.has('lineup') && !params.has('naiveit')
   const lady = bindRider(rider)
   const man = bindKen(ken)
   const pup = bindDog(dog, {

@@ -1,31 +1,31 @@
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
-const help = `Naivemation • run naivemation inside your game after creation
+const help = `Naiveit • run naiveit inside your game after creation
 
-  naivemation init                              Install local Codex and Claude Code skills
-  naivemation create <directory> [--scene skit|flair] [--2d|--3d] [--no-install]
-                                                Start The Handoff (default), The Flair Booth, or Chomp! with --2d or --3d
-  naivemation asset inspect <file>              Read image or GLB metadata
-  naivemation asset import <file>               Set the active character
-  naivemation cast list                         List the character library
-  naivemation parts list                        List construction parts
-  naivemation character create <id> [--base courier|clerk|attendant] [--no-install]
-                                                Copy the studio with an editable character
-  naivemation character inspect <id>            Read the character recipe and proportions
-  naivemation character check <id>              Run the studio's character checks
-  naivemation character sheet <id>              Export the character sheet PNG
-  naivemation character compare <id>            Export the reference comparison PNG
-  naivemation model <source.sculta> [--out file.glb]
-  naivemation sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
-  naivemation dev [--lan] [--port 5173]         Serve preview and optional phone QR
-  naivemation check                             Run project checks
-  naivemation browsers                          Install Chromium and WebKit for Playwright
-  naivemation playtest                          Test both browsers at phone sizes
-  naivemation critique [--beat id] [--fail-on-findings]
-                                                Check story framing at both phone sizes
-  naivemation film [--take id] [--out file.mp4] [--audio file]
-                                                Export a 1080x1920 story take via FFmpeg
-  naivemation build                             Create a portable dist directory
+  naiveit init                              Install local Codex and Claude Code skills
+  naiveit create <directory> [--scene skit|flair] [--2d|--3d] [--no-install]
+                                            Start The Handoff (default), The Flair Booth, or Chomp! with --2d or --3d
+  naiveit asset inspect <file>              Read image or GLB metadata
+  naiveit asset import <file>               Set the active character
+  naiveit cast list                         List the character library
+  naiveit parts list                        List construction parts
+  naiveit character create <id> [--base courier|clerk|attendant] [--no-install]
+                                            Copy the studio with an editable character
+  naiveit character inspect <id>            Read the character recipe and proportions
+  naiveit character check <id>              Run the studio's character checks
+  naiveit character sheet <id>              Export the character sheet PNG
+  naiveit character compare <id>            Export the reference comparison PNG
+  naiveit model <source.sculta> [--out file.glb]
+  naiveit sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
+  naiveit dev [--lan] [--port 5173]         Serve preview and optional phone QR
+  naiveit check                             Run project checks
+  naiveit browsers                          Install Chromium and WebKit for Playwright
+  naiveit playtest                          Test both browsers at phone sizes
+  naiveit critique [--beat id] [--fail-on-findings]
+                                            Check story framing at both phone sizes
+  naiveit film [--take id] [--out file.mp4] [--audio file]
+                                            Export a 1080x1920 story take via FFmpeg
+  naiveit build                             Create a portable dist directory
 
 Commands print JSON results to stdout. Use --help to see this guide.`
 
@@ -117,12 +117,12 @@ async function main() {
   if (verb === 'film' && !args.length)
     return (await import('./film.ts')).film({ take: v.take, out: v.out, audio: v.audio })
   if (args.length || !['check', 'build', 'dev', 'playtest'].includes(verb))
-    throw Error('Invalid command or arguments. Run naivemation --help.')
+    throw Error('Invalid command or arguments. Run naiveit --help.')
   if (verb === 'playtest') return (await import('./playtest.ts')).playtest()
   const game = project()
   if (verb === 'check') {
     if (game.kind === 'story' && !game.hasCheck) {
-      throw Error('This project has no check script. Use naivemation playtest and naivemation critique.')
+      throw Error('This project has no check script. Use naiveit playtest and naiveit critique.')
     }
     const command = game.kind === 'story' ? ['run', 'check'] : ['tests/check.mjs']
     execFileSync(process.execPath, command, { stdio: 'inherit' })
@@ -154,7 +154,7 @@ if (!Bun.argv[2] || (Bun.argv.length === 3 && ['--help', '-h'].includes(Bun.argv
         if (result !== undefined) console.log(JSON.stringify(result, null, 2))
       },
       onFailure: (error) => {
-        console.error('naivemation:', error.message)
+        console.error('naiveit:', error.message)
         process.exitCode = 1
       },
     }),

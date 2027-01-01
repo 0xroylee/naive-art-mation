@@ -10,4 +10,4 @@ Compare `first-lock` (follow the first warning then keep a steady rhythm), `alte
 
 Edit src/rules.ts for timing and collision, src/art.ts for Canvas art, src/scene.ts for the Three.js scene and src/style.css for the interface. Update the rule checks and on-screen labels when intentionally changing the game. Keep private source images out of public/.
 
-Run `bun run check` for simulation and `bun run build` to export dist/ for static HTTP hosting. Web Game Lab adds `naivemation asset import`, `naivemation playtest` and `naivemation dev --lan` from this directory.
+Run `bun run check` for simulation and `bun run build` to export dist/ for static HTTP hosting. Web Game Lab adds `naiveit asset import`, `naiveit playtest` and `naiveit dev --lan` from this directory.

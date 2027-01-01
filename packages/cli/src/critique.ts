@@ -109,7 +109,7 @@ export async function critique({ beat, failOnFindings }: { beat?: string; failOn
         const viewport = page.viewportSize()
         if (!viewport) throw Error('Critique needs a fixed viewport.')
         const available = await page.evaluate(
-          () => (window as unknown as { naivemationStory: Story }).naivemationStory.beats,
+          () => (window as unknown as { naiveitStory: Story }).naiveitStory.beats,
         )
         if (beat !== undefined && !available.includes(beat)) {
           throw Error(`Unknown story beat "${beat}". Available beats: ${available.join(', ')}`)
@@ -117,8 +117,7 @@ export async function critique({ beat, failOnFindings }: { beat?: string; failOn
         const beats = []
         for (const [index, name] of (beat === undefined ? available : [beat]).entries()) {
           const inspection = await page.evaluate(
-            (sampleBeat) =>
-              (window as unknown as { naivemationStory: Story }).naivemationStory.inspect(sampleBeat),
+            (sampleBeat) => (window as unknown as { naiveitStory: Story }).naiveitStory.inspect(sampleBeat),
             name,
           )
           const findings = findVisualFindings(inspection, viewport)
