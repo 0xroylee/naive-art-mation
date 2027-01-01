@@ -1,4 +1,13 @@
-export const beats = { tell: 1100, handoff: 1650, spill: 380 } as const
+import { defaultRecipe, type Recipe } from './recipe'
+
+const offsets = { early: -250, normal: 0, late: 250 }
+
+export function beatsFor(recipe: Recipe) {
+  const offset = offsets[recipe.cue]
+  return { tell: 1100 + offset, handoff: 1650 + offset, spill: 380 }
+}
+
+export const beats = beatsFor(defaultRecipe)
 
 type Take = { at: number; kind: 'handoff' | 'spill' }
 type Key = readonly [ms: number, value: number]
@@ -14,27 +23,29 @@ function track(time: number, keys: readonly Key[]) {
   return keys[keys.length - 1][1]
 }
 
-export function pass(at: number): Take {
-  return { at, kind: at >= beats.handoff ? 'handoff' : 'spill' }
+export function pass(at: number, recipe = defaultRecipe): Take {
+  return { at, kind: at >= beatsFor(recipe).handoff ? 'handoff' : 'spill' }
 }
 
-export function sample(time: number, take: Take | null) {
+export function sample(time: number, take: Take | null, recipe = defaultRecipe) {
+  const timing = beatsFor(recipe)
   const reaction = take ? Math.max(0, time - take.at) : 0
   const early = take?.kind === 'spill'
   const late = take?.kind === 'handoff'
   const lead = early ? Math.min(time, take.at) : time
   return {
+    tie: recipe.tie,
     gaze: track(lead, [
-      [beats.tell, 0],
-      [beats.tell + 180, 1],
+      [timing.tell, 0],
+      [timing.tell + 180, 1],
     ]),
     head: track(lead, [
-      [beats.tell + 200, 0],
-      [beats.handoff, 1],
+      [timing.tell + 200, 0],
+      [timing.handoff, 1],
     ]),
     shoulder: track(lead, [
-      [beats.tell + 280, 0],
-      [beats.handoff, 1],
+      [timing.tell + 280, 0],
+      [timing.handoff, 1],
     ]),
     grip: late
       ? track(reaction, [
@@ -52,11 +63,11 @@ export function sample(time: number, take: Take | null) {
     spill: early
       ? track(reaction, [
           [0, 0],
-          [beats.spill, 1],
+          [timing.spill, 1],
         ])
       : 0,
     blink: early && reaction >= 95 && reaction < 200,
-    wet: early && reaction >= beats.spill,
+    wet: early && reaction >= timing.spill,
     finished: Boolean(take && reaction >= 620),
   }
 }

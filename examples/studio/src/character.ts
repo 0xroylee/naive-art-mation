@@ -1,4 +1,4 @@
-import { Group, Mesh, type MeshStandardMaterial, type Object3D } from 'three'
+import { Group, Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindBiped, type Action } from './biped'
 import { paintCast } from './paint'
@@ -95,19 +95,13 @@ function fitPart(source: Object3D, rig: Object3D, coat?: Group) {
 
 export async function loadBiped() {
   const loader = new GLTFLoader()
-  const materials = new Map<MeshStandardMaterial, MeshStandardMaterial['map']>()
+  const finishes: ReturnType<typeof paintCast>[] = []
   const [model, cap, satchel, parcel, face, hair, uniform] = await Promise.all(
     ['courier', ...extras, 'attendant-face', 'swept-back', 'station-uniform'].map(async (id) => {
       const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + id + '.glb')
-      paintCast(scene)
+      finishes.push(paintCast(scene))
       scene.traverse((node) => {
-        if (!(node instanceof Mesh)) return
-        if (node.name.startsWith('marker')) {
-          node.visible = false
-          return
-        }
-        node.castShadow = node.receiveShadow = true
-        materials.set(node.material, node.material.map)
+        if (node instanceof Mesh && node.name.startsWith('marker')) node.visible = false
       })
       return scene
     }),
@@ -129,15 +123,8 @@ export async function loadBiped() {
     outfit: { id: 'station-uniform', meshes: fitPart(uniform, model, coat) },
   }
   const selected: Partial<Record<Slot, string>> = {}
-  let painted = true
   function pose(time: number, action: Action, settings: Recipe, gaze = 0, skeleton = false, grain = true) {
-    if (painted !== grain) {
-      painted = grain
-      for (const [material, map] of materials) {
-        material.map = material.bumpMap = grain ? map : null
-        material.needsUpdate = true
-      }
-    }
+    for (const finish of finishes) finish(grain)
     for (const slot of slots) {
       if (selected[slot] === settings[slot]) continue
       selected[slot] = settings[slot]

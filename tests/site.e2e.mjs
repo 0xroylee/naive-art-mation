@@ -1,0 +1,180 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { cpSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { chromium, webkit } from 'playwright'
+import { findVisualFindings } from '../packages/cli/src/critique.ts'
+import { assembleSite } from '../scripts/site.ts'
+import { temp } from './helpers.mjs'
+import { reviewCast } from './cast-review.mjs'
+
+test('failed staging leaves the last bundle intact', (t) => {
+  const root = temp(t)
+  const source = join(root, 'examples/skit/dist')
+  cpSync('examples/skit/dist', source, { recursive: true })
+  unlinkSync(join(source, 'models/cup.glb'))
+  mkdirSync(join(root, 'dist'))
+  const previous = join(root, 'dist/index.html')
+  writeFileSync(previous, 'previous release')
+  assert.throws(() => assembleSite(root), /Missing site asset: .*cup\.glb/)
+  assert.equal(readFileSync(previous, 'utf8'), 'previous release')
+})
+
+const ready = () => document.querySelector('#skit')?.dataset.phase === 'idle'
+
+async function visit(page, url, condition) {
+  const deadline = Date.now() + 15000
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 })
+  await page.waitForFunction(condition, null, { timeout: Math.max(1, deadline - Date.now()) })
+}
+
+async function checkClipboard(page) {
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (text) => {
+          window.copied = text
+        },
+      },
+    })
+  })
+  await page.click('#copy-recipe')
+  assert.deepEqual(JSON.parse(await page.evaluate(() => window.copied)), { v: 1, tie: 'indigo', cue: 'late' })
+  assert.match(await page.textContent('#feedback'), /copied/i)
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () =>
+      new Promise((resolve) => {
+        window.finishCopy = resolve
+      })
+  })
+  await page.click('#copy-link')
+  assert.ok(await page.isDisabled('#copy-recipe'))
+  await page.selectOption('#cue', 'early')
+  await page.evaluate(() => window.finishCopy())
+  await page.waitForSelector('#copy-link:enabled')
+  assert.equal(await page.textContent('#feedback'), '')
+  // Let a second request time out. The visible value must belong to the latest draft.
+  await page.click('#copy-recipe')
+  await page.waitForSelector('#manual')
+  assert.deepEqual(JSON.parse(await page.inputValue('#manual')), { v: 1, tie: 'indigo', cue: 'early' })
+  await page.selectOption('#cue', 'late')
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))
+  })
+  await page.click('#copy-link')
+  await page.waitForSelector('#manual')
+  return page.inputValue('#manual')
+}
+
+async function verifyTools(page, base) {
+  for (const [cue, duration] of [
+    ['early', 2650],
+    ['normal', 2900],
+    ['late', 3150],
+  ]) {
+    for (const tie of ['vermilion', 'indigo']) {
+      const hash = '#v1.' + tie + '.' + cue
+      await visit(page, base + '?wgl=critique' + hash, () => !!window.wglStory)
+      const frames = await page.evaluate(() =>
+        ['tell', 'spill', 'handoff'].map((id) => window.wglStory.inspect(id)),
+      )
+      for (const frame of frames) assert.deepEqual(findVisualFindings(frame, page.viewportSize()), [])
+      assert.ok(frames[1].masks.some((m) => m.id === 'remix'))
+      await visit(page, base + '?wgl=film' + hash, () => !!window.wglStory)
+      const take = await page.evaluate(() => {
+        const { takes, render } = window.wglStory
+        return { takes, png: render('spill', 940).startsWith('data:image/png;base64,') }
+      })
+      assert.equal(take.png, true)
+      assert.deepEqual(take.takes, [
+        { id: 'handoff', durationMs: duration },
+        { id: 'spill', durationMs: 1550 },
+      ])
+    }
+  }
+}
+
+for (const [engine, width, height, prefix] of [
+  [chromium, 390, 844, '/preview/'],
+  [webkit, 320, 568, '/'],
+]) {
+  test('static arcade at ' + prefix + ' in ' + engine.name(), { timeout: 180000 }, async (t) => {
+    const server = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      async fetch(request) {
+        const { pathname } = new URL(request.url)
+        if (pathname.startsWith(prefix)) {
+          const file = Bun.file(
+            'dist/' + pathname.slice(prefix.length) + (pathname.endsWith('/') ? 'index.html' : ''),
+          )
+          if (await file.exists()) return new Response(file)
+        }
+        return new Response(null, { status: 404 })
+      },
+    })
+    t.after(() => server.stop(true))
+    const base = server.url.origin + prefix
+    const skit = base + 'skit/'
+    const touch = engine === chromium
+    const browser = await engine.launch(touch ? { args: ['--enable-unsafe-swiftshader'] } : {})
+    t.after(() => browser.close())
+    const errors = []
+    const options = { viewport: { width, height }, hasTouch: touch, isMobile: touch }
+    const page = await browser.newPage(options)
+    page.setDefaultTimeout(5000)
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.url())
+    })
+    const requests = []
+    page.on('request', (r) => requests.push(r.url()))
+    const hash = '#v1.indigo.late'
+    await visit(page, base + hash, ready)
+    assert.equal(page.url(), skit + hash)
+    await visit(page, skit + '?ignored=yes' + hash, ready)
+    await page.click('#play')
+    await page.click('#play')
+    await page.click('#remix')
+    assert.equal(await page.inputValue('#tie'), 'indigo')
+    assert.equal(await page.inputValue('#cue'), 'late')
+    const link = await checkClipboard(page)
+    assert.equal(link, skit + hash)
+    const recipient = await browser.newPage(options)
+    await visit(recipient, link, ready)
+    await recipient.reload({ timeout: 15000 })
+    await recipient.waitForFunction(ready)
+    await recipient.close()
+    assert.ok(
+      await page
+        .locator('#editor')
+        .evaluate((el) => el.contains(document.activeElement) && el.scrollWidth <= el.clientWidth),
+    )
+    assert.equal(requests.filter((url) => /\/(studio|elevator|episode|show)\//.test(url)).length, 0)
+    const links = await page.locator('#arcade a').evaluateAll((anchors) => anchors.map((a) => a.href))
+    const routes = ['studio', 'elevator', 'episode', 'show']
+    assert.deepEqual(
+      links,
+      routes.map((id) => base + id + '/'),
+    )
+    for (const url of links) {
+      await visit(
+        page,
+        url,
+        () =>
+          document.querySelector('#loading')?.hidden ||
+          ['idle', 'choice'].includes(document.querySelector('main')?.dataset.phase),
+      )
+    }
+    await verifyTools(page, skit)
+    if (engine === chromium) await reviewCast(browser, base)
+    await visit(page, skit + '#invalid', ready)
+    assert.ok(await page.isVisible('#notice'))
+    assert.deepEqual(errors, [])
+    await page.route('**/models/clerk.glb', (route) => route.fulfill({ status: 404 }))
+    await visit(page, skit + '?missing', () => document.querySelector('#skit')?.dataset.phase === 'error')
+    assert.deepEqual(errors, [skit + 'models/clerk.glb'])
+    assert.ok(await page.isDisabled('#play'))
+    assert.ok((await page.isHidden('#remix')) && (await page.isHidden('#save')))
+  })
+}

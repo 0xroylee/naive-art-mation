@@ -8,6 +8,17 @@ From this folder, run `bun install --no-save` and `bun run dev`. Run `bun run bu
 
 With the Web Game Lab CLI on your PATH, use `wgl browsers` to install the test browsers and `wgl playtest` to replay both endings and retry. The skit runs at 390 × 844 in Chromium with touch and 320 × 568 in WebKit with pointer input. Captures and browser results go in `.scratch/playtest/`.
 
+## Remix a round
+
+Open **Remix** after either ending. Change the tie and cue, then choose **Play remix**. Close the editor instead to keep the original ending and its still. Retry keeps the current round’s settings.
+
+- **Copy link** gives a friend the same challenge with a fresh choice. Both players need access to the same server. A local Wi-Fi preview lasts until you stop it.
+- **Copy recipe** gives you data such as `{"v":1,"tie":"indigo","cue":"late"}`. The equivalent link ends in `#v1.indigo.late`. If clipboard access fails, select the text and copy it manually.
+
+For a local variant, set the `tie` and `cue` fields of `defaultRecipe` in [src/recipe.ts](src/recipe.ts) to the copied values. Run `bun run build` and open the served page without a fragment. Choose `vermilion` or `indigo`. The `early`, `normal` and `late` cues move the first safe pass to 1,400, 1,650 and 1,900 ms respectively. The tea stain stays brown.
+
+Run `bun scripts/context.mjs acting.remix` or `bun scripts/context.mjs capture.share` to find the relevant source and checks.
+
 ## Check framing and export a take
 
 Run `wgl critique` to check `tell`, `handoff`, and `spill`. Add `--beat tell` for one pose or `--fail-on-findings` to reject clipping or UI and thumb overlap. Reports go in `.scratch/critique/` with annotated frames for findings.
@@ -26,6 +37,6 @@ For a focused edit, run `bun scripts/context.mjs acting.tell` to find the author
 
 ## Carved folk-art style
 
-The starter includes the editable clerk and cup in `art/`. The clerk uses tapered lofts for the jacket and jaw, flattened volumes for the cheeks and eyes, and carved relief for the brows and moustache. Keep the painted finish matte and give the silhouette one clear gesture before adding detail. Cedar green, warm cream, and an oxide-red tie carry the look under the stage light.
+The starter includes the editable clerk and cup in `art/`. The accounts clerk keeps his long jaw, raised brows, side part and navy suit from The Last Elevator. His watch hand now grips the cup. Use `src/paint.ts` on the resting meshes before binding the joints. The teapot, caddies, moon window and lights live in `src/counter.ts`. Keep a clear gap around the head and the raised cup.
 
 Play the gag straight. The pupils lead the head and shoulder. A fast closed-lid swap marks the flinch, and a wet-tie swap leaves evidence of the spill. When editing a sculpt, preserve its named parts and place each joint at the shoulder, wrist, or contact point that actually moves. Check the eyes and cup at 320 px with sound off.

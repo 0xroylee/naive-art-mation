@@ -44,12 +44,6 @@ export async function stage(canvas: HTMLCanvasElement) {
     ['rider', 'ken', 'dog', 'guard', 'clerk'].map(async (name) => {
       const { scene: model } = await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + name + '.glb')
       paintCast(model)
-      model.traverse((node) => {
-        if (node instanceof Mesh) {
-          node.castShadow = true
-          node.receiveShadow = true
-        }
-      })
       return model
     }),
   )

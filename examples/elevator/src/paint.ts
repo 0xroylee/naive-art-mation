@@ -82,13 +82,16 @@ let gesso: DataTexture
 // Sculta vertices are in metres. Bake UVs before posing so the paint follows each joint.
 export function paintCast(model: Object3D) {
   gesso ??= brushedGesso()
+  const materials = new Set<MeshStandardMaterial>()
   const random = noise(935)
   const a = new Vector3()
   const b = new Vector3()
   const c = new Vector3()
   model.traverse((mesh) => {
     if (!(mesh instanceof Mesh) || !(mesh.material instanceof MeshStandardMaterial)) return
+    mesh.castShadow = mesh.receiveShadow = true
     tempera(mesh.material, gesso)
+    materials.add(mesh.material)
     const source = mesh.geometry
     const points = source.getAttribute('position')
     source.computeBoundingBox()
@@ -125,4 +128,14 @@ export function paintCast(model: Object3D) {
     }
     mesh.geometry.setAttribute('uv', uv)
   })
+
+  let painted = true
+  return (enabled: boolean) => {
+    if (enabled === painted) return
+    painted = enabled
+    for (const material of materials) {
+      material.map = material.bumpMap = enabled ? gesso : null
+      material.needsUpdate = true
+    }
+  }
 }
