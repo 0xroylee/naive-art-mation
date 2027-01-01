@@ -4,82 +4,47 @@
 
 [![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-[Play the live theatre](https://0xroylee.github.io/naiveit/) · [See the interactive script](https://0xroylee.github.io/naiveit/#script) · [Start with a prompt](#start-with-a-prompt)
+[Visit the puppet theatre](https://0xroylee.github.io/naiveit/) · [简体中文](README.zh-CN.md)
 
-A Bun toolkit and example collection for building small, touch-first portrait 3D puppet games for mobile web. Scaffold standalone Three.js projects, preview them on a phone over LAN with a QR code, verify framing and touch controls with Playwright, or direct changes with Codex and Claude Code.
+Naiveit is a small workshop for painted wooden puppets.
 
-**Watch the clerk's eyes. When do you pass the tea?**
+You tell an AI helper who you want. The helper carves the puppet, paints it, and stands it on a little stage in your browser. Then you can change its clothes, make it move, change the light, and watch it on your phone.
 
-[![A painted wooden clerk takes the cup on the left and wears the spilled tea on the right](examples/skit/booth.png)](#quick-start)
+You don't need to draw or model anything. You describe the puppet, look at it, and say what to change.
 
-[Install](#install) · [Play on your phone](#quick-start) · [Use with an agent](#use-with-an-agent) · [Build the arcade](#build-the-arcade) · [简体中文](README.zh-CN.md)
+Naiveit is free. Your AI helper's normal usage limits and charges still apply.
 
-*The Handoff* is the default starter skit, a silent playable puppet show. [Sculta](examples/skit/art/clerk.sculta) (a text format for procedural 3D models) carves the clerk from tapered sections. [Three.js](examples/skit/src/stage.ts) turns his wrist and lines his grip up with the cup. A spill swaps the dry tie for a stained one at the same pivot.
+## What you need
 
-Try **Remix** after either ending. Change only the eye cue and pass the cup at the same moment.
+Install these first.
 
-| Eye cue | Eyes move | Pass at 1.75 s |
-| --- | --- | --- |
-| Original | 1.10 s | He takes the cup. |
-| Late | 1.35 s | He wears the tea. |
+| What | Why |
+| --- | --- |
+| [Git](https://git-scm.com/downloads) | Downloads Naiveit |
+| [Bun](https://bun.sh/docs/installation) 1.4.4 or newer | Runs Naiveit |
+| [Node.js](https://nodejs.org/) 22.18 or newer, or 24 LTS | Runs the preview page |
+| [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex) | The AI helper that makes your puppet |
 
-**Copy link** gives a friend the same timing and tie color with a fresh choice. **Copy recipe** gives you [editable settings](examples/skit/README.md#remix-a-round) such as `{"v":1,"tie":"indigo","cue":"late"}`.
+Install these later, only if you need them.
 
-<a name="run-from-this-checkout"></a>
+| What | When |
+| --- | --- |
+| Test browsers | Making pictures and videos of your puppet, and checking it at phone sizes. Your AI helper installs them when it needs them. By hand, run `naiveit browsers` once. |
+| [FFmpeg](https://ffmpeg.org/download.html) | Saving your puppet as a video |
 
-## Install
+Bigger projects use a few more tools. They are listed in [Advanced](docs/advanced.md#extra-tools).
 
-### Requirements
+<a name="quick-start"></a>
+<a name="start-with-a-prompt"></a>
+<a name="use-with-an-agent"></a>
 
-- **Required:** [Bun](https://bun.sh/) 1.4.4+ and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS (used by Vite and Playwright tooling).
-- **Optional:** Playwright browsers (`naiveit browsers` or `bunx playwright install chromium`) for playtests, FFmpeg for 1080 × 1920 MP4 exports, and [uv](https://docs.astral.sh/uv/) and Python 3 for [building the arcade](#build-the-arcade).
+## Make your first puppet
 
-### Clone and install dependencies
+### 1. Open an empty folder
 
-```sh
-git clone https://github.com/0xroylee/naiveit.git
-cd naiveit
-bun install --frozen-lockfile
-```
+Make a new, empty folder. Open it in the Claude Code or Codex app, or go into it in a terminal and run `claude` or `codex`.
 
-### Make `naiveit` available
-
-Install `naiveit` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
-
-```sh
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
-naiveit --help
-```
-
-Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `naiveit init` and `naiveit create`.
-
-If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naiveit/bin/naiveit` directly, or run `bun run naiveit -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-naiveit) for details.
-
-## Quick start
-
-After [installing](#install), create a new `handoff` project folder beside the toolkit. The destination must be empty.
-
-```sh
-naiveit create ../handoff &&
-  cd ../handoff &&
-  naiveit dev --lan
-```
-
-Scan the terminal QR code on the same Wi-Fi. Tap **Start**, watch the clerk's eyes, and tap **Pass the cup** after his shoulder drops. An early pass spills tea on his tie. Either ending offers a clean 1080 × 1920 still.
-
-Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `naiveit dev` for this computer only.
-
-## Carve in the browser
-
-Run `naiveit character create postie --base courier`, then `cd postie` and `naiveit dev`. Open **Carve**, adjust the brim and crown, then press **Bow**. Download the cap as GLB or save the editable Sculta file. The compiler loads only when you open the editor. See [Studio](examples/studio/README.md#carve-a-cap) for saving changes.
-
-For an independent Three.js app, build the [puppet SDK](packages/puppet/README.md) with `bun run pack:puppet`. It includes rigid joints, paint, sockets, motion helpers and optional browser carving.
-
-## Start with a prompt
-
-### Starting in an empty workspace
-
-Give your agent access to the repository and paste this prompt to install the tools and start designing.
+### 2. Paste this
 
 ```text
 Install https://github.com/0xroylee/naiveit in this workspace.
@@ -87,171 +52,87 @@ Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.
 ```
 
-For setup only, leave out the last line. See [Install](#install) for prerequisites and manual setup.
+The helper downloads Naiveit into the folder and sets it up. It may ask before it runs a command. Allow it.
 
-### Already have the repository open?
+### 3. Answer its questions
 
-Paste this into Codex or Claude Code. You can skip `naiveit init` in the checkout.
+The helper asks who to make. It may also ask what should stand out about them. A few words for each is enough. Say "surprise me" to let the helper choose.
 
-```text
-Use Naiveit to make a sleepy baker with a floury apron.
-Show me the character from several angles before adding animation.
-```
+### What you get
 
-If you have no design in mind, try a shorter prompt.
+- A folder that holds your puppet
+- A picture of the puppet from several sides
+- A link that shows the puppet in your browser
 
-```text
-Help me design a character with Naiveit.
-```
+## Keep going
 
-The agent asks for missing details before modeling. It might ask "Who should I make?" or "What should stand out about them?" A role and one distinctive trait are usually enough. Say "surprise me" to let the agent choose.
+Stay in the same chat and say what you want.
 
-## Create a character with an agent
+| To | Tell the helper |
+| --- | --- |
+| Change the look | What to change and what to keep |
+| Make it move | What the puppet does and how it feels |
+| See it on your phone | "Open the phone preview and show me the QR code." Scan it with a phone on the same Wi-Fi. |
+| Save a video | "Save a video of it." This needs FFmpeg. |
 
-Use `$naiveit` in Codex or `/naiveit` in Claude Code. Try these prompts one at a time in the same conversation.
+Next time, open your puppet's folder in your helper. Start your message with `/naiveit` in Claude Code or `$naiveit` in Codex.
 
-**Create a figure**
+<a name="install"></a>
+<a name="run-from-this-checkout"></a>
 
-```text
-$naiveit Make Edwin, a tall, serious station attendant with narrow shoulders.
-Show me a contact sheet and wait for my feedback.
-```
+## Make one by hand
 
-**Refine the design**
+You can also make a puppet without an AI helper.
 
-```text
-Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.
-```
+### 1. Install Naiveit once
 
-**Direct a gesture**
-
-```text
-Animate Edwin looking down at his shoes, then making a very formal bow.
-Open the browser preview so I can watch it.
-```
-
-The [character skill](skills/naiveit/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
-
-New projects include the skill. To add it to an existing workspace, run `naiveit init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naiveit/SKILL.md` directly from the toolkit checkout.
-
-## Use with an agent
-
-`naiveit create` and `naiveit character create` install [naiveit](skills/naiveit/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naiveit init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and select the skills you need.
-
-Because agent tools run each command in a fresh shell, install `naiveit` globally during [Install](#install) or tell your agent the absolute path `/path/to/naiveit/bin/naiveit`. The skills contain instructions and require the local CLI.
-
-Stop the preview and stay in `handoff`. Start `codex` or `claude` in that directory. Prefix your request with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code.
-
-> Try the challenge #v1.indigo.late. Keep the same cup and grip. Show me the eye cue and both endings at both phone widths.
-
-Before modeling, use `$character-direction` in Codex or `/character-direction` in Claude Code. The skit includes editable character and cup models in `art/`, joint and grip definitions in `src/stage.ts`, and timing in `src/script.ts`.
-
-Web Game Lab needs no service account. Your agent's usual usage limits and charges apply.
-
-## Test and export
-
-Run these inside a `naiveit` game folder. Install the Playwright browsers once.
+Open a terminal and run:
 
 ```sh
-naiveit browsers
-naiveit check
-naiveit playtest
-naiveit critique
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
+bun install --frozen-lockfile
+bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+naiveit --help
 ```
 
-`check` tests the rig, grip, and reset. `playtest` builds the skit, replays both endings, and saves screenshots and `result.json` under `.scratch/playtest/<run>/`. `critique` checks framing and control overlap. Check the feel on a real phone separately.
+If the last line says `command not found`, read [The terminal can't find naiveit](examples/README.md#if-the-terminal-cannot-find-naiveit).
 
-Run `naiveit build` for a static export in `dist/` and serve that folder over HTTP. With FFmpeg installed, run `naiveit film --take handoff --out handoff.mp4` to export the successful ending at 1080 × 1920. Use `--take spill` for the early pass.
+### 2. Make a puppet
 
-## Build a carved character
-
-Run `naiveit cast list` to see the existing actors and `naiveit parts list` for adjustable parts. Try `naiveit character create postie --base courier`, open the new directory, and run `naiveit character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
-
-To try the bartender, run `naiveit character create barman --base attendant` and enter `barman`. Set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Run `naiveit character check barman` and `naiveit character sheet barman`, then `naiveit dev`. Scrub **Toss** to see the carved hands launch, catch and present the parcel. Try **Mishap** for the fumbled catch. The [head adapter](packages/stage/src/head.ts) follows the original gaze and gives the moustache its own bounce.
-
-Export either 3.6-second take from that directory with `naiveit film --take toss --out .scratch/toss.mp4` or `naiveit film --take mishap --out .scratch/mishap.mp4`.
-
-## 3D story examples
-
-Each example is a copyable Three.js project:
-
-- [The Last Elevator](examples/elevator/README.md) directs five carved characters through a 36-second ride with two decisions and three endings.
-- [The Handoff](examples/skit/README.md) is the default carved folk-art skit.
-- [The Last Word](examples/studio/README.md) opens Ken's character studio. Inspect the skeleton, change proportions and light, then play the six-second story.
-- [The Last Lantern](examples/episode/README.md) is a three-scene episode with a checkpoint, three languages, and a mishap album.
-- [Borrowed Light](examples/show/README.md) is a beat-timed puppet show with a soundtrack.
-- [The Flair Booth](examples/flair/README.md) uses sculpted hand poses for a high pour, an overhead pass, and two endings.
-- [The Last Stamp](examples/humanoid/README.md) is a close-up of a skinned GLB inspector handling a Sculta prop.
-
-To create the classic *Chomp!* chase game, run `naiveit create ../chomp --2d` for Canvas or `naiveit create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
-
-## Build the arcade
-
-To assemble a static site with all six scenes, run this from the repository root after [installation](#install). You need [uv](https://docs.astral.sh/uv/) for the episode fonts and Python 3 for the local server. Visitors only need a browser.
+Step out of the `naiveit` folder, then make the puppet beside it:
 
 ```sh
-(
-  set -e
-  for scene in skit studio elevator episode show flair; do
-    (cd "examples/$scene" && bun install --no-save && bun run build)
-  done
-  bun scripts/site.ts
-  python3 -m http.server --bind 127.0.0.1 --directory dist 8000
-)
+cd ..
+naiveit character create mypuppet
+cd mypuppet
+naiveit dev --lan
 ```
 
-Open [The Handoff](http://127.0.0.1:8000/skit/) or [the late cue with an indigo tie](http://127.0.0.1:8000/skit/#v1.indigo.late) on this computer. **Remix** includes links to Studio and the other stories in the assembled arcade. A standalone skit works on its own.
+You can replace `mypuppet` with another name. Use lowercase letters and numbers, with single hyphens between words and no spaces.
 
-### Play The Flair Booth
+### 3. Play with it
 
-Open **Remix → The Flair Booth** or go straight to [the bar](http://127.0.0.1:8000/flair/). Tap **Start**, then **Serve** before the bartender drops his shoulder. Watch where the shaker lid lands. Replay and wait for the drop to get your drink.
+Scan the QR code in your terminal with a phone on the same Wi-Fi, or open the printed link on this computer. The page is your puppet's studio. **Cast** changes the body and clothes, **Carve** reshapes the cap, **Light** changes the light and **Acting** picks a move. Press **Play** to watch it.
 
-Try [a late cue with the burgundy vest and olive](http://127.0.0.1:8000/flair/#v1.burgundy.olive.late). Serve early and the olive becomes a monocle. With a cherry, he gets a red nose. After either ending, **Save still** downloads a 1080 × 1920 PNG. Open **Remix** to change the vest, garnish or timing and copy the challenge link or recipe JSON.
+Press **Ctrl+C** in the terminal to stop.
 
-To make your own [Flair Booth](examples/flair/README.md), start from the toolkit root after [installation](#install).
+<a name="docs"></a>
+<a name="development"></a>
+<a name="maintain-the-toolkit"></a>
 
-```sh
-naiveit create ../flair --scene flair
-cd ../flair
-naiveit dev
-```
+## Learn more
 
-Use `--scene skit` or omit the flag for The Handoff. Choose a scene or a Chomp! mode (`--2d` or `--3d`) separately. In the Flair project, run `bun scripts/context.mjs acting.remix` for the timing and costume files or `bun scripts/context.mjs capture.share` for sharing.
-
-The editable hand and motion helpers also ship as `@naiveit/stage/hands` and `@naiveit/stage/choreo` in this workspace.
-
-- Bind [glove and sleeve](packages/stage/src/hands.ts) once. Each sculpt needs a named wrist socket such as `CloseHandSocket`. Put `CloseHandTarget` where the palm meets the prop. The solver works back from that contact to the cuff.
-- Sample [choreography](packages/stage/src/choreo.ts) at the requested time. Pass reusable outputs to `sampleKeys`, `parabolicFlight`, and `localPoint`. Use `aimStream` for the pour and `handoffSpace` to ease the loose lid into the moving head's coordinates. Drive `recoil` from milliseconds since impact so scrubbing repeats the same bounce.
-
-<a name="commands-and-asset-boundaries"></a>
-
-## Docs
-
-[Guide index](docs/README.md) · [3D example](examples/README.md#try-the-3d-bee) · [Asset formats](examples/README.md#bring-your-own-art) · [Troubleshooting](examples/README.md#preview-and-test-problems)
+- [Words we use](docs/glossary.md): what Sculta, Studio, base, take and the other names mean
+- [All commands](docs/commands.md)
+- [Advanced](docs/advanced.md): ready-made games, using puppets in your own app, tests and export, working on Naiveit itself
+- [Fix a problem](examples/README.md#preview-and-test-problems)
+- [All guides](docs/README.md)
 
 ## Thanks
 
-[Claymation](https://github.com/fournarin/claymation) inspired the shareable recipe. [Three.js](https://threejs.org/) renders the 3D scenes, [Sculta](https://github.com/wrong-nebula/sculta) builds the models, and [Playwright](https://playwright.dev/) drives browser tests. Juan Montoreano designed the Lilita One typeface used by Chomp!.
-
-## Agent instructions
-
-[Toolkit instructions](AGENTS.md) · [Feature map](docs/feature-map.md) · [Component boundaries](docs/components.md) · [Game instructions](packages/game/AGENTS.md) · [Agent skill](skills/web-game-lab/SKILL.md)
-
-<a name="maintain-the-toolkit"></a>
-
-## Development
-
-After [installation](#install), run these from the repository root with Playwright browsers installed and an active network interface.
-
-```sh
-bun run check
-bun run test:e2e
-```
-
-The first command runs lint, formatting, type checks, the Chomp build and unit tests. The second tests the skit, Chomp and QR previews. Run `bun run verify` to include separate CLI and SDK installation tests. See the [workspace guide](examples/README.md#toolkit-development).
-
-After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
+[Claymation](https://github.com/fournarin/claymation) inspired the share links. [Three.js](https://threejs.org/) draws the 3D scenes, [Sculta](https://github.com/wrong-nebula/sculta) builds the models, and [Playwright](https://playwright.dev/) runs the test browsers. Juan Montoreano designed the Lilita One typeface used by the *Chomp!* game.
 
 ## License
 
-Original code and examples use the [MIT License](LICENSE). See the [asset inventory](ASSETS.md) for the separate font licenses and model, artwork, and audio sources.
+Original code and examples use the [MIT License](LICENSE). See the [asset inventory](ASSETS.md) for the separate font licenses and the sources of models, artwork and audio.

@@ -11,7 +11,7 @@ git clone https://github.com/0xroylee/naiveit.git
 cd naiveit
 ```
 
-Follow [Install](../README.md#install). The [Quick start](../README.md#quick-start) creates *The Handoff*. For the Chomp! examples below, run `naiveit create ../chomp --2d` from the toolkit root. Stop a running preview with **Ctrl+C** before typing more commands in the same shell.
+Follow [Install](../README.md#install). [Starter games](../docs/advanced.md#starter-games) shows how to create *The Handoff*. For the Chomp! examples below, run `naiveit create ../chomp --2d` from the toolkit root. Stop a running preview with **Ctrl+C** before typing more commands in the same shell.
 
 ### If the terminal cannot find naiveit
 
