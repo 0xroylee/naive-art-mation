@@ -1,3 +1,5 @@
+import shake from '../examples/flair/src/shake.ts?raw'
+import hop from '../examples/meadow/src/hop.js?raw'
 import { bindCommentary } from './commentary'
 import { bindLight } from './light'
 import { mountScenery } from './scenery'
@@ -113,5 +115,37 @@ async function copy(source: HTMLElement, label: HTMLElement, initialText: string
 }
 
 copyButton.addEventListener('click', () => {
-  void copy(document.querySelector<HTMLElement>('.ticket p:not([hidden])')!, copyLabel, 'Copy prompt')
+  void copy(document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!, copyLabel, 'Copy prompt')
 })
+
+// Each film keeps its own prompt, source and playback state.
+for (const [id, source] of [
+  ['meadow', hop],
+  ['bartender', shake],
+] as const) {
+  const example = document.getElementById(id)!
+  const code = example.querySelector('code')!
+  code.textContent = source.trim()
+  for (const [selector, target] of [
+    ['.listing button', code],
+    ['.stub button', example.querySelector('p')!],
+  ] as const) {
+    const button = example.querySelector<HTMLButtonElement>(selector)!
+    const label = button.querySelector('span')!
+    const original = label.textContent!
+    button.addEventListener('click', () => void copy(target, label, original))
+  }
+  const film = example.querySelector('video')!
+  let resume = true
+  const visibility = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) {
+      if (film.played.length) resume = !film.paused
+      if (!film.paused) film.pause()
+    } else if (resume && film.muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void film.play().catch(() => {
+        /* Native controls remain available. */
+      })
+    }
+  })
+  visibility.observe(film)
+}
