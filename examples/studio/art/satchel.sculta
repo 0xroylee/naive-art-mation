@@ -1,0 +1,28 @@
+# Postal satchel. Origin is the torso mount where both strap runs meet.
+units("mm")
+smooth(34)
+def ring(x,y,w,d) = [(x+w*cos(2*pi*i/24),y+d*sin(2*pi*i/24)) for i in range(24)]
+def orb(x,y,z,w,d,h,a=0) = sphere(1,segs=18,rings=12) | scale(w,d,h) | rotate(0,0,a) | move(x,y,z)
+def leather(g) = g | mat("leather",color=(0.406,0.245,0.151),roughness=0.83)
+def edge(g) = g | mat("leather-edge",color=(0.304,0.183,0.118),roughness=0.86)
+def flap(g) = g | mat("leather-flap",color=(0.463,0.287,0.174),roughness=0.83)
+def brass(g) = g | mat("brass",color=(0.783,0.582,0.302),roughness=0.61)
+# Author the long strap runs against the coat, then translate to the mount frame.
+def bagSpace(g) = g | move(138,20,-700)
+# Cross-body strap front and back, including the run over the shoulder.
+strapFront = leather(loft([(698,ring(-132,-26,16,8)),(738,ring(-118,-48,15,8)),(789,ring(-88,-61,15,8)),(839,ring(-55,-78,15,8)),(887,ring(-23,-88,15,8)),(938,ring(24,-87,15,8)),(982,ring(66,-75,15,8)),(1017,ring(103,-45,15,8)),(1022,ring(105,-29,13,7))])) | bagSpace()
+strapBack = leather(loft([(698,ring(-132,22,17,8)),(755,ring(-111,49,15,8)),(833,ring(-64,75,15,9)),(917,ring(2,92,15,8)),(986,ring(66,74,15,8)),(1014,ring(101,42,15,8)),(1022,ring(105,27,13,7))])) | bagSpace()
+strapTop = leather(orb(105,-1,1013,15,40,12)) | bagSpace()
+strapFold = edge(orb(-132,-2,700,17,28,14)) | bagSpace()
+strapSlider = brass(orb(77,-71,991,16,9,13,12)) | bagSpace()
+sliderInlay = leather(orb(77,-78,991,12,4,8,12)) | bagSpace()
+
+# The bag hangs forward of the courier's resting right hand.
+loop = edge(tube([(8,7,8),(4,-13,2),(-8,-30,-4),(-19,-42,-16),(-33,-48,-30)],r=9))
+loopRivet = brass(orb(-20,-45,-15,8,5,8,14))
+casebody = leather(loft([(-194,ring(-41,-62,65,33)),(-189,ring(-41,-62,76,37)),(-178,ring(-41,-62,81,42)),(-60,ring(-33,-60,77,39)),(-36,ring(-31,-59,72,36)),(-25,ring(-28,-58,62,30))]))
+lid = flap(loft([(-106,ring(-36,-94,61,13)),(-98,ring(-35,-94,71,14)),(-56,ring(-33,-85,76,27)),(-37,ring(-31,-66,74,37)),(-25,ring(-29,-58,63,33)),(-20,ring(-29,-58,47,24))]))
+lidEdge = edge(tube([(-102,-103,-99),(-73,-109,-106),(-35,-109,-111),(3,-108,-110),(32,-101,-104)],r=3))
+tab = edge(loft([(-134,ring(-38,-104,12,5)),(-127,ring(-38,-106,16,7)),(-84,ring(-35,-105,15,6))]))
+clasp = brass(extrude2d(rect2d(26,29,at=(-38,-118),r=5),0,5) | rotate(90,0,0) | move(0,-113,0))
+pin = edge(orb(-38,-119,-117,2.6,1.5,4))

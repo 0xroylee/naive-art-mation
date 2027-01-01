@@ -1,0 +1,93 @@
+# The clerk, carved and painted in distinct sections. Sculta coordinates
+# are millimetres, Z up and -Y forward. The GLB axis transform is [x,z,-y].
+units("mm")
+smooth(24)
+
+# A chamfered cross-section avoids the perfectly round look of a turned toy.
+def blank(cx, cy, w, d) = [(cx-0.55*w,cy-d),(cx+0.56*w,cy-d),(cx+0.92*w,cy-0.64*d),(cx+w,cy+0.2*d),(cx+0.69*w,cy+0.85*d),(cx,cy+d),(cx-0.67*w,cy+0.88*d),(cx-w,cy+0.22*d),(cx-0.93*w,cy-0.62*d)]
+def pebble(x, y, z, w, d, h) = sphere(1, segs=12, rings=8) | scale(w,d,h) | move(x,y,z)
+# Wedges are cut flat against the grain and softened at the raised face.
+def relief(shape, thickness) = extrude2d(shape,0,thickness) | rotate(90,0,0)
+
+stance = loft([(581,blank(1,12,172,97)),(631,blank(0,9,187,111)),(730,blank(-7,11,178,108))]) | mat("ink trousers",color=(0.21,0.24,0.30),roughness=0.91)
+trouser_l = loft([(108,blank(-104,21,62,60)),(145,blank(-103,18,65,62)),(333,blank(-112,9,68,71)),(577,blank(-98,10,79,92)),(654,blank(-93,8,90,99))]) | mat("ink trousers",color=(0.21,0.24,0.30),roughness=0.91)
+trouser_r = loft([(108,blank(102,17,61,61)),(140,blank(105,13,65,63)),(356,blank(110,6,69,77)),(588,blank(94,11,81,91)),(648,blank(90,10,91,98))]) | mat("fold in ink",color=(0.24,0.27,0.33),roughness=0.92)
+boot_l = loft([(0,blank(-106,-42,78,111)),(15,blank(-106,-45,84,115)),(53,blank(-106,-46,82,116)),(82,blank(-105,-15,73,87)),(118,blank(-104,15,64,62))]) | mat("brown oiled wood",color=(0.25,0.17,0.17),roughness=0.85)
+boot_r = loft([(0,blank(105,-51,77,108)),(15,blank(105,-54,82,110)),(53,blank(105,-54,81,110)),(82,blank(102,-17,70,89)),(118,blank(102,14,64,62))]) | mat("brown oiled wood",color=(0.25,0.17,0.17),roughness=0.85)
+
+# The cedar-green jacket is broad at the yoke and pinched at the waist.
+body = loft([(677,blank(-2,14,168,120)),(715,blank(-5,15,184,132)),(881,blank(-3,11,184,144)),(1081,blank(0,10,214,162)),(1180,blank(2,10,247,148)),(1222,blank(4,13,217,131)),(1243,blank(1,15,146,101))]) | mat("cedar green paint",color=(0.31,0.44,0.41),roughness=0.90)
+jacket_opening = relief([(-42,701),(42,701),(67,1168),(127,1212),(4,1242),(-115,1202),(-65,1162)],9) | move(0,-137,0) | mat("dark cedar paint",color=(0.25,0.37,0.36),roughness=0.93)
+shirt = relief([(-45,964),(46,964),(98,1202),(52,1246),(-50,1246),(-98,1200)],11) | move(0,-143,0) | mat("unbleached linen",color=(0.91,0.80,0.64),roughness=0.91)
+lapel_l = relief([(-130,1215),(-88,1217),(-37,1026),(-78,1093),(-123,1089),(-110,1156)],13) | move(0,-150,0) | mat("painted jacket edge",color=(0.40,0.53,0.47),roughness=0.9)
+lapel_r = relief([(131,1212),(92,1218),(39,1028),(77,1094),(120,1092),(109,1159)],13) | move(0,-151,0) | mat("painted jacket edge",color=(0.40,0.53,0.47),roughness=0.9)
+collar_l = relief([(-51,1245),(-74,1205),(-46,1156),(-9,1192),(-15,1234)],14) | move(0,-154,0) | mat("pale collar",color=(0.98,0.90,0.73),roughness=0.93)
+collar_r = relief([(51,1245),(76,1205),(45,1157),(8,1193),(14,1234)],14) | move(0,-154,0) | mat("pale collar",color=(0.98,0.90,0.73),roughness=0.93)
+seam = relief([(-15,718),(-7,719),(-3,915),(-11,923)],7) | move(0,-125,0) | mat("dark cedar paint",color=(0.25,0.37,0.36),roughness=0.93)
+button_upper = pebble(10,-136,847,13,7,13) | mat("antique brass paint",color=(0.76,0.51,0.29),roughness=0.83)
+button_lower = pebble(10,-126,771,12,7,12) | mat("antique brass paint",color=(0.76,0.51,0.29),roughness=0.83)
+pocket = relief([(-146,1011),(-80,1018),(-80,1005),(-144,998)],9) | move(0,-150,0) | mat("painted jacket edge",color=(0.40,0.53,0.47),roughness=0.9)
+
+neck = pebble(0,8,1230,66,62,69) | mat("cherry wood shadow",color=(0.69,0.39,0.32),roughness=0.92)
+
+# The two ties occupy the same volume so a runtime swap keeps the silhouette.
+def tie_shape() = relief([(-13,1198),(14,1198),(23,1132),(27,1067),(25,969),(2,939),(-26,969),(-24,1053),(-17,1136)],16) | move(0,-155,0)
+def knot_shape() = relief([(-22,1210),(18,1211),(28,1195),(14,1168),(-13,1167),(-28,1194)],24) | move(0,-163,0)
+tie_face = tie_shape() | mat("vermilion block paint",color=(0.75,0.28,0.18),roughness=0.87)
+tie_knot = knot_shape() | mat("vermilion knot",color=(0.84,0.37,0.24),roughness=0.85)
+tie_flute = relief([(-16,965),(-8,958),(-4,1137),(-10,1140)],2) | move(0,-171,0) | mat("worn vermilion edge",color=(0.90,0.46,0.29),roughness=0.91)
+group("tie_clean",["tie_face","tie_knot","tie_flute"],pivot=(0,-154,1192))
+tie_damp_face = tie_shape() | mat("wet vermilion",color=(0.49,0.18,0.15),roughness=0.52)
+tie_damp_knot = knot_shape() | mat("wet knot",color=(0.63,0.25,0.19),roughness=0.50)
+tie_stain = relief([(-21,975),(-17,1047),(-11,1067),(-14,1095),(-6,1118),(3,1100),(5,1072),(15,1058),(20,1033),(23,975),(2,946)],3) | move(0,-171,0) | mat("tea stain",color=(0.30,0.11,0.10),roughness=0.49)
+group("tie_wet",["tie_damp_face","tie_damp_knot","tie_stain"],pivot=(0,-154,1192))
+
+# Sword-cut facets at the cheekbones and a heavy offset side part.
+face = loft([(1261,blank(1,-17,59,50)),(1276,blank(0,-23,94,82)),(1313,blank(-1,-14,121,103)),(1374,blank(0,-3,153,124)),(1432,blank(0,3,164,127)),(1501,blank(0,9,155,126)),(1547,blank(0,16,129,109)),(1576,blank(-3,22,90,77))]) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+ear_l = pebble(-157,3,1419,35,28,55) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+ear_r = pebble(161,4,1418,34,28,55) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+ear_l_inset = pebble(-172,-19,1417,16,6,31) | mat("painted cedar rose",color=(0.76,0.43,0.34),roughness=0.92)
+ear_r_inset = pebble(176,-17,1416,16,6,30) | mat("painted cedar rose",color=(0.76,0.43,0.34),roughness=0.92)
+hair = loft([(1470,blank(2,38,149,96)),(1527,blank(-2,16,164,128)),(1581,blank(-8,12,166,127)),(1622,blank(-22,18,138,103)),(1648,blank(-45,25,93,76)),(1655,blank(-71,32,55,52))]) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.86)
+quiff = loft([(1520,blank(12,-94,99,33)),(1553,blank(-13,-103,147,48)),(1597,blank(-29,-90,143,52)),(1637,blank(-55,-55,102,45)),(1650,blank(-63,-25,61,43))]) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.86)
+sideburn_l = relief([(-163,1515),(-147,1520),(-136,1456),(-148,1439),(-162,1459)],13) | move(0,-80,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.86)
+sideburn_r = relief([(162,1515),(145,1513),(138,1456),(151,1438),(163,1464)],13) | move(0,-79,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.86)
+hair_flute_l = tube([(-120,-128,1585),(-84,-141,1598),(-34,-142,1607),(6,-135,1615),(32,-117,1623)],r=3) | mat("carved walnut grain",color=(0.39,0.25,0.20),roughness=0.9)
+hair_flute_r = tube([(-92,-139,1556),(-49,-149,1561),(-4,-148,1572),(40,-143,1584),(67,-132,1593)],r=3) | mat("carved walnut grain",color=(0.33,0.22,0.18),roughness=0.9)
+cheek_l = pebble(-116,-102,1376,24,8,17) | mat("dry rose paint",color=(0.87,0.49,0.39),roughness=0.96)
+cheek_r = pebble(117,-102,1378,24,8,17) | mat("dry rose paint",color=(0.87,0.49,0.39),roughness=0.96)
+eye_l = pebble(-62,-119,1442,51,23,29) | mat("cream eye lacquer",color=(0.99,0.92,0.79),roughness=0.75)
+eye_r = pebble(64,-119,1442,51,23,29) | mat("cream eye lacquer",color=(0.99,0.92,0.79),roughness=0.75)
+pupil_l = pebble(-62,-140,1441,19,8,22) | mat("coffee black",color=(0.18,0.13,0.13),roughness=0.78) | pivot((-62,-139,1441))
+pupil_r = pebble(64,-140,1441,19,8,22) | mat("coffee black",color=(0.18,0.13,0.13),roughness=0.78) | pivot((64,-139,1441))
+lid_l = tube([(-104,-138,1442),(-82,-146,1431),(-62,-148,1429),(-40,-143,1434),(-23,-135,1442)],r=5) | mat("closed eye paint",color=(0.28,0.18,0.16),roughness=0.85)
+lid_r = tube([(24,-135,1442),(42,-143,1434),(64,-148,1429),(84,-146,1431),(106,-138,1442)],r=5) | mat("closed eye paint",color=(0.28,0.18,0.16),roughness=0.85)
+brow_l = relief([(-109,1482),(-97,1495),(-75,1504),(-49,1501),(-30,1486),(-49,1483),(-76,1490),(-98,1480)],15) | move(0,-111,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.85) | pivot((-68,-116,1491))
+brow_r = relief([(28,1484),(49,1500),(73,1506),(96,1498),(110,1486),(98,1484),(75,1492),(49,1485)],15) | move(0,-111,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.85) | pivot((68,-116,1491))
+nose = loft([(1386,blank(1,-131,21,22)),(1396,blank(0,-148,32,36)),(1411,blank(-3,-151,29,45)),(1434,blank(-3,-143,23,33)),(1461,blank(-1,-122,16,20))]) | mat("painted nose",color=(0.88,0.53,0.41),roughness=0.91)
+mouth = pebble(1,-118,1328,52,15,22) | mat("carved warm shadow",color=(0.38,0.16,0.16),roughness=0.95) | pivot((1,-120,1328))
+lip = pebble(3,-121,1312,36,14,10) | mat("warm lip paint",color=(0.81,0.45,0.37),roughness=0.93)
+moustache_l = relief([(-3,1371),(-20,1381),(-50,1375),(-78,1352),(-111,1363),(-107,1344),(-80,1333),(-53,1336),(-26,1343),(-8,1354)],31) | move(0,-109,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.85) | pivot((-14,-129,1360))
+moustache_r = relief([(3,1371),(22,1381),(51,1375),(79,1353),(111,1364),(108,1344),(81,1333),(54,1336),(27,1343),(9,1355)],31) | move(0,-109,0) | mat("ebonized walnut",color=(0.23,0.16,0.14),roughness=0.85) | pivot((14,-129,1360))
+group("head",["face","ear_l","ear_r","ear_l_inset","ear_r_inset","hair","quiff","sideburn_l","sideburn_r","hair_flute_l","hair_flute_r","cheek_l","cheek_r","eye_l","eye_r","pupil_l","pupil_r","lid_l","lid_r","brow_l","brow_r","nose","mouth","lip","moustache_l","moustache_r"],pivot=(0,-2,1250))
+
+# The near arm is a rigid, three-joint puppet chain.
+near_upper_sleeve = loft([(926,blank(369,-142,46,49)),(965,blank(360,-128,66,63)),(1054,blank(318,-79,69,75)),(1169,blank(260,-34,76,79)),(1227,blank(219,-24,57,60))]) | mat("cedar green paint",color=(0.31,0.44,0.41),roughness=0.90)
+near_seam = tube([(304,-76,1169),(329,-93,1115),(354,-123,1056)],r=4) | mat("worn cedar thread",color=(0.45,0.55,0.46),roughness=0.86)
+group("near_shoulder",["near_upper_sleeve","near_seam"],pivot=(245,-30,1200))
+near_lower_sleeve = loft([(852,blank(313,-225,43,42)),(883,blank(327,-205,51,49)),(936,blank(368,-165,54,58)),(975,blank(364,-125,54,48))]) | mat("cedar green paint",color=(0.31,0.44,0.41),roughness=0.90)
+near_cuff = loft([(858,blank(310,-248,37,28)),(867,blank(312,-236,43,31)),(920,blank(325,-223,44,34)),(930,blank(325,-217,37,28))]) | mat("unbleached linen",color=(0.91,0.80,0.64),roughness=0.91)
+group("near_shoulder/near_forearm",["near_lower_sleeve","near_cuff"],pivot=(365,-140,950))
+near_palm = pebble(308,-279,894,38,42,43) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+near_fingers = pebble(282,-298,881,23,23,35) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+near_thumb = pebble(285,-308,915,22,27,16) | mat("painted nose",color=(0.88,0.53,0.41),roughness=0.91)
+near_knuckle = relief([(271,873),(292,873),(296,876),(275,877)],3) | move(0,-316,0) | mat("cherry wood shadow",color=(0.69,0.39,0.32),roughness=0.92)
+group("near_shoulder/near_forearm/near_hand",["near_palm","near_fingers","near_thumb","near_knuckle"],pivot=(307,-258,894))
+
+far_sleeve = loft([(749,blank(-298,-5,44,54)),(870,blank(-296,11,52,61)),(1022,blank(-274,21,68,74)),(1165,blank(-236,15,77,81)),(1221,blank(-209,14,62,61))]) | mat("shadow cedar paint",color=(0.27,0.39,0.37),roughness=0.90)
+far_cuff = loft([(723,blank(-298,-7,37,47)),(739,blank(-298,-6,43,53)),(775,blank(-299,-4,44,54))]) | mat("unbleached linen",color=(0.91,0.80,0.64),roughness=0.91)
+far_hand = pebble(-301,-9,686,36,43,49) | mat("painted cherry wood",color=(0.90,0.60,0.44),roughness=0.91)
+far_thumb = pebble(-275,-36,697,20,20,25) | mat("painted nose",color=(0.88,0.53,0.41),roughness=0.91)
+
+assert grounded(boot_l)
+assert grounded(boot_r)

@@ -1,0 +1,16 @@
+# Tilted ochre postal cap. The origin is the contact at the courier's crown.
+units("mm")
+smooth(32)
+def ring(x,y,w,d) = [(x+w*cos(2*pi*i/24),y+d*sin(2*pi*i/24)) for i in range(24)]
+def tilt(g) = g | rotate(0,-9,0)
+def ochre(g) = g | mat("mustard",color=(0.809,0.521,0.211),roughness=0.94)
+def banded(g) = g | mat("mustard-trim",color=(0.625,0.384,0.178),roughness=0.91)
+def leather(g) = g | mat("leather",color=(0.310,0.193,0.125),roughness=0.78)
+def brass(g) = g | mat("brass",color=(0.859,0.645,0.339),roughness=0.61)
+
+hatband = banded(loft([(-11,ring(0,1,111,98)),(2,ring(0,0,121,103)),(19,ring(0,0,125,106)),(37,ring(1,1,128,106))]) | tilt())
+visor = leather(loft([(-12,ring(4,-75,86,55)),(-6,ring(4,-79,115,69)),(2,ring(3,-78,118,71)),(13,ring(1,-69,106,60)),(20,ring(0,-53,89,52))]) | tilt())
+crown = ochre(loft([(20,ring(0,2,119,103)),(26,ring(-1,1,137,113)),(42,ring(-3,2,151,116)),(62,ring(-4,7,163,114)),(74,ring(-3,10,161,111)),(86,ring(-1,13,146,102)),(96,ring(1,16,123,87)),(98,ring(1,16,108,77))]) | tilt())
+welting = banded(tube([(-121,-58,26),(-101,-78,25),(-70,-96,25),(-36,-106,25),(0,-109,25),(36,-106,25),(70,-95,25),(102,-78,25),(120,-56,25)],r=3) | tilt())
+badge = brass(sphere(1,segs=18,rings=12) | scale(15,7,19) | move(3,-113,49) | tilt())
+badgeInset = banded(sphere(1,segs=14,rings=8) | scale(7,2,8) | move(3,-120,49) | tilt())

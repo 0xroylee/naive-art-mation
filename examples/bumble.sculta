@@ -1,0 +1,8 @@
+# A little honeybee. Front faces -Y in Sculta (+Z in glTF).
+units("mm")
+body = sphere(75) | mat("honey",color=(1,0.58,0.035),roughness=0.48)
+wing_l = sphere(36) | move(-55,14,57) | mat("wing",color=(0.55,0.87,1),roughness=0.37)
+wing_r = sphere(36) | move(55,14,57) | mat("wing",color=(0.55,0.87,1),roughness=0.37)
+eye_l = sphere(10) | move(-27,-69,8) | mat("licorice",color=(0.04,0.02,0.08))
+eye_r = sphere(10) | move(27,-69,8) | mat("licorice",color=(0.04,0.02,0.08))
+stripe = torus(70,8,segs=40,rings=12) | rotate(90,0,0) | mat("licorice",color=(0.04,0.02,0.08))

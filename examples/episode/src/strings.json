@@ -1,0 +1,119 @@
+{
+  "en": {
+    "title": "The Last Lantern",
+    "language": "Language",
+    "nativeLabel": "EN",
+    "loading": "Lighting the lantern…",
+    "error": "The scene could not load.",
+    "scenes": [
+      {
+        "title": "The ferry slip",
+        "setup": "The ferry is leaving. Mika has one last lantern to bring home.",
+        "choices": ["Step onto the gangplank", "Leap across the gap"],
+        "results": [
+          "The ferry settles as Mika steps aboard.",
+          "Mika lands in the shallows. The cat stays dry on the rail."
+        ]
+      },
+      {
+        "title": "The wind bridge",
+        "setup": "Halfway across the ridge, the wind comes up.",
+        "choices": ["Hold the lantern high", "Shield the flame"],
+        "results": [
+          "Mika makes it across with the flame still lit.",
+          "A gust takes the flame. The cold lantern swings in the wind."
+        ]
+      },
+      {
+        "title": "The hill house",
+        "setup": "Light spills from the windows. A bowl waits beside the door.",
+        "choices": ["Set it on the step", "Hang it on the hook"],
+        "results": [
+          "The last lantern finds its hook. The cat curls up beneath it.",
+          "The cat finds the bowl and knocks the lantern onto its side."
+        ]
+      }
+    ],
+    "continue": "Continue",
+    "album": "Open the album",
+    "ending": "The journey home",
+    "empty": "Three quiet stops. The lantern made it home without a mishap.",
+    "endingCaption": "These are the moments that went a little sideways.",
+    "restart": "Play again",
+    "save": "Save still"
+  },
+  "zh-Hant": {
+    "title": "最後一盞燈",
+    "language": "語言",
+    "nativeLabel": "繁中",
+    "loading": "正在點燈……",
+    "error": "無法載入場景。",
+    "scenes": [
+      {
+        "title": "渡口",
+        "setup": "渡船就要開了。米卡還要把最後一盞燈帶回家。",
+        "choices": ["踏上跳板", "跳過水面"],
+        "results": ["米卡一踏上船，船身便穩了下來。", "米卡落進淺水裡，貓還乾乾爽爽地蹲在欄杆上。"]
+      },
+      {
+        "title": "風橋",
+        "setup": "才走到山脊的一半，風就颳了起來。",
+        "choices": ["高舉提燈", "護住火苗"],
+        "results": ["米卡走過橋，火苗還亮著。", "一陣風把火苗吹熄了，冷冰冰的提燈在風中搖晃。"]
+      },
+      {
+        "title": "山丘小屋",
+        "setup": "燈光從窗戶流瀉出來，門邊放著一只碗。",
+        "choices": ["放在台階上", "掛上鉤子"],
+        "results": ["最後一盞燈掛好了，貓就在燈下蜷成一團。", "貓找到了碗，順勢把提燈撞倒了。"]
+      }
+    ],
+    "continue": "繼續",
+    "album": "打開相簿",
+    "ending": "回家的路",
+    "empty": "一路平安，提燈順利到家了。",
+    "endingCaption": "這些是路上出了一點岔子的時刻。",
+    "restart": "再玩一次",
+    "save": "儲存照片"
+  },
+  "ja": {
+    "title": "最後のランタン",
+    "language": "言語",
+    "nativeLabel": "日本語",
+    "loading": "ランタンに火をともしています…",
+    "error": "場面を読み込めませんでした。",
+    "scenes": [
+      {
+        "title": "渡し場",
+        "setup": "渡し船が出る。ミカは最後のランタンを家に届けたい。",
+        "choices": ["渡し板を渡る", "船に飛び移る"],
+        "results": [
+          "ミカが乗り込むと、船の揺れが収まった。",
+          "ミカは浅瀬に落ちた。猫は手すりの上で濡れずにすんだ。"
+        ]
+      },
+      {
+        "title": "風の橋",
+        "setup": "尾根を半分ほど進んだところで、風が強くなった。",
+        "choices": ["ランタンを高く掲げる", "手で火をかばう"],
+        "results": ["ミカは火を消さずに橋を渡りきった。", "突風で火が消えた。冷たいランタンが風に揺れる。"]
+      },
+      {
+        "title": "丘の家",
+        "setup": "窓から明かりがこぼれている。戸口のそばには器が一つ。",
+        "choices": ["段に置く", "フックに掛ける"],
+        "results": [
+          "最後のランタンが掛かった。猫はその下で丸くなった。",
+          "器を見つけた猫が、ランタンを倒してしまった。"
+        ]
+      }
+    ],
+    "continue": "次へ",
+    "album": "アルバムを開く",
+    "ending": "帰り道",
+    "empty": "何事もなく、ランタンを家に届けられた。",
+    "endingCaption": "旅の途中で、ちょっとした失敗がありました。",
+    "restart": "もう一度遊ぶ",
+    "save": "写真を保存"
+  }
+}

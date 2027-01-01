@@ -1,0 +1,160 @@
+{
+  "cast": [
+    {
+      "id": "courier",
+      "archetype": "biped",
+      "source": "examples/studio/art/courier.sculta"
+    },
+    {
+      "id": "attendant",
+      "archetype": "biped",
+      "source": "examples/studio/art/attendant-face.sculta"
+    },
+    {
+      "id": "ken",
+      "archetype": "biped",
+      "source": "examples/studio/art/ken.sculta"
+    },
+    {
+      "id": "clerk",
+      "archetype": "biped",
+      "source": "examples/elevator/art/clerk.sculta"
+    },
+    {
+      "id": "rider",
+      "archetype": "biped",
+      "source": "examples/elevator/art/rider.sculta"
+    },
+    {
+      "id": "guard",
+      "archetype": "biped",
+      "source": "examples/elevator/art/guard.sculta"
+    },
+    {
+      "id": "dog",
+      "archetype": "quadruped",
+      "source": "examples/elevator/art/dog.sculta"
+    },
+    {
+      "id": "inspector",
+      "archetype": "skinned-human",
+      "source": "examples/humanoid/public/models/inspector.glb"
+    }
+  ],
+  "parts": [
+    {
+      "id": "courier",
+      "slot": "body",
+      "source": "art/courier.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "cap",
+      "slot": "capMount",
+      "source": "art/cap.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "satchel",
+      "slot": "torso",
+      "source": "art/satchel.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "parcel",
+      "slot": "grip",
+      "source": "art/parcel.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "courier-face",
+      "slot": "head",
+      "source": "art/courier.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "attendant-face",
+      "slot": "head",
+      "source": "art/attendant-face.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "side-part",
+      "slot": "hair",
+      "source": "art/courier.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "swept-back",
+      "slot": "hair",
+      "source": "art/swept-back.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "courier-coat",
+      "slot": "outfit",
+      "source": "art/courier.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "station-uniform",
+      "slot": "outfit",
+      "source": "art/station-uniform.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    }
+  ],
+  "presets": {
+    "courier": {
+      "id": "courier",
+      "defaultActor": "biped",
+      "headScale": 1,
+      "shoulderScale": 1,
+      "armScale": 1,
+      "legScale": 1,
+      "cap": true,
+      "satchel": true,
+      "parcel": true,
+      "head": "courier-face",
+      "hair": "side-part",
+      "outfit": "courier-coat"
+    },
+    "clerk": {
+      "id": "clerk",
+      "defaultActor": "biped",
+      "headScale": 0.96,
+      "shoulderScale": 0.92,
+      "armScale": 1.06,
+      "legScale": 1.1,
+      "cap": false,
+      "satchel": false,
+      "parcel": false,
+      "head": "courier-face",
+      "hair": "side-part",
+      "outfit": "courier-coat"
+    },
+    "attendant": {
+      "id": "attendant",
+      "defaultActor": "biped",
+      "headScale": 1.04,
+      "shoulderScale": 0.94,
+      "armScale": 1.02,
+      "legScale": 1.08,
+      "cap": false,
+      "satchel": false,
+      "parcel": false,
+      "head": "attendant-face",
+      "hair": "swept-back",
+      "outfit": "station-uniform"
+    }
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The last word · WGL Studio</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<main>
+  <section class="monitor" aria-label="Story preview">
+    <canvas aria-label="Ken tries to keep a straight face after a sneeze"></canvas>
+    <p id="loading" role="status">Carving the cast…</p>
+  </section>
+  <aside>
+    <header><span>WGL Studio</span><button id="reset">Reset</button></header>
+    <label class="actor">Character <select id="actor"><option value="ken">Ken</option><option value="biped">Courier</option><option value="attendant">Attendant</option></select></label>
+    <h1>The last word</h1>
+    <p class="byline">Ken has one small objection.</p>
+    <section class="transport" aria-label="Performance">
+      <div class="row"><button id="play" disabled>Play</button><span id="moment"></span><time>0.00 / 6.00</time></div>
+      <input id="time" aria-label="Scrub performance" type="range" min="0" max="6000" step="1" value="0">
+      <div id="beats"></div>
+    </section>
+    <nav aria-label="Studio tools">
+      <button data-panel="cast">Cast</button>
+      <button data-panel="skeleton">Skeleton</button>
+      <button data-panel="acting">Acting</button>
+      <button data-panel="environment">Light</button>
+      <button data-panel="director">Camera</button>
+    </nav>
+    <section id="cast">
+      <div class="wardrobe modular">
+        <label>Head <select id="head"></select></label>
+        <label>Hair <select id="hair"></select></label>
+        <label>Outfit <select id="outfit"></select></label>
+      </div>
+      <label>Head size <output></output><input type="range" id="headScale" min="90" max="110" value="100"></label>
+      <label>Shoulder width <output></output><input type="range" id="shoulderScale" min="90" max="110" value="100"></label>
+      <div class="modular">
+        <label>Arm length <output></output><input type="range" id="armScale" min="90" max="110" value="100"></label>
+        <label>Leg length <output></output><input type="range" id="legScale" min="90" max="110" value="100"></label>
+        <div class="parts">
+          <label class="check"><input type="checkbox" id="cap" checked>Cap</label>
+          <label class="check"><input type="checkbox" id="satchel" checked>Satchel</label>
+          <label class="check"><input type="checkbox" id="parcel" checked>Parcel</label>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="grain" checked> Painted wood grain</label>
+    </section>
+    <section id="skeleton" hidden>
+      <label class="check"><input type="checkbox" id="joints"> Show joints and bones</label>
+      <p>Scrub through the reach to check the elbow bend and planted shoes.</p>
+    </section>
+    <section id="acting" hidden>
+      <label class="modular">Action <select id="action"><option value="performance">Performance</option><option value="rest">Rest</option><option value="walk">Walk</option><option value="bow">Bow</option><option value="offer">Offer</option></select></label>
+      <label>Eye direction <output></output><input id="gaze" type="range" min="-100" max="100" value="0"></label>
+      <p id="hint">Watch the near shoulder during the false turn. It drops just before the sneeze.</p>
+    </section>
+    <section id="environment" hidden>
+      <label>Lighting
+        <select id="preset">
+          <option value="morning">Morning</option><option value="noon">Noon</option>
+          <option value="sunset">Sunset</option><option value="moonlight">Moonlight</option>
+          <option value="interior">Interior</option><option value="theatre">Theatre</option><option value="lantern">Lantern</option>
+        </select>
+      </label>
+      <label>Key elevation <output></output><input id="elevation" type="range" min="5" max="80" value="28"></label>
+    </section>
+    <section id="director" hidden>
+      <label>Framing <select id="shot"><option value="auto">Scripted cuts</option><option value="full">Full figure</option><option value="close">Close-up</option></select></label>
+      <label>View angle <output></output><input id="angle" type="range" min="-60" max="60" value="0"></label>
+    </section>
+    <footer><button id="save-recipe" class="modular">Save recipe</button><button id="still" disabled>Save still</button><a href="?watch" id="watch">Watch story ↗</a></footer>
+  </aside>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

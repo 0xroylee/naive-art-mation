@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import type { Page } from 'playwright'
+
+export default async function test({
+  page,
+  input,
+  shot,
+  artifact,
+}: {
+  page: Page
+  input: 'touch' | 'pointer'
+  shot: (name: string) => Promise<unknown>
+  artifact: (name: string, data: Uint8Array) => void
+}) {
+  const press = async (name: string) => {
+    const button = page.getByRole('button', { name, exact: true })
+    if (input === 'touch') await button.tap()
+    else await button.click()
+  }
+  await page.locator('#play:enabled').waitFor()
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const pageUrl = new URL(page.url())
+  await page.goto(pageUrl.origin + '/?actor=biped')
+  await page.locator('#play:enabled').waitFor()
+  await press('Offer')
+  await page.locator('#armScale').press('Home')
+  await page.locator('#legScale').press('End')
+  await page.locator('#satchel').uncheck()
+  await page.locator('#parcel').check()
+  await shot('courier-offer')
+  const [saved] = await Promise.all([page.waitForEvent('download'), press('Save recipe')])
+  const settings = JSON.parse(await readFile((await saved.path())!, 'utf8'))
+  assert.equal(settings.armScale, 0.9)
+  assert.equal(settings.legScale, 1.1)
+  assert.equal(settings.satchel, false)
+  assert.equal(settings.parcel, true)
+  await press('Skeleton')
+  await page.locator('#joints').check()
+  await shot('courier-bones')
+  await press('Acting')
+  await page.selectOption('#action', 'rest')
+  await press('Bow')
+  assert.equal(await page.locator('#action').inputValue(), 'performance')
+  assert.equal(await page.locator('#time').inputValue(), '3220')
+  assert.equal(
+    new URL((await page.getByRole('link').getAttribute('href'))!, page.url()).searchParams.get('action'),
+    'performance',
+  )
+  await page.selectOption('#action', 'walk')
+  await press('Play')
+  await page.clock.fastForward(650)
+  await press('Pause')
+  await Promise.all([page.waitForURL((url) => url.searchParams.has('watch')), page.getByRole('link').click()])
+  await page.locator('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await page.locator('#armScale').inputValue(), '90')
+  assert.equal(await page.locator('#legScale').inputValue(), '110')
+  assert.equal(await page.locator('#action').inputValue(), 'walk')
+  assert.equal(await page.locator('#satchel').isChecked(), false)
+  await page.goto(pageUrl.origin + '/?actor=attendant')
+  await page.locator('#play:enabled').waitFor()
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  for (const id of ['cap', 'satchel', 'parcel']) {
+    assert.equal(await page.locator('#' + id).isChecked(), false)
+  }
+  await shot('attendant')
+  let previous = await page.locator('canvas').screenshot()
+  for (const [slot, initial, replacement] of [
+    ['head', 'attendant-face', 'courier-face'],
+    ['hair', 'swept-back', 'side-part'],
+    ['outfit', 'station-uniform', 'courier-coat'],
+  ]) {
+    assert.equal(await page.locator('#' + slot).inputValue(), initial)
+    await page.selectOption('#' + slot, replacement)
+    const current = await page.locator('canvas').screenshot()
+    assert(!previous.equals(current), slot + ' changes the actor')
+    previous = current
+  }
+  assert.equal(await page.locator('#headScale').inputValue(), '104')
+  assert.equal(await page.locator('#legScale').inputValue(), '108')
+  const [mixedRecipe] = await Promise.all([page.waitForEvent('download'), press('Save recipe')])
+  const mix = JSON.parse(await readFile((await mixedRecipe.path())!, 'utf8'))
+  assert.equal(mix.id, 'attendant')
+  assert.equal(mix.head, 'courier-face')
+  assert.equal(mix.hair, 'side-part')
+  assert.equal(mix.outfit, 'courier-coat')
+  await Promise.all([page.waitForURL((url) => url.searchParams.has('watch')), page.getByRole('link').click()])
+  await page.locator('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await page.locator('#actor').inputValue(), 'attendant')
+  for (const slot of ['head', 'hair', 'outfit']) {
+    assert.equal(await page.locator('#' + slot).inputValue(), mix[slot])
+  }
+  await page.goto(pageUrl.origin + '/?actor=ken')
+  await page.locator('#play:enabled').waitFor()
+  await shot('rest')
+  await press('Glance')
+  await shot('glance')
+  await press('Skeleton')
+  await page.locator('#joints').check()
+  await press('Recovery')
+  await shot('bones')
+  await page.locator('#joints').uncheck()
+  await press('Light')
+  for (const light of ['noon', 'sunset', 'moonlight', 'interior', 'theatre', 'lantern', 'morning']) {
+    await page.selectOption('#preset', light)
+    await shot(light)
+  }
+  await press('Camera')
+  await page.selectOption('#shot', 'full')
+  await press('Cast')
+  await page.locator('#headScale').press('End')
+  await page.locator('#shoulderScale').press('Home')
+  const [download] = await Promise.all([page.waitForEvent('download'), press('Save still')])
+  const png = await readFile((await download.path())!)
+  assert.equal(png.readUInt32BE(16), 1080)
+  assert.equal(png.readUInt32BE(20), 1920)
+  artifact('portrait', png)
+  await press('Rest')
+  await press('Play')
+  await page.clock.fastForward(3901)
+  assert.equal(await page.locator('#moment').textContent(), 'Sneeze')
+  await page.clock.fastForward(2250)
+  assert.equal(await page.locator('#play').textContent(), 'Replay')
+  await Promise.all([page.waitForURL((url) => url.searchParams.has('watch')), page.getByRole('link').click()])
+  await page.locator('#loading').waitFor({ state: 'hidden' })
+  assert.equal(await page.locator('#headScale').inputValue(), '110')
+  assert.equal(await page.locator('#shot').inputValue(), 'full')
+  await page.clock.fastForward(5600)
+  await shot('watch')
+}

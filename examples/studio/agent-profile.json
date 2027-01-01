@@ -1,0 +1,5 @@
+{
+  "builder": { "model": "gpt-6.2-sol", "effort": "medium" },
+  "specialist": { "model": "gpt-6.3-astra", "effort": "high" },
+  "maxCorrectionRounds": 2
+}

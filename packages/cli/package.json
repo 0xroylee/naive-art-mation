@@ -1,0 +1,30 @@
+{
+  "name": "web-game-lab",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "bun": ">=1.4.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "wgl": "bun src/cli.ts"
+  },
+  "dependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright": "1.58.0",
+    "qrcode": "1.5.4",
+    "sculta-3d": "0.6.0",
+    "sharp": "0.35.6",
+    "three": "0.188.0",
+    "vite": "8.4.6",
+    "effect": "4.2.2"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "@types/three": "0.188.0",
+    "@types/qrcode": "1.5.5",
+    "typescript": "7.1.2"
+  }
+}
