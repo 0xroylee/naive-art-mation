@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@naive-art-mation/stage",
+  "version": "0.1.0",
+  "dependencies": {
+    "effect": "4.2.2",
+    "three": "0.188.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts"
+  }
+}

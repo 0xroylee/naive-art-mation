@@ -1,6 +1,10 @@
-# Web Game Lab
+# Naive Art Mation
 
-Bun monorepo. Edit `packages/cli/src/` for the Effect CLI and `packages/game/` for new games. Existing games are independent copies. For gameplay start at [packages/game/AGENTS.md](packages/game/AGENTS.md).
+For FREEZE use [the portrait guide](docs/portrait.md). Keep portrait CLI modules in `packages/cli/src/nam/` and its entry in `packages/cli/src/index.ts`. Check standalone generation with `bun run proof`.
+
+## Web Game Lab
+
+Bun monorepo. Edit `packages/cli/src/` for the Effect CLI and `packages/game/` for legacy Chomp games, or `examples/skit/` for the default story. Existing games are independent copies. For gameplay start at [packages/game/AGENTS.md](packages/game/AGENTS.md).
 
 ## Load only what changes
 
@@ -20,3 +24,15 @@ Use [character-direction](skills/character-direction/SKILL.md) for cast work. St
 ## Checks
 
 Use `rtk` when installed. Run `bun run check` for Oxlint, Biome, types, build and tests. Run `bun run test:e2e` for browser and LAN flows. See [README](README.md) for setup. Report browser and device evidence separately.
+
+<!-- deliver-code:start -->
+## Deliver Code navigation
+
+- Domain language: `CONTEXT.md`
+- Current architecture: `docs/architecture.md`
+- Durable decisions: `docs/adr/`
+- Bounded designs: `docs/design/`
+- Approved specifications: `docs/specs/`
+- Local tickets and resume state: `.scratch/deliver-code/`
+- Heavy research and source material: `../naive-art-mation.knowledge`
+<!-- deliver-code:end -->

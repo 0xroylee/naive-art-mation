@@ -4,6 +4,7 @@
 
 | I want to… | Start here |
 | --- | --- |
+| Build a portrait game | [FREEZE and the nam CLI](portrait.md) |
 | Play my first skit | [Install](../README.md#install) · [Scan the QR code](../README.md#quick-start) |
 | Make a change with Codex or Claude Code | [Example prompt](../README.md#use-with-an-agent) · [Skill instructions](../skills/web-game-lab/SKILL.md) |
 | Edit a carved character | [The handoff art and rig guide](../examples/skit/README.md#carved-folk-art-style) |

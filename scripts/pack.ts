@@ -6,11 +6,19 @@ import manifest from '../packages/cli/package.json'
 // Ship the CLI and editable game together without workspace links or build output.
 const stage = mkdtempSync(join(tmpdir(), 'wgl-pack-'))
 try {
-  const { name, version, license, type, engines, dependencies } = manifest
+  const { version, license, type, engines } = manifest
+  const name = 'web-game-lab'
+  const dependencies = Object.fromEntries(
+    Object.entries(manifest.dependencies).filter(
+      ([key, spec]) => !spec.startsWith('workspace:') && key !== 'gltfpack',
+    ),
+  )
   const pkg = { name, version, license, type, engines, dependencies, bin: { wgl: './bin/wgl' } }
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
   const generated = new Set(
     [
+      'packages/cli/src/nam',
+      'packages/cli/src/index.ts',
       'examples/skit/public/models',
       'examples/studio/public/models',
       'examples/elevator/public/models',

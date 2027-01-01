@@ -6,6 +6,7 @@ The repository started from the Web Game Lab checkout at `ac960ef` and its local
 
 | Asset | Source and build |
 | --- | --- |
+| FREEZE | MPFB character and hand from check-bf-iphone at f8d5220, rebuilt with the [portrait workflow](docs/portrait.md). Preserve the applicable asset terms when reusing a cast. |
 | Carved actors, accessories and scenery | The examples include their Sculta recipes and Three.js scene code. The build generates the runtime models locally. |
 | Inspector and stamp | The inspector GLB is authored by [the included Python exporter](examples/humanoid/art/author_actor.py). The stamp builds from Sculta. |
 | Studio comparison | The project owner's [original cast lineup](examples/studio/art/reference.png) is the source for the comparison view. It is copied into generated studio projects. |

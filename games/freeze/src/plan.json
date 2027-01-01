@@ -1,0 +1,28 @@
+{
+  "actor": "./mei.glb",
+  "camera": { "fov": 38, "distance": 0.67 },
+  "cues": [
+    { "at": 0, "yaw": -0.45, "pitch": 0, "roll": 0.05, "smile": 0.06, "blink": 0 },
+    { "at": 1.05, "yaw": -0.5, "pitch": 0.05, "roll": 0.08, "smile": 0.1, "blink": 0 },
+    { "at": 1.13, "yaw": -0.5, "pitch": 0.05, "roll": 0.08, "smile": 0.1, "blink": 1 },
+    { "at": 1.22, "yaw": -0.5, "pitch": 0.05, "roll": 0.08, "smile": 0.1, "blink": 0 },
+    { "at": 2, "yaw": -0.45, "pitch": 0.05, "roll": 0.08, "smile": 0.1, "blink": 0 },
+    { "at": 2.35, "yaw": -0.43, "pitch": 0.01, "roll": 0.04, "smile": 0, "blink": 0 },
+    { "at": 2.8, "yaw": 0, "pitch": 0.055, "roll": 0.03, "smile": 0, "blink": 0 },
+    { "at": 3.75, "yaw": 0, "pitch": 0.06, "roll": 0.12, "smile": 0.16, "blink": 0 },
+    { "at": 4, "yaw": -0.45, "pitch": 0.035, "roll": 0.02, "smile": 0, "blink": 0 },
+    { "at": 5.2, "yaw": -0.44, "pitch": 0.01, "roll": 0.02, "smile": 0.08, "blink": 0 },
+    { "at": 5.62, "yaw": -0.18, "pitch": 0.1, "roll": -0.09, "smile": 0.28, "blink": 0.22 },
+    { "at": 5.95, "yaw": -0.44, "pitch": 0.05, "roll": 0.01, "smile": 0.3, "blink": 0 },
+    { "at": 6.8, "yaw": -0.5, "pitch": 0.02, "roll": 0.04, "smile": 0.16, "blink": 0 },
+    { "at": 7.1, "yaw": -0.43, "pitch": 0.02, "roll": 0.03, "smile": 0.02, "blink": 0 },
+    { "at": 7.4, "yaw": 0, "pitch": 0.055, "roll": -0.06, "smile": 0, "blink": 0 },
+    { "at": 8.35, "yaw": 0, "pitch": 0.07, "roll": -0.1, "smile": 0.13, "blink": 0 },
+    { "at": 8.6, "yaw": -0.47, "pitch": 0.02, "roll": 0.015, "smile": 0, "blink": 0 },
+    { "at": 10, "yaw": -0.44, "pitch": 0.03, "roll": 0.08, "smile": 0.2, "blink": 0 },
+    { "at": 10.5, "yaw": 0, "pitch": 0.07, "roll": 0.17, "smile": 0.15, "blink": 0 },
+    { "at": 11.3, "yaw": 0, "pitch": 0.05, "roll": 0.06, "smile": 0.42, "blink": 0 },
+    { "at": 11.5, "yaw": -0.48, "pitch": 0.03, "roll": 0.06, "smile": 0.11, "blink": 0 },
+    { "at": 12, "yaw": -0.45, "pitch": 0, "roll": 0.05, "smile": 0.06, "blink": 0 }
+  ]
+}

@@ -1,8 +1,22 @@
-# Web Game Lab
+# Naive Art Mation
+
+The workspace CLI has two entry points. `src/cli.ts` and bin/wgl serve Web Game Lab. `src/index.ts` delegates to src/nam for portrait games. The wgl archive excludes portrait modules and workspace dependencies. The nam generator copies just the portrait modules, cast scripts, engine, stage and game.
+
+## Portrait games
+
+The game imports engine and stage independently. The CLI consumes the stage schema and the game's playtest contract. Browser entry points have no dependency on the CLI. Tooling and Effect layers are separate exports to keep the production bundle small.
+
+- **engine** exposes defineGame. Supply initial, advance and input. The state is mutable and a live sample is borrowed. Advance must resolve all transitions through the requested time before an input at that time. Anchor interpolation to transition times, as FREEZE does with heldSince and banked. Seeded random draws belong to transitions, never frames. Start records events. Seek reconstructs in O(inputs through time) without stepping through frames. Decode external journals once through engine/services. The testLayer supplies deterministic time, random draws, bytes and output traces.
+- **stage** encapsulates bind rotations, world-space analytic IK, gaze splitting and morph channels. Bind once. Reuse vectors, gaze options, sampleCue and microLife output objects during animation. The actor exposes lookAt, expression, reach and attach. Camera projection, PiP and depth-only overlay own the Three.js rendering details. Stage/schema validates external input before preview and builds.
+- **cli** runs Effect programs for local production. The studio embeds the same game with ?replay=1. The game exposes a synchronous window.__REPLAY__ with marks, duration and seek(ms). The contrast command consumes CSS eye boxes and compares the warning to the identical frame with its shadow hidden. playtest.ts owns game-specific gestures and sampling configuration. The exported dist excludes the editor and toolchain.
+
+The default cast uses ten morph channels. Five expression presets were extracted and five added for wink, startled, sleepy, doubtful and tense poses. Audio is procedural foley. Native sharing is browser-dependent.
+
+## Web Game Lab
 
 The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
 
-Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated games have no Effect or workspace dependency.
+Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated Web Game Lab games have no Effect or workspace dependency.
 
 The legacy Chomp import step validates GLB metadata and scene bounds or rasterizes images, writes the prepared asset under public/assets and points src/player.json to it. Replaced generated media goes into .scratch/previous. The 2D GLB path renders a front view. The 3D path uses the original geometry, fits its resting bounds and plays its run, walk or first available clip. The rule clock and hit area stay independent of art.
 

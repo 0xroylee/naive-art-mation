@@ -4,5 +4,26 @@
     "correctness": "error",
     "suspicious": "warn"
   },
-  "ignorePatterns": ["**/.scratch/**", "**/dist/**", "**/lib/**", "**/node_modules/**"]
+  "ignorePatterns": [
+    "**/.scratch/**",
+    "**/dist/**",
+    "**/lib/**",
+    "**/node_modules/**",
+    "tools/oxlint/anti-slop/**"
+  ],
+  "jsPlugins": [
+    {
+      "name": "anti-slop-effect",
+      "specifier": "./tools/oxlint/anti-slop/effect/index.ts"
+    }
+  ],
+  "rules": {
+    "anti-slop-effect/no-service-constructor-imports": "error",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allow": ["__REPLAY__"]
+      }
+    ]
+  }
 }

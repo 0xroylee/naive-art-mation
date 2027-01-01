@@ -1,4 +1,6 @@
-# Naive Art Mation · Web Game Lab
+# Naive Art Mation
+
+本仓库包含两套创作工具。下方介绍 Web Game Lab 的 Sculta 短剧。制作竖屏游戏时，在仓库根目录安装依赖后运行 `bun run dev` 试玩 FREEZE，运行 `bun run studio` 预览角色动作。用 `bun run nam create ../my-game` 生成独立项目。详见 [nam 指南](docs/portrait.md)。
 
 <p align="center">
   <img src="examples/buddy.svg" alt="Web Game Lab 的小狐狸 Buddy" width="100" />

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071218">
+<title>FREEZE</title>
+</head>
+<body>
+<main id="game" data-state="ready" data-cue="safe">
+  <canvas id="world"></canvas>
+  <div id="shade"></div>
+  <header>
+    <h1>FREEZE</h1>
+    <button id="audio" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9H8L13 5V19L8 15H4Z"/><path class="sound" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg></button>
+    <button id="language" aria-label="Language">EN</button>
+  </header>
+  <div id="progress"><div id="track"><div id="bar"></div></div><span id="score">000</span><small>/100</small></div>
+  <div id="instruction"><strong id="signal"></strong><span id="hint"></span></div>
+  <div id="monitor"><b>● REC</b><span>CAM 07</span></div>
+  <div id="shadow"></div>
+  <div id="control"><button id="hold" disabled>···</button><div id="target"></div></div>
+  <section hidden id="result">
+    <h2 id="ending"></h2>
+    <p id="points"></p>
+    <button id="retry"></button>
+    <button id="share"></button>
+    <a hidden id="link"></a>
+  </section>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

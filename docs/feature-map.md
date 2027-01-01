@@ -4,6 +4,8 @@ Use the prefix before the dot in [component boundaries](components.md). Paths st
 
 | ID | Actor and action | Observable result | Entry point | Evidence or check | Related IDs |
 | --- | --- | --- | --- | --- | --- |
+| portrait.create | Creator runs `nam create` | Standalone FREEZE workspace | `packages/cli/src/nam/project.ts#create` | `tests/proof.ts` | `portrait.verify` |
+| portrait.verify | Creator runs `nam verify` | Mobile checks and bounded gzip build | `packages/cli/src/nam/mobile.ts#checkMobile` | `tests/cli.test.ts`, `tests/proof.ts` | `portrait.create` |
 | project.init | Creator runs `wgl init` | Codex and Claude Code discover web-game-lab and character-direction | `packages/cli/src/project.ts#installSkill` | `tests/workflow.test.mjs` | `project.create` installs these too |
 | project.create | Creator runs `wgl create` | Editable Sculta and Three.js skit in an empty directory by default | `packages/cli/src/project.ts#create` | `tests/create.test.mjs`, `tests/navigation.test.mjs` | `project.init` |
 | project.character | Creator runs `wgl character create` with a base preset | Independent studio and editable character recipe | `packages/cli/src/character.ts#createCharacter` | `tests/character.test.mjs` | `project.init` |
