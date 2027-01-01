@@ -1,6 +1,7 @@
-import { expect, test } from 'bun:test'
-import { Raycaster, MathUtils, type Object3D, Vector3 } from 'three'
+import { expect, spyOn, test } from 'bun:test'
+import { Raycaster, MathUtils, Object3D, Quaternion, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { fitHead } from '../src/head'
 import { bindBiped } from '../src/biped'
 import { sizes as controls, measurements, type Proportions } from '../src/dimensions'
 import normal from '../src/recipe.json'
@@ -19,8 +20,8 @@ const angle = (a: Vector3, b: Vector3, c: Vector3) =>
 
 async function load() {
   const loader = new GLTFLoader()
-  const [model, cap, satchel, parcel] = await Promise.all(
-    ['courier', 'cap', 'satchel', 'parcel'].map(async (name) => {
+  const [model, cap, satchel, parcel, hands] = await Promise.all(
+    ['courier', 'cap', 'satchel', 'parcel', 'hands'].map(async (name) => {
       const file = new URL(`../public/models/${name}.glb`, import.meta.url)
       return (await loader.parseAsync(await Bun.file(file).arrayBuffer(), '')).scene
     }),
@@ -28,7 +29,7 @@ async function load() {
   const nodes = new Map<string, Object3D>()
   const node = (name: string) => nodes.get(name)!
   const point = (name: string) => new Vector3().setFromMatrixPosition(node(name).matrixWorld)
-  const rig = bindBiped(model, { cap, satchel, parcel })
+  const rig = bindBiped(model, { cap, satchel, parcel, hands })
   model.traverse((object) => nodes.set(object.name, object))
   for (const name of measurements(normal).joints) expect(node(name)).toBeDefined()
   function checkLinks(sizes: ReturnType<typeof measurements>, carrying = true) {
@@ -214,5 +215,104 @@ test('the jacket meets both upper sleeves across shoulder sizes', async () => {
         expect(sleeve.distance + coat.distance).toBeLessThan(0.398)
       }
     }
+  }
+})
+
+test('toss and mishap keep the shoes planted and the carved grips on the mail in either direction', async () => {
+  const { pose, node, point, checkLinks, cap } = await load()
+  const hand = (side: string, name: string) => node('hand' + side).getObjectByName(name)!
+  function holds(side: string, name: string) {
+    expect(hand(side, name).visible).toBe(true)
+    expect(
+      hand(side, name + 'Target')
+        .getWorldPosition(new Vector3())
+        .distanceTo(point('contact' + side)),
+    ).toBeLessThan(0.002)
+    expect(
+      hand(side, name + 'Socket')
+        .getWorldPosition(new Vector3())
+        .distanceTo(point('hand' + side)),
+    ).toBeLessThan(0.002)
+  }
+  for (const sizes of costumes()) {
+    const opts = { ...sizes, skeleton: false, gaze: 0 }
+    const mm = measurements(sizes)
+    pose(0, { ...opts, action: 'rest' })
+    const soles = [point('soleL'), point('soleR')]
+    for (const action of ['toss', 'mishap'] as const) {
+      const seek = (ms: number) => pose(ms, { ...opts, action })
+      seek(0)
+      holds('L', 'CloseHand')
+      const start = point('contactL')
+      for (let frame = 216; frame >= 0; frame--) {
+        seek((frame * 1000) / 60)
+        checkLinks(mm, false)
+        expect(point('soleL').distanceTo(soles[0])).toBeLessThan(0.002)
+        expect(point('soleR').distanceTo(soles[1])).toBeLessThan(0.002)
+        expect(node('palmL').visible || node('thumbR').visible).toBe(false)
+        if (frame === 216) expect(point('contactL').distanceTo(start)).toBeLessThan(1e-6)
+      }
+      if (action === 'toss') {
+        seek(1300)
+        expect(hand('L', 'SoftHand').visible).toBe(true)
+        expect(point('contactL').y).toBeGreaterThan(start.y + 0.32)
+        seek(1700)
+        holds('R', 'CloseHand')
+        seek(2500)
+        holds('R', 'OfferHand')
+        expect(point('contactL').z).toBeGreaterThan(start.z + 0.07)
+      } else {
+        seek(2200)
+        expect(Math.abs(cap.rotation.z)).toBeGreaterThan(0.2)
+        seek(0)
+        expect(cap.rotation.z).toBeCloseTo(0)
+      }
+    }
+    pose(0, { ...opts, action: 'rest' })
+    expect(node('palmL').visible && node('thumbR').visible).toBe(true)
+    checkLinks(mm)
+  }
+})
+
+test('the bartender tracks the glance, blinks and recoils without cloning on seeks', async () => {
+  const { pose, head, cap, node } = await load()
+  const file = new URL('../public/models/bartender-face.glb', import.meta.url)
+  const portrait = (
+    await new GLTFLoader().parseAsync(await Bun.file(file).arrayBuffer(), '')
+  ).scene.getObjectByName('head')!
+  const fit = fitHead(head, portrait, [], { accessory: 'moustache', pupilScale: 0.9 })
+  const pupil = portrait.getObjectByName('pupilL')!
+  const brow = portrait.getObjectByName('browL')!
+  const whiskers = portrait.getObjectByName('moustache')!
+  const x = pupil.position.x
+  const y = brow.position.y
+  const seek = (ms: number, action: 'toss' | 'mishap') => {
+    const { rebound, tilt } = pose(ms, { ...normal, action, skeleton: false, gaze: 0 })
+    fit(true, rebound, tilt)
+  }
+  const spies = [
+    spyOn(Vector3.prototype, 'clone'),
+    spyOn(Quaternion.prototype, 'clone'),
+    spyOn(Object3D.prototype, 'clone'),
+  ]
+  try {
+    for (let frame = 0; frame < 500; frame++) seek((frame * 127) % 3600, frame % 2 ? 'toss' : 'mishap')
+    seek(250, 'toss')
+    expect(pupil.position.x).toBeGreaterThan(x + 0.008)
+    seek(1750, 'toss')
+    expect(whiskers.rotation.z).toBeGreaterThan(0.1)
+    seek(920, 'mishap')
+    expect(pupil.visible).toBe(false)
+    seek(2200, 'mishap')
+    expect(brow.position.y).toBeGreaterThan(y + 0.01)
+    expect(whiskers.rotation.z).toBeLessThan(-0.2)
+    expect(cap.parent).toBe(node('torso'))
+    seek(0, 'toss')
+    expect(cap.parent).toBe(node('capMount'))
+    expect(whiskers.rotation.z).toBe(0)
+    expect(pupil.visible).toBe(true)
+    for (const spy of spies) expect(spy).not.toHaveBeenCalled()
+  } finally {
+    for (const spy of spies) spy.mockRestore()
   }
 })

@@ -111,6 +111,20 @@
       "source": "art/station-uniform.sculta",
       "archetype": "biped",
       "finish": "painted-wood"
+    },
+    {
+      "id": "bartender-face",
+      "slot": "head",
+      "source": "art/bartender-face.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
+    },
+    {
+      "id": "carved-hands",
+      "slot": "hands",
+      "source": "art/hands.sculta",
+      "archetype": "biped",
+      "finish": "painted-wood"
     }
   ],
   "presets": {

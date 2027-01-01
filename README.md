@@ -127,7 +127,7 @@ New projects include the skill. To add it to an existing workspace, run `wgl ini
 
 ## Use with an agent
 
-`wgl create` installs [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
+`wgl create` and `wgl character create` install [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
 
 Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/wgl`. The skills contain instructions and require the local CLI.
 
@@ -157,6 +157,10 @@ Run `wgl build` for a static export in `dist/` and serve that folder over HTTP. 
 ## Build a carved character
 
 Run `wgl cast list` to see the existing actors and `wgl parts list` for adjustable parts. Try `wgl character create postie --base courier`, open the new directory, and run `wgl character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
+
+To try the bartender, run `wgl character create barman --base attendant` and enter `barman`. Set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Run `wgl character check barman` and `wgl character sheet barman`, then `wgl dev`. Scrub **Toss** to see the carved hands launch, catch and present the parcel. Try **Mishap** for the fumbled catch. The [head adapter](packages/stage/src/head.ts) follows the original gaze and gives the moustache its own bounce.
+
+Export either 3.6-second take from that directory with `wgl film --take toss --out .scratch/toss.mp4` or `wgl film --take mishap --out .scratch/mishap.mp4`.
 
 ## 3D story examples
 

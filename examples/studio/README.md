@@ -42,3 +42,24 @@ Edit the sculpt in [ken.sculta](art/ken.sculta) and restart the preview to rebui
 Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `wgl playtest` for the studio and watch views. Use `wgl critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
 
 Run `wgl film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.
+
+## Toss the mail
+
+Choose **Attendant** in Cast and **Bartender** under Head. For a saved character, use the attendant base and set `"head": "bartender-face"` and `"cap": true` in `src/recipe.json`. Under Acting choose **Toss** or **Mishap**. Each action runs for 3.6 seconds. Both supply the parcel and Mishap also supplies the cap. Returning to Performance restores your accessories and the original hands.
+
+| Beat | Toss | Mishap |
+| --- | --- | --- |
+| Glance at 0.25 s | Eyes lead the throw | The same tell, with less time to prepare |
+| Release | Left grip opens at 0.90 s | Mail slips free at 0.56 s |
+| Contact | Right grip catches at 1.70 s | The parcel bumps the brim and the eyes blink |
+| Aftermath | The open right palm presents the mail | The cap and moustache sit crooked |
+| Return | Both hands meet for the reset | The cap settles back on the crown |
+
+Edit [the hands](art/hands.sculta) at the cuff socket and parcel target of each pose. Studio mirrors the sculpt onto the opposite wrist. Keep the separate eye, pupil, brow and moustache pivots on [the portrait](art/bartender-face.sculta) so the driver can move them independently.
+
+The original Studio films these two takes with the bartender. A generated character project films its own saved recipe.
+
+```sh
+wgl film --take toss --out .scratch/toss.mp4
+wgl film --take mishap --out .scratch/mishap.mp4
+```

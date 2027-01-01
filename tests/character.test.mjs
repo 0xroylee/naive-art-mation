@@ -83,6 +83,9 @@ test('attendant is copy-owned with compatible wardrobe slots and an MIT notice',
   assert.equal(readFileSync(join(created.directory, 'LICENSE'), 'utf8'), readFileSync('LICENSE', 'utf8'))
   const inspect = () => JSON.parse(run(created.directory, 'character', 'inspect', 'porter'))
   assert.deepEqual(inspect().recipe, recipe)
+  const bartender = { ...recipe, head: 'bartender-face', cap: true }
+  writeFileSync(join(created.directory, created.recipe), JSON.stringify(bartender))
+  assert.deepEqual(inspect().recipe, bartender)
   writeFileSync(
     join(created.directory, created.recipe),
     JSON.stringify({ ...recipe, hair: 'station-uniform' }),
