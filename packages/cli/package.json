@@ -9,7 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "wgl": "bun src/cli.ts"
+    "naivemation": "bun src/cli.ts"
   },
   "dependencies": {
     "gltf-validator": "2.0.0-dev.3.10",

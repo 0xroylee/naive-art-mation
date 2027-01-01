@@ -2,32 +2,32 @@ import { Effect } from 'effect'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 import { create, installSkill, runBun, project } from './project.ts'
-const help = `Web Game Lab • run wgl inside your game after creation
+const help = `Naivemation • run naivemation inside your game after creation
 
-  wgl init                              Install local Codex and Claude Code skills
-  wgl create <directory> [--2d|--3d] [--no-install]
-                                        Start The handoff, or Chomp! with an explicit mode
-  wgl asset inspect <file>              Read image or GLB metadata
-  wgl asset import <file>               Set the active character
-  wgl cast list                         List the character library
-  wgl parts list                        List construction parts
-  wgl character create <id> [--base courier|clerk|attendant] [--no-install]
-                                        Copy the studio with an editable character
-  wgl character inspect <id>            Read the character recipe and proportions
-  wgl character check <id>              Run the studio's character checks
-  wgl character sheet <id>              Export the character sheet PNG
-  wgl character compare <id>            Export the reference comparison PNG
-  wgl model <source.sculta> [--out file.glb]
-  wgl sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
-  wgl dev [--lan] [--port 5173]         Serve preview and optional phone QR
-  wgl check                             Run project checks
-  wgl browsers                          Install Chromium and WebKit for Playwright
-  wgl playtest                          Test both browsers at phone sizes
-  wgl critique [--beat id] [--fail-on-findings]
-                                        Check story framing at both phone sizes
-  wgl film [--take id] [--out file.mp4] [--audio file]
-                                        Export a 1080x1920 story take via FFmpeg
-  wgl build                             Create a portable dist directory
+  naivemation init                              Install local Codex and Claude Code skills
+  naivemation create <directory> [--2d|--3d] [--no-install]
+                                                Start The handoff, or Chomp! with an explicit mode
+  naivemation asset inspect <file>              Read image or GLB metadata
+  naivemation asset import <file>               Set the active character
+  naivemation cast list                         List the character library
+  naivemation parts list                        List construction parts
+  naivemation character create <id> [--base courier|clerk|attendant] [--no-install]
+                                                Copy the studio with an editable character
+  naivemation character inspect <id>            Read the character recipe and proportions
+  naivemation character check <id>              Run the studio's character checks
+  naivemation character sheet <id>              Export the character sheet PNG
+  naivemation character compare <id>            Export the reference comparison PNG
+  naivemation model <source.sculta> [--out file.glb]
+  naivemation sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
+  naivemation dev [--lan] [--port 5173]         Serve preview and optional phone QR
+  naivemation check                             Run project checks
+  naivemation browsers                          Install Chromium and WebKit for Playwright
+  naivemation playtest                          Test both browsers at phone sizes
+  naivemation critique [--beat id] [--fail-on-findings]
+                                                Check story framing at both phone sizes
+  naivemation film [--take id] [--out file.mp4] [--audio file]
+                                                Export a 1080x1920 story take via FFmpeg
+  naivemation build                             Create a portable dist directory
 
 Commands print JSON results to stdout. Use --help to see this guide.`
 
@@ -111,12 +111,12 @@ async function main() {
   if (verb === 'film' && !args.length)
     return (await import('./film.ts')).film({ take: v.take, out: v.out, audio: v.audio })
   if (args.length || !['check', 'build', 'dev', 'playtest'].includes(verb))
-    throw Error('Invalid command or arguments. Run wgl --help.')
+    throw Error('Invalid command or arguments. Run naivemation --help.')
   if (verb === 'playtest') return (await import('./playtest.ts')).playtest()
   const game = project()
   if (verb === 'check') {
     if (game.kind === 'story' && !game.hasCheck) {
-      throw Error('This project has no check script. Use wgl playtest and wgl critique.')
+      throw Error('This project has no check script. Use naivemation playtest and naivemation critique.')
     }
     const command = game.kind === 'story' ? ['run', 'check'] : ['tests/check.mjs']
     execFileSync(process.execPath, command, { stdio: 'inherit' })
@@ -144,7 +144,7 @@ await Effect.runPromise(
       if (result !== undefined) console.log(JSON.stringify(result, null, 2))
     },
     onFailure: (error) => {
-      console.error('wgl:', error.message)
+      console.error('naivemation:', error.message)
       process.exitCode = 1
     },
   }),

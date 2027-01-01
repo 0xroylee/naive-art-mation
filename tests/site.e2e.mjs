@@ -97,15 +97,15 @@ async function verifyTools(page, base) {
   ]) {
     for (const tie of ['vermilion', 'indigo']) {
       const hash = '#v1.' + tie + '.' + cue
-      await visit(page, base + '?wgl=critique' + hash, () => !!window.wglStory)
+      await visit(page, base + '?naivemation=critique' + hash, () => !!window.naivemationStory)
       const frames = await page.evaluate(() =>
-        ['tell', 'spill', 'handoff'].map((id) => window.wglStory.inspect(id)),
+        ['tell', 'spill', 'handoff'].map((id) => window.naivemationStory.inspect(id)),
       )
       for (const frame of frames) assert.deepEqual(findVisualFindings(frame, page.viewportSize()), [])
       assert.ok(frames[1].masks.some((m) => m.id === 'remix'))
-      await visit(page, base + '?wgl=film' + hash, () => !!window.wglStory)
+      await visit(page, base + '?naivemation=film' + hash, () => !!window.naivemationStory)
       const take = await page.evaluate(() => {
-        const { takes, render } = window.wglStory
+        const { takes, render } = window.naivemationStory
         return { takes, png: render('spill', 940).startsWith('data:image/png;base64,') }
       })
       assert.equal(take.png, true)

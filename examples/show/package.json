@@ -1,8 +1,8 @@
 {
-  "name": "wgl-show",
+  "name": "naivemation-show",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naivemation": {
     "project": "story"
   },
   "packageManager": "bun@1.4.4",

@@ -1,8 +1,8 @@
 {
-  "name": "wgl-episode",
+  "name": "naivemation-episode",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naivemation": {
     "project": "story"
   },
   "scripts": {

@@ -8,18 +8,18 @@
     "packages/*"
   ],
   "scripts": {
-    "wgl": "bun packages/cli/src/cli.ts",
+    "naivemation": "bun packages/cli/src/cli.ts",
     "typecheck": "tsc --noEmit && bun run --filter escape-game --filter @naive-art-mation/cli typecheck",
     "build": "bun run typecheck && bun run --filter escape-game build",
     "test": "bun test && bun test ./examples/humanoid/tests/actor.test.ts",
-    "test:e2e": "bun run test:wgl",
+    "test:e2e": "bun run test:naivemation",
     "lint": "oxlint --deny-warnings .",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "check": "bun run lint && bun run format:check && bun run build && bun run test",
     "pack:cli": "bun scripts/pack.ts",
     "verify": "bun run check && bun run test:e2e",
-    "test:wgl": "bun test --timeout 180000 ./tests/play.e2e.mjs"
+    "test:naivemation": "bun test --timeout 180000 ./tests/play.e2e.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

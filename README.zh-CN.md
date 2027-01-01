@@ -33,38 +33,38 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### 安装 `wgl` 命令（Web Game Lab）
+### 安装 `naivemation` 命令（Web Game Lab）
 
-推荐全局安装 `wgl`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
+推荐全局安装 `naivemation`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
 
 ```sh
-bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
-wgl --help
+bun run pack:cli && bun add -g ./naivemation-0.2.0.tgz
+naivemation --help
 ```
 
-请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `wgl init` 和 `wgl create`。
+请确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已在 `PATH` 中。命令列表开头应该是 `naivemation init` 和 `naivemation create`。
 
-如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naive-art-mation/bin/wgl`，或在仓库根目录运行 `bun run wgl -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-wgl)。
+如果不希望全局安装，也可以在单个交互终端里执行 `export PATH="$PWD/bin:$PATH"`，直接调用 `/path/to/naive-art-mation/bin/naivemation`，或在仓库根目录运行 `bun run naivemation -- <命令>`。注意 `export PATH` 不会保留到新终端或智能体的下一次命令调用中。详见[排错说明](examples/README.zh-CN.md#终端找不到-naivemation)。
 
 ## 快速开始
 
 完成[安装](#安装)后，在与工具包并列的位置创建一个新的 `handoff` 目录。目标目录必须为空。
 
 ```sh
-wgl create ../handoff &&
+naivemation create ../handoff &&
   cd ../handoff &&
-  wgl dev --lan
+  naivemation dev --lan
 ```
 
 手机连上同一个 Wi-Fi，扫描终端里的二维码。点 **Start** 开始，留意店员的眼神，等他的肩膀放低后点 **Pass the cup**。递早了，茶会洒到领带上。两种结局都可以保存一张没有操作按钮的 1080 × 1920 剧照。
 
-分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `wgl dev`。
+分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `naivemation dev`。
 
 ## 用智能体修改游戏
 
-`wgl create` 会把 [web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `wgl init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成仓库绝对路径并选择两个技能。
+`naivemation create` 会把 [naive-art-mation](skills/naive-art-mation/SKILL.md)、[web-game-lab](skills/web-game-lab/SKILL.md) 和 [character-direction](skills/character-direction/SKILL.md) 安装到 `.agents/skills/` 和 `.claude/skills/`。已有项目可以运行 `naivemation init`。使用 Skills CLI 时，也可以在另一个项目中运行 `npx skills add /absolute/path/to/naive-art-mation`，换成仓库绝对路径并选择需要的技能。
 
-由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `wgl`，或在提示中提供绝对路径 `/path/to/naive-art-mation/bin/wgl`。技能只提供指引，执行仍依赖本地 CLI。
+由于智能体每次执行命令都在新的 shell 中运行，建议在[安装](#安装)阶段全局安装 `naivemation`，或在提示中提供绝对路径 `/path/to/naive-art-mation/bin/naivemation`。技能只提供指引，执行仍依赖本地 CLI。
 
 停止预览，留在 `handoff` 目录，启动 `codex` 或 `claude`。使用 Codex 时在请求开头加上 `$web-game-lab`，使用 Claude Code 时加上 `/web-game-lab`。
 
@@ -76,24 +76,24 @@ Web Game Lab 无需注册账号。所用智能体的额度限制和费用仍然�
 
 ## 测试与导出
 
-在 `wgl` 游戏目录里运行以下命令。浏览器只需安装一次。
+在 `naivemation` 游戏目录里运行以下命令。浏览器只需安装一次。
 
 ```sh
-wgl browsers
-wgl check
-wgl playtest
-wgl critique
+naivemation browsers
+naivemation check
+naivemation playtest
+naivemation critique
 ```
 
 `check` 验证关节、握杯和重置。`playtest` 会构建短剧并重放两种结局，把截图和 `result.json` 保存到 `.scratch/playtest/<run>/`。`critique` 检查画面构图及操作按钮是否遮挡主体。操作手感还需要在真机上验证。
 
-运行 `wgl build` 静态导出，然后通过 HTTP 提供 `dist/` 里的文件。安装 FFmpeg 后，运行 `wgl film --take handoff --out handoff.mp4` 将顺利递杯的结局导出为 1080 × 1920 竖屏短片。用 `--take spill` 可以导出茶洒出来的结局。
+运行 `naivemation build` 静态导出，然后通过 HTTP 提供 `dist/` 里的文件。安装 FFmpeg 后，运行 `naivemation film --take handoff --out handoff.mp4` 将顺利递杯的结局导出为 1080 × 1920 竖屏短片。用 `--take spill` 可以导出茶洒出来的结局。
 
 ## 制作木偶
 
-用 `wgl cast list` 查看现有角色，用 `wgl parts list` 查看可调部件。运行 `wgl character create postie --base courier` 创建邮差，进入新目录后运行 `wgl character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)和[造型对照](docs/art-direction.md)。
+用 `naivemation cast list` 查看现有角色，用 `naivemation parts list` 查看可调部件。运行 `naivemation character create postie --base courier` 创建邮差，进入新目录后运行 `naivemation character sheet postie` 查看角色图。更多选项见[角色工作室](examples/studio/README.md#build-a-character)和[造型对照](docs/art-direction.md)。
 
-要创建 Chomp! 追逐游戏，用 `wgl create ../chomp --2d` 创建 Canvas 版，或用 `wgl create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
+要创建 Chomp! 追逐游戏，用 `naivemation create ../chomp --2d` 创建 Canvas 版，或用 `naivemation create ../chomp --3d` 创建 Three.js 版。[观看 Chomp! 演示](docs/chomp.mp4)
 
 ## 构建剧场
 

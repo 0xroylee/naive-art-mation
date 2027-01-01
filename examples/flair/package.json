@@ -1,8 +1,8 @@
 {
-  "name": "wgl-flair",
+  "name": "naivemation-flair",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naivemation": {
     "project": "story"
   },
   "scripts": {

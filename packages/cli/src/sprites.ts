@@ -12,7 +12,7 @@ export async function turntable(bytes: Buffer, frames: number, size: number) {
       const page = await browser.newPage()
       await page.route('**/*', (route) => {
         const { origin, pathname } = new URL(route.request().url())
-        if (origin !== 'http://wgl.local') return route.abort()
+        if (origin !== 'http://naivemation.local') return route.abort()
         if (pathname === '/')
           return route.fulfill({
             contentType: 'text/html',
@@ -33,7 +33,7 @@ export async function turntable(bytes: Buffer, frames: number, size: number) {
           contentType: 'text/javascript',
         })
       })
-      await page.goto('http://wgl.local/')
+      await page.goto('http://naivemation.local/')
       const png = await page.evaluate(
         async (params) => {
           const module = '/render.js'
