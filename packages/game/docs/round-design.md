@@ -56,7 +56,6 @@ Start with contrasting silhouettes and a readable line of sight. Check from the 
 - **SomenRush.** Anchor chopsticks between fingers and land at the rules target. Swap long and short arms. Inspect the contact frame for sliding and assert identical hits.
 - **Soap Panic.** Replay the same busy seed with audio on, muted, then deferred. Compare event cost separately from frame p95. Verify sound still lands on the action.
 - **The Quiet Commute.** Reuse a ticket, cast and station. Make the ticket a way out at the payoff. Ask a silent viewer which detail changed meaning.
-- **DON’T SCROLL.** Compare fixed waits after swiping, stopping for a shadow, and resuming only when both eyes return to the TV. If all win, compare time to the same score and misses. A tie gives no evidence that watching both cues helps.
 
 ## Isolate the cause
 
