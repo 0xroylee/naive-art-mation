@@ -16,7 +16,7 @@ import { loadBiped, readRecipe, type Action } from './character'
 
 export async function sheet(compare: boolean, selection: ReturnType<typeof readRecipe>) {
   const recipe = selection
-  const actor = await loadBiped()
+  const actor = await loadBiped({ propActions: recipe.head === 'bartender-face' })
   const scene = new Scene()
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setSize(600, 720, false)
