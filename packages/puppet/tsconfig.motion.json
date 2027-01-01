@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "../stage/src" },
+  "include": ["../stage/src/hands.ts", "../stage/src/choreo.ts"]
+}

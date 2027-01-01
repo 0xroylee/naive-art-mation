@@ -1,13 +1,13 @@
 import test from 'node:test'
+import { copies as runtimeCopies } from '../packages/puppet/sync.ts'
 import assert from 'node:assert/strict'
 import { readFileSync, lstatSync } from 'node:fs'
 
 // Starters ship editable copies so they can run outside the monorepo.
 for (const [file, source, ...copies] of [
-  ['paint.ts', 'examples/studio', 'elevator', 'skit', 'flair'],
+  ...Object.entries(runtimeCopies).map(([name, projects]) => [name, 'packages/puppet', ...projects]),
   ['rig.ts', 'examples/studio', 'elevator'],
   ['two-bone.ts', 'examples/studio', 'elevator', 'show', 'flair'],
-  ['socket.ts', 'examples/skit', 'studio', 'elevator', 'flair'],
   ['hands.ts', 'packages/stage', 'flair'],
   ['choreo.ts', 'packages/stage', 'flair'],
 ]) {

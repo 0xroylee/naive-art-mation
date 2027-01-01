@@ -1,5 +1,5 @@
 import { Group, Matrix4, type Object3D } from 'three'
-export { socket } from './socket'
+export { socket } from './socket.js'
 
 type Vec = readonly [number, number, number]
 type Joint = { parent?: string; at: Vec; parts: readonly string[] }
