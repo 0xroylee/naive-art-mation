@@ -1,6 +1,6 @@
 # Naiveit
 
-Naiveit is a workshop for puppet characters. A creator describes a character and keeps it as a carved, painted, jointed puppet whose recipe, parts and acting live in its own folder. Skits, starter games and the theatre page exist to show characters. Use [glossary](docs/glossary.md) words when writing for creators.
+Naiveit is a workshop for puppet characters. A creator describes a character and keeps it as a jointed wooden puppet. The puppet's folder holds its recipe, parts and acting. Skits, starter games and the theatre page exist to show characters. Use [glossary](docs/glossary.md) words when writing for creators.
 
 ## Character workshop
 
