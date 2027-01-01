@@ -4,9 +4,11 @@
 
 [![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-[Visit the puppet theatre](https://0xroylee.github.io/naiveit/) · [简体中文](README.zh-CN.md)
+**Try it first.** Open [the puppet theatre](https://0xroylee.github.io/naiveit/) in your browser. Change a puppet's face and coat, pick one up and throw it, or drag the sun across the sky. There is nothing to install.
 
-Naiveit is a small workshop for painted wooden puppets.
+[简体中文](README.zh-CN.md)
+
+Naiveit makes painted wooden puppets that you can play with.
 
 You tell an AI helper who you want. The helper carves the puppet, paints it, and stands it on a little stage in your browser. Then you can change its clothes, make it move, change the light, and watch it on your phone.
 
@@ -29,10 +31,10 @@ Install these later, only if you need them.
 
 | What | When |
 | --- | --- |
-| Test browsers | Making pictures and videos of your puppet, and checking it at phone sizes. Your AI helper installs them when it needs them. By hand, run `naiveit browsers` once. |
+| Test browsers | Making pictures and videos of your puppet, and checking it at phone sizes. Your AI helper installs them when it needs them. If you work by hand, run `naiveit browsers` once. |
 | [FFmpeg](https://ffmpeg.org/download.html) | Saving your puppet as a video |
 
-Bigger projects use a few more tools. They are listed in [Advanced](docs/advanced.md#extra-tools).
+Bigger projects use a few more tools. [Advanced](docs/advanced.md#extra-tools) lists them.
 
 <a name="quick-start"></a>
 <a name="start-with-a-prompt"></a>
@@ -52,7 +54,7 @@ Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.
 ```
 
-The helper downloads Naiveit into the folder and sets it up. It may ask before it runs a command. Allow it.
+The helper downloads Naiveit into the folder and sets it up. It may ask before it runs a command. Say yes.
 
 ### 3. Answer its questions
 
@@ -123,11 +125,11 @@ Press **Ctrl+C** in the terminal to stop.
 
 ## Learn more
 
-- [Words we use](docs/glossary.md): what Sculta, Studio, base, take and the other names mean
-- [All commands](docs/commands.md)
-- [Advanced](docs/advanced.md): ready-made games, using puppets in your own app, tests and export, working on Naiveit itself
-- [Fix a problem](examples/README.md#preview-and-test-problems)
-- [All guides](docs/README.md)
+- [Words we use](docs/glossary.md) explains Sculta, Studio, base, take and the other names.
+- [All commands](docs/commands.md) lists every `naiveit` command.
+- [Advanced](docs/advanced.md) covers ready-made games, puppets in your own app, tests and export, and work on Naiveit itself.
+- [Fix a problem](examples/README.md#preview-and-test-problems) helps when setup or the preview fails.
+- [All guides](docs/README.md) links every guide in the repo.
 
 ## Thanks
 

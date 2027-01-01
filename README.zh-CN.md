@@ -4,9 +4,11 @@
 
 [![Naiveit 木偶剧场](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-[逛逛木偶剧场](https://0xroylee.github.io/naiveit/) · [English](README.md)
+**先玩一下。** 在浏览器里打开[木偶剧场](https://0xroylee.github.io/naiveit/)。给木偶换脸、换外套，把它拎起来扔出去，或者拖着太阳在天上走。什么都不用装。
 
-Naiveit 是一间做彩绘木偶的小工坊。
+[English](README.md)
+
+Naiveit 用来做能玩的彩绘木偶。
 
 你告诉 AI 助手想要谁，助手就把木偶雕出来、上好颜色，放到浏览器里的小舞台上。接着你可以给它换衣服、让它动起来、换一种光，还能在手机上看它。
 
@@ -122,11 +124,11 @@ naiveit dev --lan
 
 ## 了解更多
 
-- [名词解释（英文）](docs/glossary.md)：Sculta、Studio、base、take 等名字是什么意思
-- [全部命令（英文）](docs/commands.md)
-- [进阶说明（英文）](docs/advanced.md)：现成的小游戏、把木偶放进自己的应用、测试与导出、修改 Naiveit 本身
-- [常见问题](examples/README.zh-CN.md#预览与测试排错)
-- [指南目录](docs/README.md#中文指南)
+- [名词解释（英文）](docs/glossary.md)说明 Sculta、Studio、base、take 等名字的意思。
+- [全部命令（英文）](docs/commands.md)列出所有 `naiveit` 命令。
+- [进阶说明（英文）](docs/advanced.md)讲现成的小游戏、把木偶放进自己的应用、测试与导出，以及怎么修改 Naiveit 本身。
+- [常见问题](examples/README.zh-CN.md#预览与测试排错)在安装或预览出错时用。
+- [指南目录](docs/README.md#中文指南)列出仓库里的所有指南。
 
 ## 致谢
 

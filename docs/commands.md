@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Words we use](glossary.md) · [Advanced](advanced.md)
 
-Every `naiveit` command, grouped by what you want to do. `naiveit --help` prints the same list. Commands print their results as JSON.
+This page lists every `naiveit` command, grouped by what you want to do. `naiveit --help` prints the same list. Commands print their results as JSON.
 
 If the terminal can't find `naiveit`, see [Other ways to run naiveit](advanced.md#other-ways-to-run-naiveit).
 
@@ -61,7 +61,7 @@ Run the `character` commands inside the puppet's folder.
 | `naiveit model <source.sculta>` | Turns a Sculta file into a GLB model. Add `--out <file.glb>` to name it. |
 | `naiveit sprites <file.glb>` | Turns a GLB model into a sheet of 2D frames. Add `--frames`, `--size` and `--out`. Defaults are 8 frames at 256 px. |
 
-Supported file types are listed in [Bring your own art](../examples/README.md#bring-your-own-art).
+[Bring your own art](../examples/README.md#bring-your-own-art) lists the file types you can use.
 
 ## Toolkit scripts
 

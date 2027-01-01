@@ -2,14 +2,14 @@
 
 [README](../README.md) · [All commands](commands.md) · [Advanced](advanced.md)
 
-What each name in Naiveit means, in plain words. Grouped by when you meet it.
+This page explains each name in Naiveit in plain words. The groups follow the order in which you meet them.
 
 ## Making a puppet
 
 | Word | Meaning |
 | --- | --- |
 | **AI helper** | Claude Code or Codex. A program that reads and writes files on your computer when you ask it in a chat. |
-| **Puppet**, **character**, **actor** | The same thing: one wooden figure you make. |
+| **Puppet**, **character**, **actor** | All three mean one wooden figure you make. |
 | **Base** | The body a new puppet starts from: `courier` (the default), `clerk` or `attendant`. |
 | **Cast** | The puppets that already come with Naiveit. See them with `naiveit cast list`. |
 | **Parts** | Heads, hair, outfits and accessories you can swap. See them with `naiveit parts list`. |
