@@ -8,9 +8,11 @@
 
 [简体中文](README.zh-CN.md)
 
-Naiveit makes painted wooden puppets that you can play with.
+Naiveit is a workshop for puppet characters.
 
-You tell an AI helper who you want. The helper carves the puppet, paints it, and stands it on a little stage in your browser. Then you can change its clothes, make it move, change the light, and watch it on your phone.
+You tell an AI helper who you want, such as a sleepy baker with a floury apron. The helper carves the puppet, paints it, and stands it on a little stage in your browser.
+
+The puppet is a character you keep. It has joints, a face, clothes and things to carry. Naiveit saves each choice in the puppet's folder. Open the folder next week and give it another coat, hand it a parcel, teach it a nervous bow, or change the light. Everything you did not mention stays as it was.
 
 You don't need to draw or model anything. You describe the puppet, look at it, and say what to change.
 
@@ -62,7 +64,7 @@ The helper asks who to make. It may also ask what should stand out about them. A
 
 ### What you get
 
-- A folder that holds your puppet
+- A folder that holds your puppet. Naiveit saves its body, clothes and moves there.
 - A picture of the puppet from several sides
 - A link that shows the puppet in your browser
 
@@ -73,6 +75,7 @@ Stay in the same chat and say what you want.
 | To | Tell the helper |
 | --- | --- |
 | Change the look | What to change and what to keep |
+| Dress it | Which piece to swap, such as the coat or the parcel |
 | Make it move | What the puppet does and how it feels |
 | See it on your phone | "Open the phone preview and show me the QR code." Scan it with a phone on the same Wi-Fi. |
 | Save a video | "Save a video of it." This needs FFmpeg. |
