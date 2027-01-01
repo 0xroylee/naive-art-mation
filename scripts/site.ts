@@ -19,6 +19,7 @@ const scenes = [
   ['elevator', 'The Last Elevator', ['rider', 'dog', 'ken', 'guard', 'clerk']],
   ['episode', 'The Last Lantern', ['mika', 'cat', 'lantern']],
   ['show', 'Borrowed Light', ['keeper', 'star']],
+  ['flair', 'The Flair Booth', ['bartender', 'props']],
 ] as const
 
 function checkAssets(folder: string, models: readonly string[]) {

@@ -58,12 +58,12 @@ Challenge links from this preview work while the server is running and the recip
 
 ## Build the arcade
 
-For a static site with all five scenes, run this from the repository root after [installation](#install). You need [uv](https://docs.astral.sh/uv/) for the episode fonts and Python 3 for this local server. Visitors only need a browser.
+For a static site with all six scenes, run this from the repository root after [installation](#install). You need [uv](https://docs.astral.sh/uv/) for the episode fonts and Python 3 for this local server. Visitors only need a browser.
 
 ```sh
 (
   set -e
-  for scene in skit studio elevator episode show; do
+  for scene in skit studio elevator episode show flair; do
     (cd "examples/$scene" && bun install --no-save && bun run build)
   done
   bun scripts/site.ts
@@ -72,6 +72,15 @@ For a static site with all five scenes, run this from the repository root after 
 ```
 
 Open [The Handoff](http://127.0.0.1:8000/skit/) or [the late cue with an indigo tie](http://127.0.0.1:8000/skit/#v1.indigo.late) on this computer. **Remix** includes links to Studio and the other stories in the assembled arcade. A standalone skit works on its own.
+
+### Play The Flair Booth
+
+Open **Remix → The Flair Booth** or go straight to [the bar](http://127.0.0.1:8000/flair/). Tap **Start**, then **Serve** before the bartender drops his shoulder. Watch where the shaker lid lands. Replay and wait for the drop to get your drink.
+
+To reuse the motion, copy [examples/flair](examples/flair/README.md) and run `bun install` and `bun run dev` there. The editable files also ship as `@naive-art-mation/stage/hands` and `@naive-art-mation/stage/choreo` in this workspace.
+
+- Bind [glove and sleeve](packages/stage/src/hands.ts) once. Each sculpt needs a named wrist socket such as `CloseHandSocket`. Put `CloseHandTarget` where the palm meets the prop. The solver works back from that contact to the cuff.
+- Sample [choreography](packages/stage/src/choreo.ts) at the requested time. Pass reusable outputs to `sampleKeys`, `parabolicFlight` and `localPoint`. Use `aimStream` for the pour and `handoffSpace` to ease the loose lid into the moving head’s coordinates. Drive `recoil` from milliseconds since impact so scrubbing repeats the same bounce.
 
 ## Build a carved character
 
@@ -86,6 +95,7 @@ Each example is a copyable Three.js project.
 - [The last word](examples/studio/README.md) opens Ken's character studio. Inspect the skeleton, change proportions and light, then play the six-second story.
 - [The Last Lantern](examples/episode/README.md) is a three-scene episode with a checkpoint, three languages, and a mishap album.
 - [Borrowed Light](examples/show/README.md) is a beat-timed puppet show with a soundtrack.
+- [The Flair Booth](examples/flair/README.md) uses sculpted hand poses for a high pour, an overhead pass and two endings.
 - [The last stamp](examples/humanoid/README.md) is a close-up of a skinned GLB inspector handling a Sculta prop.
 
 To create the classic Chomp! chase, run `wgl create ../chomp --2d` for Canvas or `wgl create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
