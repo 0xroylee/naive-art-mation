@@ -1,7 +1,7 @@
 import { expect, spyOn, test } from 'bun:test'
 import { Object3D, Quaternion, Vector3 } from 'three'
-import * as stage from '@naive-art-mation/stage'
-import { fitHead } from '@naive-art-mation/stage/head'
+import * as stage from '@naiveit/stage'
+import { fitHead } from '@naiveit/stage/head'
 
 function part(parent: Object3D, name: string) {
   const node = new Object3D()

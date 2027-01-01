@@ -1,4 +1,4 @@
-# Naive Art Mation
+# Naiveit
 
 The workspace CLI has two entry points. `src/cli.ts` and bin/wgl serve Web Game Lab. `src/index.ts` delegates to src/nam for portrait games. The wgl archive excludes portrait modules and workspace dependencies. The nam generator copies just the portrait modules, cast scripts, engine, stage and game.
 

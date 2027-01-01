@@ -1,6 +1,6 @@
 import { test, expect } from 'bun:test'
-import { defineGame, challenge, readTarget, line, preferred } from '@naive-art-mation/engine'
-import { decodeJournal } from '@naive-art-mation/engine/services'
+import { defineGame, challenge, readTarget, line, preferred } from '@naiveit/engine'
+import { decodeJournal } from '@naiveit/engine/services'
 
 const game = defineGame({
   initial: (random) => ({ start: random(), since: 0, offset: 0, value: 0 }),
@@ -50,7 +50,7 @@ test('challenge URL and language fallback', () => {
 })
 
 import { Effect } from 'effect'
-import { testLayer, Clock, Audio, AssetStore, Share, SeededRandom } from '@naive-art-mation/engine/services'
+import { testLayer, Clock, Audio, AssetStore, Share, SeededRandom } from '@naiveit/engine/services'
 async function run() {
   const adapters = testLayer(12, new Map([['actor', new ArrayBuffer(10)]]))
   const value = await Effect.runPromise(

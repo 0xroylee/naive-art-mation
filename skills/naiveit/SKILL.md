@@ -1,9 +1,9 @@
 ---
-name: naive-art-mation
-description: Set up Naive Art Mation or create, revise or animate an editable carved wooden 3D character from a plain English brief with Sculta, Three.js and wgl. Use for folk-art figures, character sheets, wardrobe changes, proportions, gestures and prop handling in Character Studio.
+name: naiveit
+description: Set up Naiveit or create, revise or animate an editable carved wooden 3D character from a plain English brief with Sculta, Three.js and wgl. Use for folk-art figures, character sheets, wardrobe changes, proportions, gestures and prop handling in Character Studio.
 ---
 
-# Naive Art Mation
+# Naiveit
 
 ## Understand the request
 
@@ -16,7 +16,7 @@ Accept plain English such as "Set this up", "Make a character" or "Give Edwin a 
 
 ## Set up the workspace
 
-Resolve the toolkit once and keep its absolute path when changing directories. Prefer this checkout's `bin/wgl`, then an installed `wgl`. Follow symlinks to locate the toolkit root. If neither exists, use an accessible checkout the user supplied. For an installation request with no checkout, clone `https://github.com/0xroylee/naive-art-mation.git` into a new folder. If access fails, ask for an accessible checkout. Leave existing directories intact.
+Resolve the toolkit once and keep its absolute path when changing directories. Prefer this checkout's `bin/wgl`, then an installed `wgl`. Follow symlinks to locate the toolkit root. If neither exists, use an accessible checkout the user supplied. For an installation request with no checkout, clone `https://github.com/0xroylee/naiveit.git` into a new folder. If access fails, ask for an accessible checkout. Leave existing directories intact.
 
 Check Bun and Node against the toolkit README. If dependencies are missing, run `bun install --frozen-lockfile` in the toolkit root. Verify `bin/wgl cast list`. For a separate workspace requesting skill installation, invoke the absolute CLI with `init` there. Preserve customized files if a conflict is reported. In the toolkit itself and freshly generated projects, skip initialization. If the user also asked for a character, continue in the same session using this file.
 

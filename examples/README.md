@@ -7,8 +7,8 @@
 Install [Bun](https://bun.sh/) 1.4.4+ and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS. Clone the repository into the folder where you keep projects:
 
 ```sh
-git clone https://github.com/0xroylee/naive-art-mation.git
-cd naive-art-mation
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
 ```
 
 Follow [Install](../README.md#install). The [Quick start](../README.md#quick-start) creates *The Handoff*. For the Chomp! examples below, run `wgl create ../chomp --2d` from the toolkit root. Stop a running preview with **Ctrl+C** before typing more commands in the same shell.
@@ -29,14 +29,14 @@ export PATH="$PWD/bin:$PATH"
 wgl --help
 ```
 
-You can also invoke `/path/to/naive-art-mation/bin/wgl` directly without changing `PATH`. To use the skills in another workspace, run `wgl init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
+You can also invoke `/path/to/naiveit/bin/wgl` directly without changing `PATH`. To use the skills in another workspace, run `wgl init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
 
 ## Replace the rabbit
 
 In **chomp**, inspect the [fox](buddy.svg), import it, then restart the preview.
 
 ```sh
-art=../naive-art-mation/examples
+art=../naiveit/examples
 wgl asset inspect "$art/buddy.svg"
 wgl asset import "$art/buddy.svg"
 wgl dev --lan
@@ -46,10 +46,10 @@ The title screen now shows a fox. Its art changes, but the dodge timing and hit 
 
 ## Try the 3D bee
 
-From the **naive-art-mation** folder in the same shell, create a separate Three.js game. The [Sculta source](bumble.sculta) describes the body, wings, eyes and stripe. You can edit the source and rerun the model and import commands.
+From the **naiveit** folder in the same shell, create a separate Three.js game. The [Sculta source](bumble.sculta) describes the body, wings, eyes and stripe. You can edit the source and rerun the model and import commands.
 
 ```sh
-art=../naive-art-mation/examples
+art=../naiveit/examples
 wgl create ../chomp-3d --3d &&
   cd ../chomp-3d &&
   wgl model "$art/bumble.sculta" \

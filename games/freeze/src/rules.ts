@@ -1,4 +1,4 @@
-import { defineGame } from '@naive-art-mation/engine'
+import { defineGame } from '@naiveit/engine'
 
 export const duration = 12000
 // Start of warning, eye contact (null for a feint), looking away again.

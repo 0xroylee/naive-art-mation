@@ -10,8 +10,8 @@ import {
   pictureInPicture,
   rigActor,
   sampleCue,
-} from '@naive-art-mation/stage'
-import { decodeCueSheet, decodeStagePlan } from '@naive-art-mation/stage/schema'
+} from '@naiveit/stage'
+import { decodeCueSheet, decodeStagePlan } from '@naiveit/stage/schema'
 
 function bone(parent: T.Object3D, name: string, x = 0, y = 0) {
   const node = new T.Bone()

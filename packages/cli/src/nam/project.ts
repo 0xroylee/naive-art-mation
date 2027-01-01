@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, statSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
-import { decodeStagePlan } from '@naive-art-mation/stage/schema'
+import { decodeStagePlan } from '@naiveit/stage/schema'
 import { build, createServer } from 'vite'
 import assert from 'node:assert/strict'
 
@@ -47,8 +47,8 @@ export function create(directory: string) {
     delete manifest.devDependencies[key]
   manifest.workspaces = ['packages/*']
   manifest.dependencies = {
-    '@naive-art-mation/engine': 'workspace:*',
-    '@naive-art-mation/stage': 'workspace:*',
+    '@naiveit/engine': 'workspace:*',
+    '@naiveit/stage': 'workspace:*',
     three: manifest.devDependencies.three ?? manifest.dependencies.three,
   }
   for (const key of Object.keys(manifest.dependencies)) delete manifest.devDependencies[key]

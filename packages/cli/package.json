@@ -1,5 +1,5 @@
 {
-  "name": "@naive-art-mation/cli",
+  "name": "@naiveit/cli",
   "version": "0.2.0",
   "private": true,
   "license": "MIT",
@@ -22,8 +22,8 @@
     "vite": "8.4.6",
     "effect": "4.2.2",
     "gltfpack": "0.25.0",
-    "@naive-art-mation/engine": "workspace:*",
-    "@naive-art-mation/stage": "workspace:*"
+    "@naiveit/engine": "workspace:*",
+    "@naiveit/stage": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "1.4.4",

@@ -13,8 +13,8 @@
     "bake": "bun ../../packages/cli/src/index.ts bake"
   },
   "dependencies": {
-    "@naive-art-mation/engine": "workspace:*",
-    "@naive-art-mation/stage": "workspace:*",
+    "@naiveit/engine": "workspace:*",
+    "@naiveit/stage": "workspace:*",
     "three": "0.188.0"
   }
 }
