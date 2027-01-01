@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>The Last Elevator · 最後一班電梯</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<main id="story" data-phase="loading">
+  <canvas aria-label="An office worker, Ken and his terrier ride a brass elevator"></canvas>
+  <header>
+    <select id="language" aria-label="Language"><option value="2">English</option><option value="0">繁體中文</option><option value="1">日本語</option></select>
+    <button id="pause" hidden>Pause</button>
+  </header>
+  <section>
+    <h1>The Last Elevator</h1>
+    <p role="status">Calling the lift…</p>
+    <div id="actions"></div>
+  </section>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

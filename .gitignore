@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.scratch/
+*.tgz
+lib/
+/.agents/skills/web-game-lab/
+/.agents/skills/character-direction/
+/.claude/skills/character-direction/
+/.claude/skills/web-game-lab/
+.DS_Store
+.env
+.env.*
+.codegraph/
+.code-review-graph/

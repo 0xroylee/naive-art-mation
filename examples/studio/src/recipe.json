@@ -1,0 +1,14 @@
+{
+  "id": "courier",
+  "defaultActor": "ken",
+  "headScale": 1,
+  "shoulderScale": 1,
+  "armScale": 1,
+  "legScale": 1,
+  "cap": true,
+  "satchel": true,
+  "parcel": true,
+  "head": "courier-face",
+  "hair": "side-part",
+  "outfit": "courier-coat"
+}

@@ -1,0 +1,49 @@
+import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, join, resolve } from 'node:path'
+import manifest from '../packages/cli/package.json'
+
+// Ship the CLI and editable game together without workspace links or build output.
+const stage = mkdtempSync(join(tmpdir(), 'wgl-pack-'))
+try {
+  const { name, version, license, type, engines, dependencies } = manifest
+  const pkg = { name, version, license, type, engines, dependencies, bin: { wgl: './bin/wgl' } }
+  writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
+  const generated = new Set(
+    [
+      'examples/skit/public/models',
+      'examples/studio/public/models',
+      'examples/elevator/public/models',
+      'examples/show/public/models',
+      'examples/episode/public/models',
+      'examples/episode/public/fonts',
+      'examples/humanoid/public/models/stamp.glb',
+    ].map((path) => resolve(path)),
+  )
+  for (const path of [
+    'bin',
+    'packages/cli/src',
+    'packages/game',
+    'skills',
+    'examples',
+    'README.md',
+    'ASSETS.md',
+    'LICENSE',
+  ]) {
+    cpSync(path, join(stage, path), {
+      recursive: true,
+      filter: (file) =>
+        !generated.has(resolve(file)) &&
+        !['node_modules', 'dist', '.scratch', '.DS_Store', 'bun.lock'].includes(basename(file)) &&
+        !/^\.env(?:\.|$)/.test(basename(file)),
+    })
+  }
+  const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', process.cwd()], {
+    cwd: stage,
+    stdout: 'inherit',
+    stderr: 'inherit',
+  })
+  process.exitCode = result.exitCode
+} finally {
+  rmSync(stage, { recursive: true, force: true })
+}

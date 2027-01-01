@@ -1,0 +1,159 @@
+@font-face {
+  font-family: Lilita;
+  src: url("./title.woff2");
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background: #16223a;
+  color: #2c183b;
+  font-family: Lilita, "Arial Rounded MT Bold", sans-serif;
+}
+#game {
+  height: 100dvh;
+  width: min(100vw, 60dvh);
+  max-height: 235vw;
+  position: relative;
+  overflow: hidden;
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: #52dbee;
+}
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#headline,
+#controls,
+#hud,
+#error {
+  position: absolute;
+  width: 100%;
+  text-align: center;
+}
+#headline {
+  top: max(4%, env(safe-area-inset-top));
+  pointer-events: none;
+}
+h1,
+p {
+  margin: 0;
+  font-weight: 400;
+}
+h1 {
+  font-size: 20cqw;
+  line-height: 1;
+  color: #ffdf55;
+  transform: rotate(-5deg);
+  -webkit-text-stroke: 2.7cqw #2c183b;
+  paint-order: stroke fill;
+  text-shadow:
+    0 1cqw #ff8923,
+    0 2.1cqw #2c183b;
+}
+#message {
+  font-size: 5cqw;
+  margin-top: 4cqw;
+  transform: rotate(-3deg);
+  color: white;
+  text-shadow: 0 0.55cqw #2c183b;
+  -webkit-text-stroke: 1.6cqw #2c183b;
+  paint-order: stroke fill;
+}
+#controls {
+  bottom: max(4%, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 4cqw;
+}
+button {
+  cursor: pointer;
+  color: #2c183b;
+  font:
+    400 8cqw Lilita,
+    sans-serif;
+  border: 1.1cqw solid #2c183b;
+  background: #ffde46;
+  border-radius: 12cqw;
+  min-width: 57cqw;
+  padding: 2.6cqw 6cqw 3.5cqw;
+  box-shadow:
+    inset 0 -1.4cqw #ff9c35,
+    inset 0 1cqw #fff698,
+    0 1.3cqw #2c183b;
+  transition: transform 0.12s;
+}
+button:active {
+  transform: translateY(1cqw);
+}
+#controls p {
+  font-size: 4.7cqw;
+  color: white;
+  text-shadow: 0 0.4cqw #2c183b;
+  -webkit-text-stroke: 1.5cqw #2c183b;
+  paint-order: stroke fill;
+}
+#hud {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 4cqw;
+  padding-top: max(4cqw, env(safe-area-inset-top));
+}
+#timer {
+  font-size: 7cqw;
+  width: 17cqw;
+}
+progress {
+  flex: 1;
+  width: 20cqw;
+  height: 5cqw;
+  border: 0.9cqw solid #2c183b;
+  appearance: none;
+  border-radius: 10cqw;
+  overflow: hidden;
+  background: #2c183b;
+  accent-color: #ffdc39;
+}
+progress::-webkit-progress-bar {
+  background: #2c183b;
+}
+progress::-webkit-progress-value {
+  background: #ffdc39;
+  border-radius: 10cqw;
+}
+#pause {
+  min-width: 0;
+  padding: 0;
+  width: max(44px, 12cqw);
+  height: max(44px, 12cqw);
+  display: grid;
+  place-items: center;
+}
+i {
+  width: 4cqw;
+  height: 5cqw;
+  border-inline: 1.4cqw solid;
+}
+#error {
+  bottom: 0;
+  background: #311d39;
+  color: white;
+  padding: 1em;
+}
+[data-phase="playing"] :is(#headline, #controls),
+#game:not([data-phase="playing"]) #hud,
+#game:not([data-phase="ready"]) #start,
+#game:not([data-phase="paused"]) #resume,
+#game:not([data-phase="lost"], [data-phase="won"]) #retry {
+  display: none;
+}

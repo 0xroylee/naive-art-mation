@@ -1,0 +1,44 @@
+# The last word
+
+Ken is about to make an objection. A sneeze interrupts him and leaves half his moustache hanging at the wrong angle.
+
+## Build a character
+
+The studio opens on Ken. Choose **courier** in Cast to work with the adjustable biped. From a new parent directory with the toolkit on your PATH, create a standalone project.
+
+```sh
+wgl character create postie --base courier
+cd postie
+wgl character inspect postie
+wgl character sheet postie
+wgl character compare postie
+wgl character check postie
+wgl playtest
+bun run dev
+```
+
+Use `--base attendant` for the night station uniform. In the studio, try `?actor=attendant` or choose individual head, hair and outfit parts.
+
+The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `wgl cast list` for examples and `wgl parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
+
+Edit `src/recipe.json` for permanent choices. The four scales range from 0.9 to 1.1. The cap, satchel and parcel are optional. The sliders and checkboxes preview variations. Save recipe downloads a JSON file you can put in `src/recipe.json`. Watch story carries the preview settings in its URL. The CLI renders the saved recipe. The catalog in `src/manifest.json` maps the body and accessories to their source files. Keep the pivot names when editing.
+
+Review the contact sheet under `.scratch/characters/` before changing timed motion. Compare the hat tilt, stride, knees and hand contact to the supplied reference. Test the smallest arms with the widest shoulders. Check the silhouette at 320 px. The original reference PNG is provided for local art direction.
+
+## Open the studio
+
+Run `bun install --no-save` and `bun run dev` from this directory. Open the printed URL. Use the beat buttons or drag the timeline. **Watch story** opens the performance with the current controls in the URL. Tap the picture to pause or replay. **Save still** exports a 1080 × 1920 PNG with the skeleton hidden.
+
+- **Cast** changes head size, shoulder spacing and the grain on the painted wood.
+- **Skeleton** overlays the joints and bones. Watch the elbow bend during Recovery.
+- **Acting** offsets the eyes. At Feint the head turns while the shoulder stays raised.
+- **Light** selects morning, noon, sunset, moonlight, interior, theatre or lantern light and adjusts the key elevation.
+- **Camera** switches the scripted cuts to a fixed full figure or close-up and lets you orbit the character.
+
+Edit the sculpt in [ken.sculta](art/ken.sculta) and restart the preview to rebuild it. The sculpt uses millimetres with Z up. The exported scene uses metres with Y up. The 1.60 m puppet has a broad jacket, independent eyes and brows, separate moustache halves and fixed-length arm segments. The hand follows a point near the turned moustache. Both shoes stay planted.
+
+## Check the performance
+
+Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `wgl playtest` for the studio and watch views. Use `wgl critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
+
+Run `wgl film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.

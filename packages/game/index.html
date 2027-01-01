@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="license" href="./src/font-license.txt" />
+    <title>CHOMP!</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <main id="game" data-phase="ready" aria-label="Chomp! Escape the monster">
+      <canvas id="world"></canvas>
+      <canvas id="actors"></canvas>
+      <section id="headline">
+        <h1 id="title">CHOMP!</h1>
+        <p id="message">Dodge the monster for 15 seconds</p>
+      </section>
+      <div id="hud">
+        <span id="timer"></span>
+        <progress max="15" value="15" aria-label="Time left"></progress>
+        <button id="pause" aria-label="Pause"><i></i></button>
+      </div>
+      <div id="controls">
+        <button id="start" disabled>Loading…</button>
+        <button id="resume">Resume</button>
+        <button id="retry">Try again</button>
+        <p>Tap or drag to dodge the red zone</p>
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

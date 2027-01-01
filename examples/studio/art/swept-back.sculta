@@ -1,0 +1,13 @@
+# A slick swept crown, with two shallow carving ridges and an exposed forehead.
+units("mm")
+smooth(34)
+def ring(x,y,w,d) = [(x+w*cos(2*pi*i/24),y+d*sin(2*pi*i/24)) for i in range(24)]
+def ink(g) = g | mat("blue-black",color=(0.126,0.124,0.155),roughness=0.91)
+def grain(g) = g | mat("slate",color=(0.207,0.209,0.247),roughness=0.93)
+crown = ink(loft([(1143,ring(2,71,43,23)),(1184,ring(2,58,99,51)),(1242,ring(1,41,119,75)),(1280,ring(-3,29,119,86)),(1306,ring(-7,18,111,93)),(1332,ring(-16,4,87,76)),(1346,ring(-31,1,43,47)),(1351,ring(-38,4,12,19))]))
+sweep = ink(loft([(1262,ring(-83,-53,24,24)),(1284,ring(-49,-56,55,34)),(1314,ring(-27,-34,74,41)),(1338,ring(-27,-15,66,42)),(1352,ring(-38,-2,34,28)),(1356,ring(-41,2,13,17))]))
+templeL = ink(tube([(108,13,1187),(112,0,1216),(110,-9,1249),(97,-13,1291)],r=11))
+templeR = templeL | scale(-1,1,1) | move(0,4,4)
+ridge = grain(tube([(-89,-69,1281),(-61,-76,1308),(-25,-65,1333),(8,-40,1344),(25,-15,1340)],r=2.7))
+ridge2 = grain(tube([(-63,-43,1330),(-49,-48,1345),(-31,-35,1352),(-14,-16,1354),(2,5,1352)],r=2.1))
+group("head",["crown","sweep","templeL","templeR","ridge","ridge2"],pivot=(0,0,1035))

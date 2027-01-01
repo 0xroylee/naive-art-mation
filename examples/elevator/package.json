@@ -1,0 +1,22 @@
+{
+  "name": "wgl-elevator",
+  "private": true,
+  "type": "module",
+  "wgl": {
+    "project": "story"
+  },
+  "scripts": {
+    "dev": "bun art/build.ts && vite",
+    "build": "bun art/build.ts && tsc --noEmit && vite build --base ./",
+    "check": "bun art/build.ts && bun test ./tests/story-check.ts"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "sculta-3d": "0.6.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}

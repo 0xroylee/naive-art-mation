@@ -1,0 +1,164 @@
+import { readFileSync, existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash, randomUUID } from 'node:crypto'
+import { dirname, extname, basename } from 'node:path'
+import { Database, SQLiteError } from 'bun:sqlite'
+import { validateBytes } from 'gltf-validator'
+import sharp from 'sharp'
+import { boundsMeters } from './bounds.ts'
+import { project } from './project.ts'
+
+async function glb(bytes: Buffer) {
+  if (
+    bytes.length < 20 ||
+    bytes.toString('ascii', 0, 4) !== 'glTF' ||
+    bytes.readUInt32LE(4) !== 2 ||
+    bytes.readUInt32LE(8) !== bytes.length ||
+    bytes.toString('ascii', 16, 20) !== 'JSON'
+  )
+    throw Error('Invalid GLB 2.0 file or incomplete download')
+  const report = await validateBytes(bytes)
+  if (report.issues.numErrors)
+    throw Error('Invalid GLB: ' + report.issues.messages.find((m) => m.severity === 0)?.message)
+  const doc = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)))
+  for (const resource of [...(doc.buffers ?? []), ...(doc.images ?? [])]) {
+    if (resource.uri && !resource.uri.startsWith('data:'))
+      throw Error('Export a self-contained GLB with embedded buffers and textures.')
+  }
+  const unsupported = (doc.extensionsRequired ?? []).filter((k: string) =>
+    [
+      'KHR_draco_mesh_compression',
+      'EXT_meshopt_compression',
+      'KHR_meshopt_compression',
+      'KHR_texture_basisu',
+    ].includes(k),
+  )
+  if (unsupported.length)
+    throw Error('Export an uncompressed GLB. Missing decoder for ' + unsupported.join(', '))
+  const info = report.info
+  if (!info.totalTriangleCount) throw Error('GLB must contain triangle geometry')
+  return {
+    kind: 'glb' as const,
+    bytes: bytes.length,
+    meshes: doc.meshes.length,
+    boundsMeters: boundsMeters(doc),
+    parts: doc.nodes
+      .filter((n: { mesh?: number }) => n.mesh !== undefined)
+      .map((n: { name?: string }, i: number) => n.name || 'part-' + i),
+    materials: info.materialCount ?? 0,
+    triangles: info.totalTriangleCount,
+    vertices: info.totalVertexCount,
+    skinned: info.hasSkins,
+    animations: (doc.animations ?? []).map((clip: { name?: string }, i: number) => clip.name || 'clip-' + i),
+  }
+}
+
+const options = { limitInputPixels: 4096 * 4096 }
+export async function inspect(file: string, bytes = readFileSync(file)) {
+  if (extname(file).toLowerCase() === '.glb') return glb(bytes)
+  const { format, width, height, hasAlpha } = await sharp(bytes, options).metadata()
+  if (!['png', 'webp', 'svg'].includes(format)) throw Error('Use PNG, WebP, SVG or GLB')
+  return { kind: 'image' as const, format, width, height, hasAlpha, bytes: bytes.length }
+}
+
+function write(path: string, data: string | Buffer) {
+  mkdirSync(dirname(path), { recursive: true })
+  const tmp = path + '.' + randomUUID() + '.tmp'
+  writeFileSync(tmp, data)
+  renameSync(tmp, path)
+}
+
+export async function importPlayer(file: string) {
+  const game = project()
+  if (game.kind !== 'chomp')
+    throw Error('Player import requires a Chomp! project. Edit your Sculta art in art/.')
+  const { mode } = game
+  const bytes = readFileSync(file)
+  const metadata = await inspect(file, bytes)
+  let data: Buffer, extension: string
+  if (metadata.kind === 'image') {
+    // Rasterizing SVG keeps active markup and external links out of the public build.
+    data = await sharp(bytes, options)
+      .rotate()
+      .resize(1024, 1024, { fit: 'inside', withoutEnlargement: true })
+      .png()
+      .toBuffer()
+    extension = 'png'
+  } else if (mode === '2d') {
+    const { turntable } = await import('./sprites.ts')
+    data = await turntable(bytes, 1, 512)
+    extension = 'png'
+  } else {
+    data = bytes
+    extension = 'glb'
+  }
+  const id = createHash('sha256').update(data).digest('hex').slice(0, 16)
+  const url = './assets/player-' + id + '.' + extension
+  const player = { url, kind: extension === 'glb' ? 'glb' : 'image' } as const
+  // Use SQLite's process lock only for publication. Closing the handle releases
+  // the lock even after an error, and a crashed CLI cannot leave a stale lock.
+  mkdirSync('.scratch', { recursive: true })
+  const lock = new Database('.scratch/player-import.sqlite')
+  try {
+    lock.run('PRAGMA busy_timeout = 2000')
+    lock.transaction(() => publishPlayer(player, data)).immediate()
+  } catch (error) {
+    if (error instanceof SQLiteError && error.code === 'SQLITE_BUSY')
+      throw Error('Another player import in progress. Try again.', { cause: error })
+    throw error
+  } finally {
+    lock.close()
+  }
+  return { mode, player, metadata }
+}
+
+function publishPlayer(player: { url: string; kind: 'glb' | 'image' }, data: Buffer) {
+  const { url } = player
+  const old = JSON.parse(readFileSync('src/player.json', 'utf8'))?.url
+  write('public/' + url, data)
+  write('src/player.json', JSON.stringify(player, null, 2) + '\n')
+  // Only retire files generated by this command. Leave edited originals alone.
+  const match = typeof old === 'string' && old.match(/^\.\/assets\/player-([0-9a-f]{16})\.(png|glb)$/)
+  if (match && old !== url && existsSync('public/' + old)) {
+    const digest = createHash('sha256')
+      .update(readFileSync('public/' + old))
+      .digest('hex')
+    if (digest.startsWith(match[1])) {
+      mkdirSync('.scratch/previous', { recursive: true })
+      renameSync('public/' + old, '.scratch/previous/' + basename(old))
+    }
+  }
+}
+
+export async function model(file: string, out?: string) {
+  const { exportMesh } = await import('sculta-3d')
+  const path = out ?? basename(file, extname(file)) + '.glb'
+  if (extname(path).toLowerCase() !== '.glb') throw Error('Use a .glb output path')
+  const bytes = Buffer.from(
+    await exportMesh(readFileSync(file, 'utf8'), 'glb', { scene: true, strict: true }),
+  )
+  const metadata = await glb(bytes)
+  write(path, bytes)
+  return { path, metadata }
+}
+
+export async function sprites(file: string, opts: { frames?: string; size?: string; out?: string }) {
+  const frames = Number(opts.frames ?? 8),
+    size = Number(opts.size ?? 256)
+  const path = opts.out ?? basename(file, extname(file)) + '.png'
+  if (
+    extname(path).toLowerCase() !== '.png' ||
+    !Number.isInteger(frames) ||
+    frames < 1 ||
+    frames > 32 ||
+    !Number.isInteger(size) ||
+    size < 32 ||
+    size > 1024 ||
+    size * frames > 8192
+  )
+    throw Error('Use PNG, 1–32 frames, 32–1024 px, with total width ≤8192 px')
+  const bytes = readFileSync(file)
+  await glb(bytes)
+  const { turntable } = await import('./sprites.ts')
+  write(path, await turntable(bytes, frames, size))
+  return { path, frames, width: frames * size, height: size }
+}
