@@ -3,19 +3,25 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "web-game-lab-workspace",
+      "name": "naive-art-mation",
       "devDependencies": {
         "@biomejs/biome": "2.6.12",
+        "@naive-art-mation/stage": "workspace:*",
+        "@oxlint/plugins": "1.100.0",
         "@types/bun": "1.4.4",
+        "@types/three": "0.188.0",
+        "effect": "4.2.2",
         "jsqr": "1.4.0",
         "oxlint": "1.100.0",
         "playwright": "1.58.0",
         "sharp": "0.35.6",
+        "three": "0.188.0",
         "typescript": "7.1.2",
+        "vite": "8.4.6",
       },
     },
     "packages/cli": {
-      "name": "web-game-lab",
+      "name": "@naive-art-mation/cli",
       "version": "0.2.0",
       "dependencies": {
         "effect": "4.2.2",
@@ -44,6 +50,13 @@
         "@types/three": "0.188.0",
         "typescript": "7.1.2",
         "vite": "8.4.6",
+      },
+    },
+    "packages/stage": {
+      "name": "@naive-art-mation/stage",
+      "version": "0.1.0",
+      "dependencies": {
+        "three": "0.188.0",
       },
     },
   },
@@ -128,6 +141,10 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.6", "", { "os": "win32", "cpu": "x64" }, "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ=="],
 
+    "@naive-art-mation/cli": ["@naive-art-mation/cli@workspace:packages/cli"],
+
+    "@naive-art-mation/stage": ["@naive-art-mation/stage@workspace:packages/stage"],
+
     "@oxc-project/types": ["@oxc-project/types@0.164.0", "", {}, "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g=="],
 
     "@oxlint/binding-android-arm-eabi": ["@oxlint/binding-android-arm-eabi@1.100.0", "", { "os": "android", "cpu": "arm" }, "sha512-YGqFOt8pmJcA1s786dJQ2Q6qZJnhFMdyXHIePibyTOyLiGAVau7vZCmXYPi/OUP/hVb3dOYB0OYZgfjOWFL2Wg=="],
@@ -167,6 +184,8 @@
     "@oxlint/binding-win32-ia32-msvc": ["@oxlint/binding-win32-ia32-msvc@1.100.0", "", { "os": "win32", "cpu": "ia32" }, "sha512-qHtrj8M+hks0YBSsow8SUM/Tz3OXdPwsR7WQbKaf2t37r6oVZsoHYj/UIevLeHc7JfGzsL2YLibh+k0idgbb6A=="],
 
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.100.0", "", { "os": "win32", "cpu": "x64" }, "sha512-SZuxZpXZpK80I6aLa4YzV3U7CQwTpaw9yMLa0Gf7MDxD+qO3TMFbM2yZtAdiF/4SR00rYQbJN0jeg6JHf2jxCQ=="],
+
+    "@oxlint/plugins": ["@oxlint/plugins@1.100.0", "", {}, "sha512-8XNN+FSl0YZXOcjyfauGOJ4IlwvuUQoG7nZRDY7e3AdZ8SjblfY8dkMP0PqV5MwL1NbNxMl0L6I56S2soe7ZxQ=="],
 
     "@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.6.0", "", { "os": "android", "cpu": "arm" }, "sha512-YMjMgmqf/nk+tzo2uKPmggduG4Ep9PU55Q9neFpo1b22ptLEl0+Ojww4pPh9uFaI7En7ylfX/RUh9WU6RBGq6w=="],
 
@@ -387,8 +406,6 @@
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
     "vite": ["vite@8.4.6", "", { "dependencies": { "lightningcss": "^1.33.0", "picomatch": "^4.0.7", "postcss": "^8.5.35", "rolldown": "~1.6.0", "tinyglobby": "^0.2.17" }, "optionalDependencies": { "fsevents": "~2.3.3", "napi-windows-process-start-time": "^0.1.0" }, "peerDependencies": { "@types/node": "^20.19.0 || >=22.12.0", "@vitejs/devtools": "^0.7.1 || ^0.8.0 || ^0.9.0", "esbuild": "^0.27.0 || ^0.28.0", "jiti": ">=1.21.0", "less": "^4.0.0", "sass": "^1.70.0", "sass-embedded": "^1.70.0", "stylus": ">=0.54.8", "sugarss": "^5.0.0", "terser": "^5.16.0", "tsx": "^4.8.1", "yaml": "^2.4.2" }, "optionalPeers": ["@types/node", "@vitejs/devtools", "esbuild", "jiti", "less", "sass", "sass-embedded", "stylus", "sugarss", "terser", "tsx", "yaml"], "bin": { "vite": "bin/vite.js" } }, "sha512-b1z0zEJbkB03Zew5iB1JBhEDjfukt/W8pSMyfe+nkXt6H5Etws8QMNrupnu2+sbvy8zwHmW7He47DrYXSgpdAw=="],
-
-    "web-game-lab": ["web-game-lab@workspace:packages/cli"],
 
     "which-module": ["which-module@2.0.1", "", {}, "sha512-iBdZ57RDvnOR9AGBhML2vFZf7h8vmBjhoaZqODJBFWHVtKkDmKuHai3cx5PgVMrX5YDNp27AofYbAwctSS+vhQ=="],
 

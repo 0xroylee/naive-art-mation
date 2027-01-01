@@ -1,8 +1,10 @@
-# Web Game Lab
+# Naive Art Mation
+
+## Web Game Lab
 
 The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
 
-Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated games have no Effect or workspace dependency.
+Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated Web Game Lab games have no Effect or workspace dependency.
 
 The legacy Chomp import step validates GLB metadata and scene bounds or rasterizes images, writes the prepared asset under public/assets and points src/player.json to it. Replaced generated media goes into .scratch/previous. The 2D GLB path renders a front view. The 3D path uses the original geometry, fits its resting bounds and plays its run, walk or first available clip. The rule clock and hit area stay independent of art.
 

@@ -1,13 +1,16 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "module": "preserve",
-    "moduleResolution": "bundler",
-    "types": ["bun"],
+    "module": "Preserve",
     "strict": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
     "skipLibCheck": true,
-    "resolveJsonModule": true,
-    "noEmit": true
+    "types": ["bun", "vite/client"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true
   },
-  "include": ["scripts/*.ts"]
+  "include": ["packages/**/*.ts", "tests/**/*.ts", "scripts/*.ts"],
+  "exclude": ["**/node_modules", "**/dist"]
 }

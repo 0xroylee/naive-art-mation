@@ -1,4 +1,4 @@
-# Naive Art Mation · Web Game Lab
+# Naive Art Mation
 
 <p align="center">
   <img src="examples/buddy.svg" alt="Web Game Lab 的小狐狸 Buddy" width="100" />

@@ -1,4 +1,4 @@
-# Naive Art Mation · Web Game Lab
+# Naive Art Mation
 
 <p align="center">
   <img src="examples/buddy.svg" alt="Buddy, the Web Game Lab fox" width="100" />
@@ -17,9 +17,15 @@
 
 ---
 
-**Make a playable 3D short with Codex or Claude Code, then scan a QR code to try it on your phone.**
+Build a mobile game from this workspace.
 
-Start with [The handoff](#quick-start), a clerk carved in a folk-art style, a cup, and a choice about when to pass it. Edit the Sculta models and TypeScript beats locally, test both endings at phone sizes, and export a static site or vertical film.
+| Start with | Run from the checkout after installation | Edit |
+| --- | --- | --- |
+| [Web Game Lab](#quick-start) | `bun run wgl create ../handoff` | Sculta actors, shared rigs and story beats |
+
+To try Web Game Lab, follow the steps below.
+
+[The handoff](#quick-start) features a clerk carved in a folk-art style, a cup, and a choice about when to pass it. Edit the Sculta models and TypeScript beats locally, test both endings at phone sizes, and export a static site or vertical film.
 
 ---
 
@@ -117,8 +123,6 @@ After [installation](#install), run these from the repository root with Playwrig
 bun run check
 bun run test:e2e
 ```
-
-The first command runs Oxlint, Biome, type checks, the Chomp! build and unit tests. The second creates the skit and both Chomp! variants in temporary folders and tests the browser and QR flows. [Workspace guide](examples/README.md#toolkit-development)
 
 ## license
 
