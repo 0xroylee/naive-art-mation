@@ -1,6 +1,7 @@
 import { Group, Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindBiped, type Action } from './biped'
+import { fitHead } from './head'
 import { paintCast } from './paint'
 import library from './manifest.json'
 import recipe from './recipe.json'
@@ -8,7 +9,7 @@ import recipe from './recipe.json'
 export const sizes = ['headScale', 'shoulderScale', 'armScale', 'legScale'] as const
 export const extras = ['cap', 'satchel', 'parcel'] as const
 export const wardrobe = {
-  head: { 'courier-face': 'Courier', 'attendant-face': 'Attendant' },
+  head: { 'courier-face': 'Courier', 'attendant-face': 'Attendant', 'bartender-face': 'Bartender' },
   hair: { 'side-part': 'Side part', 'swept-back': 'Swept back' },
   outfit: { 'courier-coat': 'Courier coat', 'station-uniform': 'Station uniform' },
 }
@@ -93,11 +94,14 @@ function fitPart(source: Object3D, rig: Object3D, coat?: Group) {
   return meshes
 }
 
-export async function loadBiped() {
+// The theatre shares this loader but ships only the original wardrobe.
+export async function loadBiped({ propActions = false } = {}) {
   const loader = new GLTFLoader()
   const finishes: ReturnType<typeof paintCast>[] = []
-  const [model, cap, satchel, parcel, face, hair, uniform] = await Promise.all(
-    ['courier', ...extras, 'attendant-face', 'swept-back', 'station-uniform'].map(async (id) => {
+  const parts = ['courier', ...extras, 'attendant-face', 'swept-back', 'station-uniform']
+  if (propActions) parts.push('bartender-face', 'hands')
+  const [model, cap, satchel, parcel, face, hair, uniform, portrait, hands] = await Promise.all(
+    parts.map(async (id) => {
       const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + id + '.glb')
       finishes.push(paintCast(scene))
       scene.traverse((node) => {
@@ -106,7 +110,7 @@ export async function loadBiped() {
       return scene
     }),
   )
-  const props = { cap, satchel, parcel }
+  const props = { cap, satchel, parcel, hands }
   const originals = Object.fromEntries(
     slots.map((slot) => [slot, courierMeshes[slot].map((name) => model.getObjectByName(name)!)]),
   ) as Record<Slot, Object3D[]>
@@ -122,19 +126,27 @@ export async function loadBiped() {
     hair: { id: 'swept-back', meshes: fitPart(hair, model) },
     outfit: { id: 'station-uniform', meshes: fitPart(uniform, model, coat) },
   }
+  const retarget = portrait
+    ? fitHead(rig.head, portrait.getObjectByName('head')!, [], { accessory: 'moustache', pupilScale: 0.9 })
+    : undefined
   const selected: Partial<Record<Slot, string>> = {}
   function pose(time: number, action: Action, settings: Recipe, gaze = 0, skeleton = false, grain = true) {
     for (const finish of finishes) finish(grain)
+    const active = settings.head === 'bartender-face'
+    if (active && !retarget) throw Error('Load the bartender portrait before selecting this head')
     for (const slot of slots) {
       if (selected[slot] === settings[slot]) continue
       selected[slot] = settings[slot]
       const alternative = alternatives[slot]
-      const active = settings[slot] === alternative.id
-      for (const mesh of originals[slot]) mesh.visible = !active
-      for (const mesh of alternative.meshes) mesh.visible = active
+      const alternate = settings[slot] === alternative.id
+      for (const mesh of originals[slot]) mesh.visible = settings[slot] === library.presets.courier[slot]
+      for (const mesh of alternative.meshes) mesh.visible = alternate
     }
     for (const key of extras) props[key].visible = settings[key]
-    rig.pose(time, { ...settings, action, gaze, skeleton })
+    props.parcel.visible ||= action === 'toss' || action === 'mishap'
+    props.cap.visible ||= action === 'mishap'
+    const { rebound, tilt } = rig.pose(time, { ...settings, action, gaze, skeleton })
+    retarget?.(active, rebound, tilt)
   }
   return { model, pose, head: rig.head, hand: rig.hand }
 }

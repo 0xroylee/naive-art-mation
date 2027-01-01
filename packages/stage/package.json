@@ -10,6 +10,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./hands": "./src/hands.ts",
+    "./head": "./src/head.ts",
     "./choreo": "./src/choreo.ts",
     "./schema": "./src/schema.ts"
   }

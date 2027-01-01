@@ -418,6 +418,13 @@ export function skyLight(elevation: number, bearing: number) {
 }
 
 export function bindFootContacts(scene: Scene, model: Object3D) {
+  // The broad wash follows the body. Each shoe casts its own tighter contact below.
+  const pelvis = model.getObjectByName('pelvis') ?? model
+  const bodyShadow = paintedPlane(scene, 1.16, 0.52, 128, 128)
+  halo(bodyShadow.paint, 64, 64, 64, '#190d17d0')
+  bodyShadow.mesh.material.transparent = true
+  bodyShadow.mesh.material.depthWrite = false
+  bodyShadow.mesh.rotation.x = -Math.PI / 2
   const feet = ['L', 'R'].map((side) => {
     const sole = model.getObjectByName('tread' + side) ?? model.getObjectByName('sole' + side)
     if (!sole) throw Error('Missing shoe sole ' + side)
@@ -432,6 +439,9 @@ export function bindFootContacts(scene: Scene, model: Object3D) {
   const size = new Vector3()
   return () => {
     model.updateWorldMatrix(true, true)
+    bodyShadow.mesh.position.setFromMatrixPosition(pelvis.matrixWorld)
+    bodyShadow.mesh.position.y = 0.00075
+    bodyShadow.mesh.position.z += 0.02
     for (const { sole, mesh } of feet) {
       box.setFromObject(sole)
       box.getCenter(mesh.position)
