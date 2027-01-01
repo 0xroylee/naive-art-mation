@@ -1,6 +1,17 @@
 :root {
-  --stage-teal: #193f39;
-  --curtain-red: #ac3021;
-  --marquee-gold: #c78f39;
-  --playbill-ivory: #fbf0d9;
+  --paper: #fff6e0;
+  --card: #ffebbb;
+  --ink: #1e2b4f;
+  --sun: #ffc62e;
+  --poppy: #e8432a;
+  --poppy-ink: #c4301a;
+  --coral: #ff8164;
+  --sky: #8fd0ee;
+  --grass: #7ccb62;
+  --leaf: #2f8f5b;
+  --pink: #f9b4c2;
+  --lilac: #cdbdf5;
+  --night: #172043;
+  --night-card: #243166;
+  --cream: #fff1cf;
 }

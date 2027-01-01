@@ -1,15 +1,31 @@
-import { bindScript } from './script'
 import { bindCommentary } from './commentary'
+import { bindLight } from './light'
+import { mountScenery } from './scenery'
+import { bindScript } from './script'
+import { bindVerbs } from './verbs'
+import { bindWardrobe } from './wardrobe'
 const canvas = document.querySelector('canvas')!
 const cast = document.querySelector<HTMLElement>('#cast')!
 const controls = document.querySelector('fieldset')!
 const announcement = document.querySelector<HTMLElement>('[role="status"]')!
 
 const tools = document.querySelector<HTMLElement>('#play-tools')!
+const scenery = mountScenery(document.querySelector<HTMLElement>('.scenery')!)
+bindScript(canvas, controls, copy)
+const choose = bindVerbs()
+const sky = bindLight({
+  scenery,
+  buttons: document.querySelectorAll<HTMLButtonElement>('[data-time]'),
+  touch: () => choose('light'),
+})
+
 function showStill() {
-  document.querySelector<HTMLButtonElement>('#whiskers')!.disabled = true
+  document.querySelector<HTMLButtonElement>('#toss')!.disabled = true
   tools.hidden = true
-  document.body.classList.add('no-stage')
+  // Without a stage only the Make panel has something to offer.
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-verb]'))
+    button.disabled = button.dataset.verb !== 'make'
+  choose('make')
   canvas.closest('.scene')?.classList.remove('live')
   cast.hidden = false
   canvas.hidden = controls.hidden = true
@@ -23,11 +39,13 @@ import('./stage')
     if (canvas.hidden) return
     cast.hidden = true
     controls.disabled = false
+    sky.connect(stage.light)
+    bindWardrobe(document.getElementById('wardrobe')!, stage)
     bindCommentary(canvas, controls)
     tools.hidden = false
     void import('./record')
       .then(({ bindRecording }) =>
-        bindRecording(canvas, document.getElementById('record')!, stage.castBounds),
+        bindRecording(canvas, document.getElementById('record')!, scenery.image, stage.castBounds),
       )
       .catch(() => {
         announcement.textContent = 'Clip recording is unavailable.'
@@ -97,5 +115,3 @@ async function copy(source: HTMLElement, label: HTMLElement, initialText: string
 copyButton.addEventListener('click', () => {
   void copy(document.querySelector<HTMLElement>('.ticket p:not([hidden])')!, copyLabel, 'Copy prompt')
 })
-
-bindScript(canvas, controls, copy)

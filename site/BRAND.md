@@ -1,12 +1,27 @@
-# Naive Art Mation
+# Naiveit
 
-The stage keeper wears a red cap with one star. Use the complete SVG on a light background. Leave room around the cap and moustache equal to the width of the star. Use banner.png at its native 1200 by 630 ratio for social previews.
+Write the name as one word, Naiveit. In the wordmark, «it» takes a second colour so that it reads as the verb in «naive it». Use poppy on paper and coral on the night page.
+
+The stage keeper wears a poppy cap with one star. Use the complete SVG on a light background. Leave room around the cap and moustache equal to the width of the star. Use banner.png at its native 1200 by 630 ratio for social previews.
 
 | Color | Hex | Use |
 | --- | --- | --- |
-| Pine green | #193F39 | Text, rules and outlines |
-| Oxide red | #AC3021 | Actions and headline accents |
-| Marquee gold | #C78F39 | Decorative stars and trim |
-| Linen | #FBF0D9 | Paper background and reversed type |
+| Paper | #FFF6E0 | Page background |
+| Card | #FFEBBB | Panels |
+| Ink | #1E2B4F | Text, outlines and hard shadows |
+| Sun | #FFC62E | Main actions and Animate |
+| Poppy | #E8432A | Headline accent, the painting frame and «it» |
+| Poppy ink | #C4301A | Red text under 24px |
+| Coral | #FF8164 | Throw, and red accents at night |
+| Sky | #8FD0EE | Move |
+| Grass | #7CCB62 | Light |
+| Leaf | #2F8F5B | Headline accent and painted trees |
+| Pink | #F9B4C2 | Dress |
+| Lilac | #CDBDF5 | Make |
+| Night | #172043 | Night page background |
+| Night card | #243166 | Night panels |
+| Cream | #FFF1CF | Night text and outlines |
 
-Load palette.css for CSS variables. Set the playbill in Londrina Solid, the wordmark in Alfa Slab One, the stage directions in italic EB Garamond and the controls in Courier Prime. All four are available under the SIL Open Font License through Fontsource. Use pine green on linen for body copy and reserve gold for decoration.
+Load palette.css for CSS variables. The three fonts have one job each. Darumadrop One is the display face for headings, buttons and the wordmark. Shantell Sans (400, 600 and 800) carries body copy and controls. Gochi Hand is for large handwritten lines only: the kicker, captions, panel row labels, step quotes and the blackboard note. All three are available under the SIL Open Font License through Fontsource.
+
+Colour fills keep ink text, by day and by night.

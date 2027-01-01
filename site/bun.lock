@@ -3,12 +3,11 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "naive-art-mation-site",
+      "name": "naiveit-site",
       "dependencies": {
-        "@fontsource/alfa-slab-one": "^6.0.3",
-        "@fontsource/courier-prime": "^6.0.2",
-        "@fontsource/eb-garamond": "^6.0.3",
-        "@fontsource/londrina-solid": "^6.0.0",
+        "@fontsource/darumadrop-one": "^6.0.2",
+        "@fontsource/gochi-hand": "^6.0.0",
+        "@fontsource/shantell-sans": "^6.0.2",
         "three": "0.188.0",
       },
       "devDependencies": {
@@ -22,13 +21,11 @@
   "packages": {
     "@dimforge/rapier3d-compat": ["@dimforge/rapier3d-compat@0.21.0", "", {}, "sha512-tCl1HPGwOhn5aCQbgqWbOH+Nx/5fnr3IPAnzQuR7zIhC/raqi2yxC6LhvZqjdI2El5hQgY5RDAwDrAjAi2FdPA=="],
 
-    "@fontsource/alfa-slab-one": ["@fontsource/alfa-slab-one@6.0.3", "", {}, "sha512-Uo3U/n0hkU7I90FWrCmMVo5rYDq1nTBhGUIXxixMiIY2qcXB3u+cszlmuS9VZTIn26VZAk9kFNtwDKop4W3ebw=="],
+    "@fontsource/darumadrop-one": ["@fontsource/darumadrop-one@6.0.2", "", {}, "sha512-MHD5eUYBFpC4yoxvDIOQNFwHstVzl8wVVegki2uws8GCWo3LEUHLpeN5AiNqjFSJJbZ8eKpv3aQfJrTOdONX+g=="],
 
-    "@fontsource/courier-prime": ["@fontsource/courier-prime@6.0.2", "", {}, "sha512-iWb/eoyuitIeRSs5ZclHnhT+cmZBnhOqsk/3B6tlyAk1r6jLoDjwPGeUoOTjpy0yNLX2x8mDoQ7FIoqX7VWoqQ=="],
+    "@fontsource/gochi-hand": ["@fontsource/gochi-hand@6.0.0", "", {}, "sha512-djuXvNdjd4oGtrzz7lEWLciWpMmULS4K1yTkZUcU4YISfMraTaGgp/YwxZWWDt0VIAHM/PoPeY43sTI3NirzDw=="],
 
-    "@fontsource/eb-garamond": ["@fontsource/eb-garamond@6.0.3", "", {}, "sha512-CYvBlrbqZCUakNbhgTndVvzPLwlCLIRFxgmphBcOg7hGTGzyTsh/P/X5mhpBnZtMaolKk8pi4MlRnvcUOc34XQ=="],
-
-    "@fontsource/londrina-solid": ["@fontsource/londrina-solid@6.0.0", "", {}, "sha512-l2sjwg6xqpS6UlbrU4LVLP0YEahEiaBrV/Ncle93aJ51UudM5a2NFgW6t5HLlODb1AATSulIv5uqbqFef/LMPQ=="],
+    "@fontsource/shantell-sans": ["@fontsource/shantell-sans@6.0.2", "", {}, "sha512-1fOa6hVsEerm98RJ0fO2SlnLhdvt6CtyuKJS0yfbHe/DCbnSsdsTqipUza2Mx6l9QLHqkh5ogSY5C7ePV5g9vw=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.164.0", "", {}, "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g=="],
 
