@@ -10,7 +10,7 @@ import {
   overlay,
   pictureInPicture,
   sampleCue,
-} from '@naive-art-mation/stage'
+} from '@naiveit/stage'
 import plan from './plan.json'
 import { duration } from './rules.ts'
 

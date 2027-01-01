@@ -75,7 +75,7 @@ async function editInStudio(t) {
 
 test('an independent npm consumer paints and mounts a carved cap', { timeout: 180000 }, async (t) => {
   const cwd = temp(t)
-  const name = '@naive-art-mation/puppet'
+  const name = '@naiveit/puppet'
   execFileSync('npm', ['pack', '--silent', '--pack-destination', cwd], { cwd: resolve('packages/puppet') })
   const [archive] = readdirSync(cwd)
   writeFileSync(join(cwd, 'package.json'), '{"private":true,"type":"module"}')
@@ -106,9 +106,9 @@ test('an independent npm consumer paints and mounts a carved cap', { timeout: 18
         `
     import { relative } from 'node:path'
     import { fileURLToPath } from 'node:url'
-    import { bindRig } from '@naive-art-mation/puppet'
-    import { poses } from '@naive-art-mation/puppet/hands'
-    import { sampleKeys } from '@naive-art-mation/puppet/choreo'
+    import { bindRig } from '@naiveit/puppet'
+    import { poses } from '@naiveit/puppet/hands'
+    import { sampleKeys } from '@naiveit/puppet/choreo'
     if(typeof poses !== 'function'||sampleKeys(50,[[0,0],[100,1]])[0]!==0.5)throw Error('Missing motion helpers')
     if (typeof bindRig !== 'function') throw Error('Missing ESM runtime')
     console.log(JSON.stringify(Object.fromEntries(${JSON.stringify(entries)}.map(id =>
@@ -124,11 +124,11 @@ test('an independent npm consumer paints and mounts a carved cap', { timeout: 18
     `
     import { Group, Mesh, Vector3 } from 'three'
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-    import { alignSockets, bindRig, disposePuppet, paintCast, socket } from '@naive-art-mation/puppet'
+    import { alignSockets, bindRig, disposePuppet, paintCast, socket } from '@naiveit/puppet'
     export async function mount(source: string) {
-      const { createCarver } = await import('@naive-art-mation/puppet/carve')
-      const carver = createCarver(() => new Worker(import.meta.resolve('@naive-art-mation/puppet/carve-worker'), {type: 'module'}),
-        import.meta.resolve('@naive-art-mation/puppet/sculta.wasm'))
+      const { createCarver } = await import('@naiveit/puppet/carve')
+      const carver = createCarver(() => new Worker(import.meta.resolve('@naiveit/puppet/carve-worker'), {type: 'module'}),
+        import.meta.resolve('@naiveit/puppet/sculta.wasm'))
       try {
         const [stale, bad] = await Promise.allSettled([carver.carve(source), carver.carve('bad = loft(')])
         if (stale.status !== 'rejected' || stale.reason.name !== 'AbortError') throw Error('Stale result')

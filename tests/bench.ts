@@ -1,5 +1,5 @@
 import { game } from '../games/freeze/src/rules.ts'
-import { decodeJournal } from '@naive-art-mation/engine/services'
+import { decodeJournal } from '@naiveit/engine/services'
 const journal = decodeJournal(['press', 'release'])({
   seed: 19,
   inputs: Array.from({ length: 100 }, (_, i) => ({ at: i * 20, action: i % 2 ? 'release' : 'press' })),

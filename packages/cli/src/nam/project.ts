@@ -73,8 +73,8 @@ export function create(directory: string) {
     packageManager: 'bun@' + Bun.version,
     workspaces: ['packages/*'],
     dependencies: {
-      '@naive-art-mation/engine': 'workspace:*',
-      '@naive-art-mation/stage': 'workspace:*',
+      '@naiveit/engine': 'workspace:*',
+      '@naiveit/stage': 'workspace:*',
       three,
     },
     devDependencies: { ...tools.devDependencies, effect, playwright, vite },

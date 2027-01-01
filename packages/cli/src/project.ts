@@ -27,9 +27,9 @@ export function installSkill(dir: string) {
   const files = [
     'web-game-lab/SKILL.md',
     'character-direction/SKILL.md',
-    'naive-art-mation/SKILL.md',
-    'naive-art-mation/references/workshop.md',
-    'naive-art-mation/references/performance.md',
+    'naiveit/SKILL.md',
+    'naiveit/references/workshop.md',
+    'naiveit/references/performance.md',
   ].flatMap((path) => {
     const content = readFileSync(join(root, 'skills', path))
     return ['.agents', '.claude'].map((client) => {

@@ -1,4 +1,4 @@
-# Naive Art Mation
+# Naiveit
 
 The `naivemation` executable dispatches the explicit `portrait` prefix to the same handler as `nam`. Top-level help runs before loading Effect or the rendering tools. The CLI archive includes both starter families. The portrait generator copies only portrait modules, cast scripts, engine, stage and game.
 
@@ -20,7 +20,7 @@ The default cast uses ten morph channels. Five expression presets were extracted
 
 ## Web Game Lab
 
-The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the naive-art-mation, web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
+The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the naiveit, web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
 
 Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated Web Game Lab games have no Effect or workspace dependency.
 

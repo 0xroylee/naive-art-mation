@@ -1,18 +1,18 @@
-# @naive-art-mation/puppet
+# @naiveit/puppet
 
 Paint a Three.js model, bind rigid joints and attach props. The runtime imports Three.js as a peer. Browser carving is a separate import with a worker and a self-hosted WebAssembly file.
 
 ## Install from a checkout
 
-From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naive-art-mation/naive-art-mation-puppet-0.1.0.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
+From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naiveit/naiveit-puppet-0.1.0.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
 
 ## Pose a puppet
 
 Pass a Three.js group, such as the scene from GLTFLoader. The example expects a uniquely named mesh called sleeve. Coordinates use glTF metres and Y up. Pivots are relative to their parents. Bind once before posing. The prop must already have a parent.
 
 ```js
-import { paintCast, bindRig, socket, alignSockets, disposePuppet } from '@naive-art-mation/puppet'
-import { sampleKeys } from '@naive-art-mation/puppet/choreo'
+import { paintCast, bindRig, socket, alignSockets, disposePuppet } from '@naiveit/puppet'
+import { sampleKeys } from '@naiveit/puppet/choreo'
 
 export function attachCup(actor, cup) {
   const grain = paintCast(actor)
@@ -47,7 +47,7 @@ The optional `/hands` entry exports poses, sleeve and glove controls. The `/chor
 Copy the installed package's `dist/carve-worker.js`, `dist/sculta.wasm` and `dist/LICENSE.sculta-3d` to a static directory called `tools/` beside your page. Serve over HTTP. Load the following code only when the editor opens.
 
 ```js
-import { blank, createCarver } from '@naive-art-mation/puppet/carve'
+import { blank, createCarver } from '@naiveit/puppet/carve'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 const tools = new URL('./tools/', document.baseURI)

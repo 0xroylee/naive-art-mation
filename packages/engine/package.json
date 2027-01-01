@@ -1,7 +1,7 @@
 {
   "private": true,
   "type": "module",
-  "name": "@naive-art-mation/engine",
+  "name": "@naiveit/engine",
   "version": "0.1.0",
   "dependencies": {
     "effect": "4.2.2"

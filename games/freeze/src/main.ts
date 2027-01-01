@@ -8,7 +8,7 @@ import {
   challenge,
   makeCard,
   share,
-} from '@naive-art-mation/engine'
+} from '@naiveit/engine'
 import { game, demo, duration, cueAt, type Action } from './rules.ts'
 import { createScene } from './scene.ts'
 import './style.css'
