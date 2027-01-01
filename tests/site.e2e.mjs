@@ -66,6 +66,29 @@ async function checkClipboard(page) {
   return page.inputValue('#manual')
 }
 
+async function playFlair(page, base, touch) {
+  const errors = []
+  const record = (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  }
+  page.on('console', record)
+  const press = (locator) => (touch ? locator.tap() : locator.click())
+  const button = (name) => page.getByRole('button', { name, exact: true })
+  const wait = (state) => page.waitForSelector(`body[data-state="${state}"]`, { timeout: 15000 })
+  await press(page.getByRole('link', { name: 'The Flair Booth' }))
+  await wait('ready')
+  assert.equal(page.url(), base + 'flair/')
+  await press(button('Start'))
+  await press(button('Serve'))
+  await wait('mishap')
+  await press(button('Replay'))
+  await wait('cue')
+  await press(button('Serve'))
+  await wait('serve')
+  page.off('console', record)
+  assert.deepEqual(errors, [])
+}
+
 async function verifyTools(page, base) {
   for (const [cue, duration] of [
     ['early', 2650],
@@ -150,14 +173,16 @@ for (const [engine, width, height, prefix] of [
         .locator('#editor')
         .evaluate((el) => el.contains(document.activeElement) && el.scrollWidth <= el.clientWidth),
     )
-    assert.equal(requests.filter((url) => /\/(studio|elevator|episode|show)\//.test(url)).length, 0)
+    assert.equal(requests.filter((url) => /\/(studio|elevator|episode|show|flair)\//.test(url)).length, 0)
     const links = await page.locator('#arcade a').evaluateAll((anchors) => anchors.map((a) => a.href))
-    const routes = ['studio', 'elevator', 'episode', 'show']
+    const routes = ['studio', 'elevator', 'episode', 'show', 'flair']
     assert.deepEqual(
       links,
       routes.map((id) => base + id + '/'),
     )
+    await playFlair(page, base, touch)
     for (const url of links) {
+      if (url === base + 'flair/') continue
       await visit(
         page,
         url,

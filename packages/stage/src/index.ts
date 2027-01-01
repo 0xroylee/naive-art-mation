@@ -1,3 +1,5 @@
 export * from './actor.ts'
+export * from './choreo.ts'
+export * from './hands.ts'
 export * from './cues.ts'
 export * from './render.ts'
