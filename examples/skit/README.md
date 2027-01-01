@@ -6,7 +6,7 @@ A short, silent Three.js skit with one clerk and one cup. Start the scene, watch
 
 From this folder, run `bun install --no-save` and `bun run dev`. Run `bun run build` for a static export in `dist/`. Run `bun run check` for the pivot, grip and reset checks. You can copy this whole example folder and install its dependencies separately.
 
-With the Web Game Lab CLI on your PATH, use `naivemation browsers` to install the test browsers and `naivemation playtest` to replay both endings and retry. The skit runs at 390 × 844 in Chromium with touch and 320 × 568 in WebKit with pointer input. Captures and browser results go in `.scratch/playtest/`.
+With the Web Game Lab CLI on your PATH, use `naiveit browsers` to install the test browsers and `naiveit playtest` to replay both endings and retry. The skit runs at 390 × 844 in Chromium with touch and 320 × 568 in WebKit with pointer input. Captures and browser results go in `.scratch/playtest/`.
 
 ## Remix a round
 
@@ -21,9 +21,9 @@ Run `bun scripts/context.mjs acting.remix` or `bun scripts/context.mjs capture.s
 
 ## Check framing and export a take
 
-Run `naivemation critique` to check `tell`, `handoff`, and `spill`. Add `--beat tell` for one pose or `--fail-on-findings` to reject clipping or UI and thumb overlap. Reports go in `.scratch/critique/` with annotated frames for findings.
+Run `naiveit critique` to check `tell`, `handoff`, and `spill`. Add `--beat tell` for one pose or `--fail-on-findings` to reject clipping or UI and thumb overlap. Reports go in `.scratch/critique/` with annotated frames for findings.
 
-With FFmpeg installed, run `naivemation film --take handoff --out handoff.mp4` or select `--take spill`. Each export is a clean vertical 1080 × 1920 MP4 at 30 fps. The scene is silent by default. Pass `--audio file` to supply a local mix.
+With FFmpeg installed, run `naiveit film --take handoff --out handoff.mp4` or select `--take spill`. Each export is a clean vertical 1080 × 1920 MP4 at 30 fps. The scene is silent by default. Pass `--audio file` to supply a local mix.
 
 For a focused edit, run `bun scripts/context.mjs acting.tell` to find the authored cue, its renderer and the relevant checks. Choose another action from the [player feature map](docs/feature-map.md).
 

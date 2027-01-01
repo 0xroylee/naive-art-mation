@@ -121,9 +121,9 @@ async function verifyFlairTools(page, base) {
           { id: 'serve', durationMs: 5100 + shift },
           { id: 'mishap', durationMs: 4950 + shift },
         ]
-        await visit(page, base + '?naivemation=critique' + hash, () => !!window.naivemationStory)
+        await visit(page, base + '?naiveit=critique' + hash, () => !!window.naiveitStory)
         const story = await page.evaluate(() => {
-          const { beats, inspect, takes } = window.naivemationStory
+          const { beats, inspect, takes } = window.naiveitStory
           return { takes, frames: beats.map((id) => [id, inspect(id)]) }
         })
         assert.deepEqual(story.takes, expectedTakes)
@@ -137,9 +137,9 @@ async function verifyFlairTools(page, base) {
             for (const mask of ['save', 'remix']) assert.ok(frame.masks.some((m) => m.id === mask))
           }
         }
-        await visit(page, base + '?naivemation=film' + hash, () => !!window.naivemationStory)
+        await visit(page, base + '?naiveit=film' + hash, () => !!window.naiveitStory)
         const film = await page.evaluate(() => {
-          const { render, takes } = window.naivemationStory
+          const { render, takes } = window.naiveitStory
           return { takes, png: render('mishap', takes[1].durationMs).startsWith('data:image/png;base64,') }
         })
         assert.deepEqual(film, { takes: expectedTakes, png: true })
@@ -156,15 +156,15 @@ async function verifyTools(page, base) {
   ]) {
     for (const tie of ['vermilion', 'indigo']) {
       const hash = '#v1.' + tie + '.' + cue
-      await visit(page, base + '?naivemation=critique' + hash, () => !!window.naivemationStory)
+      await visit(page, base + '?naiveit=critique' + hash, () => !!window.naiveitStory)
       const frames = await page.evaluate(() =>
-        ['tell', 'spill', 'handoff'].map((id) => window.naivemationStory.inspect(id)),
+        ['tell', 'spill', 'handoff'].map((id) => window.naiveitStory.inspect(id)),
       )
       for (const frame of frames) assert.deepEqual(findVisualFindings(frame, page.viewportSize()), [])
       assert.ok(frames[1].masks.some((m) => m.id === 'remix'))
-      await visit(page, base + '?naivemation=film' + hash, () => !!window.naivemationStory)
+      await visit(page, base + '?naiveit=film' + hash, () => !!window.naiveitStory)
       const take = await page.evaluate(() => {
-        const { takes, render } = window.naivemationStory
+        const { takes, render } = window.naiveitStory
         return { takes, png: render('spill', 940).startsWith('data:image/png;base64,') }
       })
       assert.equal(take.png, true)

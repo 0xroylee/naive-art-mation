@@ -2,9 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-export const bin = resolve('bin/naivemation')
+export const bin = resolve('bin/naiveit')
 export function temp(t) {
-  const p = mkdtempSync(join(tmpdir(), 'naivemation-'))
+  const p = mkdtempSync(join(tmpdir(), 'naiveit-'))
   t.after(() => rmSync(p, { recursive: true, force: true }))
   return p
 }

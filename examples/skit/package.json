@@ -1,8 +1,8 @@
 {
-  "name": "naivemation-skit",
+  "name": "naiveit-skit",
   "private": true,
   "type": "module",
-  "naivemation": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

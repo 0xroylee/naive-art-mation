@@ -6,7 +6,7 @@ A silent portrait close-up. Present the stamp and watch the postal inspector's e
 
 Copy this directory, run `bun install --no-save`, then run `bun run dev`. Use `bun run build` for a static export in `dist/` or `bun run check` for the rig checks.
 
-With the Web Game Lab CLI on your PATH and its test browsers installed via `naivemation browsers`, run `naivemation playtest`. The scenario captures the counter, glance and lift at 390 × 844 in Chromium with touch and 320 × 568 in WebKit with pointer input. Browser evidence goes to `.scratch/playtest/`.
+With the Web Game Lab CLI on your PATH and its test browsers installed via `naiveit browsers`, run `naiveit playtest`. The scenario captures the counter, glance and lift at 390 × 844 in Chromium with touch and 320 × 568 in WebKit with pointer input. Browser evidence goes to `.scratch/playtest/`.
 
 ## Asset source and rig
 

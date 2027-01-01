@@ -2,7 +2,7 @@
 
 | ID | Action | Visible result | Edit | Verify |
 | --- | --- | --- | --- | --- |
-| acting.tell | Wait for the throwing shoulder to drop | The bartender holds the tin low until you press Serve | `src/script.ts`, `src/stage.ts` | `tests/playtest.ts`, naivemation critique --beat tell |
+| acting.tell | Wait for the throwing shoulder to drop | The bartender holds the tin low until you press Serve | `src/script.ts`, `src/stage.ts` | `tests/playtest.ts`, naiveit critique --beat tell |
 | acting.mishap | Press before the drop | The lid becomes a hat, the tie gets wet and the garnish lands on his face | `src/script.ts`, `src/stage.ts`, `art/props.sculta` | `tests/rig.ts`, `tests/playtest.ts` |
 | acting.serve | Press after the drop | The tin crosses the bar and the garnish settles on the drink | `src/script.ts`, `src/stage.ts`, `art/props.sculta` | `tests/rig.ts`, `tests/playtest.ts` |
 | acting.retry | Press Replay | The bartender resets with a dry tie | `src/main.ts`, `src/stage.ts` | `tests/playtest.ts` |

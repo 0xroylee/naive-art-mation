@@ -5,10 +5,10 @@ import { templateFiles } from '../packages/cli/src/nam/project.ts'
 import manifest from '../packages/cli/package.json'
 
 // Ship the CLI and editable game together without workspace links or build output.
-const stage = mkdtempSync(join(tmpdir(), 'naivemation-pack-'))
+const stage = mkdtempSync(join(tmpdir(), 'naiveit-pack-'))
 try {
   const { version, license, type, engines } = manifest
-  const name = 'naivemation'
+  const name = 'naiveit'
   const dependencies = Object.fromEntries(
     Object.entries(manifest.dependencies).filter(([, spec]) => !spec.startsWith('workspace:')),
   )

@@ -12,7 +12,7 @@ const canvas = document.querySelector('canvas')!
 const query = new URLSearchParams(location.search)
 const selectedActor = query.get('actor')
 const recipe = readRecipe(selectedActor)
-const tools = query.has('naivemation')
+const tools = query.has('naiveit')
 const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
 const kenCues = { Rest: 0, Glance: 1100, Feint: 2200, Release: 3000, Sneeze: 3900, Recovery: 5450 }
@@ -48,7 +48,7 @@ async function mount() {
   if (modular) {
     document.body.classList.add('biped')
     document.querySelector('h1')!.textContent = actorName(recipe.id)
-    document.title = recipe.id + ' · Naivemation Studio'
+    document.title = recipe.id + ' · Naiveit Studio'
     document.querySelector('.byline')!.textContent =
       recipe.id === 'attendant'
         ? 'The night attendant takes the platform.'
@@ -277,7 +277,7 @@ async function mount() {
       })),
     )
     Object.assign(window, {
-      naivemationStory: {
+      naiveitStory: {
         beats: beats.map((beat) => beat.id),
         takes: Object.keys(takes).map((id) => ({ id, durationMs: id === 'performance' ? 6000 : 3600 })),
         inspect(name: string) {

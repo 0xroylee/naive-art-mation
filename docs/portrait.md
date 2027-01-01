@@ -1,6 +1,6 @@
 # FREEZE and the portrait CLI
 
-Use `naivemation portrait` from the installed CLI. `nam` remains a shortcut. Generated FREEZE projects keep the local `bun run nam` entry without the story toolchain.
+Use `naiveit portrait` from the installed CLI. `nam` remains a shortcut. Generated FREEZE projects keep the local `bun run nam` entry without the story toolchain.
 
 A Bun toolkit for scripting a portrait game around an animationless 3D actor. FREEZE is both the playable example and the source copied by the generator.
 

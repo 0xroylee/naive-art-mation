@@ -1,6 +1,6 @@
 # Naiveit
 
-The `naivemation` executable dispatches the explicit `portrait` prefix to the same handler as `nam`. Top-level help runs before loading Effect or the rendering tools. The CLI archive includes both starter families. The portrait generator copies only portrait modules, cast scripts, engine, stage and game.
+The `naiveit` executable dispatches the explicit `portrait` prefix to the same handler as `nam`. Top-level help runs before loading Effect or the rendering tools. The CLI archive includes both starter families. The portrait generator copies only portrait modules, cast scripts, engine, stage and game.
 
 ## Puppet SDK
 
@@ -39,11 +39,11 @@ The carved folk-art examples bind Sculta mesh parts to named rigid pivots and co
 
 ## Story tools
 
-The skit and show own their story code. Built pages expose `window.naivemationStory` after assets load when the URL has `?naivemation=critique` or `?naivemation=film`. The CLI also recognizes the previous standalone project metadata and browser hook so existing copies can still be inspected without rewriting them. The tools load the same static `dist` files as playtest. In tool mode, the project skips its live animation loop and samples the authored scene.
+The skit and show own their story code. Built pages expose `window.naiveitStory` after assets load when the URL has `?naiveit=critique` or `?naiveit=film`. The CLI also recognizes the previous standalone project metadata and browser hook so existing copies can still be inspected without rewriting them. The tools load the same static `dist` files as playtest. In tool mode, the project skips its live animation loop and samples the authored scene.
 
-`beats` lists named poses. `inspect(beat)` draws one pose and returns tagged target rectangles and UI or thumb rectangles in viewport CSS pixels. `naivemation critique` checks clipping and rectangle overlap on both phone profiles. It writes geometry and findings to JSON and marks the affected frames. Use `--fail-on-findings` when framing checks should fail a build. Check objects occluding each other and silhouette contrast in the rendered frame.
+`beats` lists named poses. `inspect(beat)` draws one pose and returns tagged target rectangles and UI or thumb rectangles in viewport CSS pixels. `naiveit critique` checks clipping and rectangle overlap on both phone profiles. It writes geometry and findings to JSON and marks the affected frames. Use `--fail-on-findings` when framing checks should fail a build. Check objects occluding each other and silhouette contrast in the rendered frame.
 
-`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `naivemation film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. An explicitly supplied local audio file can be muxed into the result. Both hooks share scene sampling with the playable examples. Borrowed Light samples the authored score from media time during live playback and from frame time during export. The handoff at 2.25 seconds falls between frames 67 and 68 at 30 fps.
+`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `naiveit film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. An explicitly supplied local audio file can be muxed into the result. Both hooks share scene sampling with the playable examples. Borrowed Light samples the authored score from media time during live playback and from frame time during export. The handoff at 2.25 seconds falls between frames 67 and 68 at 30 fps.
 
 ## Character variations
 

@@ -15,12 +15,12 @@ export function project(): Project {
   }
   if (existsSync('package.json') && existsSync('art/build.ts')) {
     const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
-    if ((manifest.naivemation ?? manifest.wgl)?.project === 'story') {
+    if ((manifest.naiveit ?? manifest.wgl)?.project === 'story') {
       const prepare = typeof manifest.scripts?.assets === 'string' ? ['run', 'assets'] : ['art/build.ts']
       return { kind: 'story', prepare, hasCheck: typeof manifest.scripts?.check === 'string' }
     }
   }
-  throw Error('Run inside a naivemation game project. Start with naivemation create <directory>.')
+  throw Error('Run inside a naiveit game project. Start with naiveit create <directory>.')
 }
 
 export function installSkill(dir: string) {
@@ -71,7 +71,7 @@ export function create(path: string, mode: 'skit' | 'flair' | LegacyMode, instal
   return {
     directory: dir,
     mode,
-    next: install ? 'naivemation dev --lan' : 'bun install && naivemation dev --lan',
+    next: install ? 'naiveit dev --lan' : 'bun install && naiveit dev --lan',
   }
 }
 

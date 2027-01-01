@@ -9,11 +9,11 @@
     "games/*"
   ],
   "scripts": {
-    "naivemation": "bun packages/cli/src/cli.ts",
+    "naiveit": "bun packages/cli/src/cli.ts",
     "typecheck": "tsc --noEmit && bun run --filter escape-game --filter @naiveit/cli typecheck",
     "build": "bun run typecheck && bun run --filter escape-game build && bun run nam build",
     "test": "bun test && bun test ./examples/humanoid/tests/actor.test.ts",
-    "test:e2e": "bun run test:naivemation && bun run nam playtest",
+    "test:e2e": "bun run test:naiveit && bun run nam playtest",
     "lint": "oxlint --deny-warnings .",
     "format": "biome format --write .",
     "format:check": "biome format .",
@@ -27,7 +27,7 @@
     "bench": "bun tests/bench.ts",
     "verify": "bun run check && bun run bench && bun run nam verify",
     "proof": "bun tests/proof.ts",
-    "test:naivemation": "bun test --timeout 180000 ./tests/play.e2e.mjs"
+    "test:naiveit": "bun test --timeout 180000 ./tests/play.e2e.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

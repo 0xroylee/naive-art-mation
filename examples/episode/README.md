@@ -10,7 +10,7 @@ Install [Bun](https://bun.sh/) 1.4.4, [Node.js](https://nodejs.org/) 22.18+ or 2
 
 The first build downloads two regional Noto sources, verifies their pinned checksums and caches them under `.scratch/fonts/`. `fonts/subset.py` derives the required glyph list from `src/strings.json`, builds two WOFF2 files and includes the font license in `dist/fonts/`. A cold build needs network access for dependencies and fonts. See [font provenance](fonts/SOURCES.md) for the source revision and license.
 
-With the Web Game Lab CLI on PATH, run `naivemation browsers` once, then run `naivemation playtest` from this folder. The project-owned scenario plays every scene with touch in Chromium at 390 × 844 and pointer input in WebKit at 320 × 568. It checks both outcomes, reloads during play and after finishing, switches all three languages and downloads the three mishap stills. Reports and screenshots go in `.scratch/playtest/`.
+With the Web Game Lab CLI on PATH, run `naiveit browsers` once, then run `naiveit playtest` from this folder. The project-owned scenario plays every scene with touch in Chromium at 390 × 844 and pointer input in WebKit at 320 × 568. It checks both outcomes, reloads during play and after finishing, switches all three languages and downloads the three mishap stills. Reports and screenshots go in `.scratch/playtest/`.
 
 ## Edit the episode
 
@@ -19,4 +19,4 @@ With the Web Game Lab CLI on PATH, run `naivemation browsers` once, then run `na
 - `src/episode.ts` contains the choice rules, scene order and checkpoint schema.
 - `src/stage.ts` stages the sets and actors, drives the live frames and renders the stills.
 
-`naivemation critique` inspects `ferry`, `bridge` and `house` along with their `-mishap` variants. `naivemation film --take ferry-mishap --out ferry.mp4` exports a silent vertical take with the same deterministic pose sampling as the album. Film export requires FFmpeg.
+`naiveit critique` inspects `ferry`, `bridge` and `house` along with their `-mishap` variants. `naiveit film --take ferry-mishap --out ferry.mp4` exports a silent vertical take with the same deterministic pose sampling as the album. Film export requires FFmpeg.

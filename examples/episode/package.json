@@ -1,8 +1,8 @@
 {
-  "name": "naivemation-episode",
+  "name": "naiveit-episode",
   "private": true,
   "type": "module",
-  "naivemation": {
+  "naiveit": {
     "project": "story"
   },
   "scripts": {

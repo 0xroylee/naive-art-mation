@@ -99,7 +99,7 @@ async function run() {
     save.hidden = remix.hidden = phase !== 'spill' && phase !== 'handoff'
   }
 
-  const mode = new URLSearchParams(location.search).get('naivemation')
+  const mode = new URLSearchParams(location.search).get('naiveit')
   if (mode === 'critique' || mode === 'film') {
     storyTools(
       stage,

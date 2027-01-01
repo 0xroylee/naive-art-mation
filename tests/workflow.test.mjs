@@ -23,7 +23,7 @@ test('init can guide a creator without a game or design files', (t) => {
   run(root, 'init')
   assert.ok(!existsSync(join(root, 'docs')))
   const guide = installedSkill(root)
-  assert.match(guide, /naivemation create/)
+  assert.match(guide, /naiveit create/)
   assert.match(guide, /if .*missing/i)
   assert.match(guide, /stale/i)
 })

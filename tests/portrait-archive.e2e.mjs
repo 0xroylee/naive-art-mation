@@ -11,13 +11,13 @@ test('installed CLI generates independent story and portrait projects', (t) => {
   const tools = join(cwd, 'tools')
   const game = join(cwd, 'freeze')
   mkdirSync(tools)
-  const archive = resolve('naivemation-' + json('packages/cli/package.json').version + '.tgz')
+  const archive = resolve('naiveit-' + json('packages/cli/package.json').version + '.tgz')
   assert(statSync(archive).size < 2500000)
   execFileSync('npm', ['install', '--no-fund', '--no-audit', archive], { cwd: tools })
   const cli = (dir, bin, ...args) =>
     execFileSync(join(tools, 'node_modules/.bin', bin), args, { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
-  assert.equal(cli(cwd, 'naivemation', 'portrait', '--help'), cli(cwd, 'nam', '--help'))
-  for (const route of [['nam'], ['naivemation', 'portrait']]) {
+  assert.equal(cli(cwd, 'naiveit', 'portrait', '--help'), cli(cwd, 'nam', '--help'))
+  for (const route of [['nam'], ['naiveit', 'portrait']]) {
     for (const [command, expected] of [
       ['unknown', /nam create/],
       ['build', /Run inside a portrait project/],
@@ -33,8 +33,8 @@ test('installed CLI generates independent story and portrait projects', (t) => {
       )
     }
   }
-  assert.equal(JSON.parse(cli(cwd, 'naivemation', 'create', 'story', '--no-install')).mode, 'skit')
-  assert.equal(JSON.parse(cli(cwd, 'naivemation', 'portrait', 'create', game)).next, 'bun run dev')
+  assert.equal(JSON.parse(cli(cwd, 'naiveit', 'create', 'story', '--no-install')).mode, 'skit')
+  assert.equal(JSON.parse(cli(cwd, 'naiveit', 'portrait', 'create', game)).next, 'bun run dev')
   for (const path of [
     'examples',
     'skills',
@@ -47,7 +47,7 @@ test('installed CLI generates independent story and portrait projects', (t) => {
   }
   assert(!('sculta-3d' in json(join(game, 'packages/cli/package.json')).dependencies))
   execFileSync(process.execPath, ['run', 'typecheck'], { cwd: game })
-  const report = JSON.parse(cli(game, 'naivemation', 'portrait', 'verify'))
+  const report = JSON.parse(cli(game, 'naiveit', 'portrait', 'verify'))
   assert(report.build.gzip < 500000)
   assert.equal(JSON.parse(cli(game, 'nam', 'bake', '4', '1000')).frames, 4)
   assert(statSync(join(game, '.scratch/reel.mp4')).size > 0)

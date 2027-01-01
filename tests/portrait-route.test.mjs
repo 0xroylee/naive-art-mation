@@ -12,7 +12,7 @@ test('portrait routes before story flags and preserves nam help and errors', (t)
       encoding: 'utf8',
       stdio: 'pipe',
     })
-  assert.match(run(cwd, '--help'), /naivemation portrait/)
+  assert.match(run(cwd, '--help'), /naiveit portrait/)
   for (const args of [[], ['help'], ['--help']]) {
     assert.equal(run(cwd, 'portrait', ...args), nam(...args))
   }
