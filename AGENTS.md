@@ -1,5 +1,13 @@
 # Naiveit
 
+Naiveit is a workshop for puppet characters. A creator describes a character and keeps it as a carved, painted, jointed puppet whose recipe, parts and acting live in its own folder. Skits, starter games and the theatre page exist to show characters. Use [glossary](docs/glossary.md) words when writing for creators.
+
+## Character workshop
+
+Use [naiveit](skills/naiveit/SKILL.md) for the carved puppet workflow. Ask for missing design details before modeling. Use [character-direction](skills/character-direction/SKILL.md) for cast work. Start with a scoped brief, the reference lineup and selected entries from the [studio manifest](examples/studio/src/manifest.json). Follow the [cast review](docs/art-direction.md) before integrating animation or changing the visual baseline. Keep the same builder through corrections.
+
+Keep Studio’s editable hands, choreography and head modules synchronized with `packages/stage/src/` through `tests/rig-copies.test.mjs`. Add wardrobe variants to manifest parts and preserve the original cast poses. The theatre uses the base wardrobe. Run `bun smoke.mjs` in `site/` after building it when changing the shared loader.
+
 ## Web Game Lab
 
 Bun monorepo. Edit `packages/cli/src/` for the Effect CLI and `packages/game/` for legacy Chomp games, or `examples/skit/` for the default story. Existing games are independent copies. For gameplay start at [packages/game/AGENTS.md](packages/game/AGENTS.md).
@@ -9,17 +17,11 @@ Bun monorepo. Edit `packages/cli/src/` for the Effect CLI and `packages/game/` f
 From this root, find one action in [features](docs/feature-map.md), then its ID prefix in [components and boundaries](docs/components.md). Example:
 
 ```sh
-rg -F '| asset.import |' docs/feature-map.md
-rg -F '| asset |' docs/components.md
+rg -F '| project.character |' docs/feature-map.md
+rg -F '| project |' docs/components.md
 ```
 
 Follow the named source and check. Reuse unchanged context. Skip dependencies, builds, media, lockfiles and scratch logs unless directly relevant. Keep this prefix stable. Update affected rows when contracts change.
-
-## Character creation
-
-Use [naiveit](skills/naiveit/SKILL.md) for the carved puppet workflow. Ask for missing design details before modeling. Use [character-direction](skills/character-direction/SKILL.md) for cast work. Start with a scoped brief, the reference lineup and selected entries from the [studio manifest](examples/studio/src/manifest.json). Follow the [cast review](docs/art-direction.md) before integrating animation or changing the visual baseline. Keep the same builder through corrections.
-
-Keep Studio’s editable hands, choreography and head modules synchronized with `packages/stage/src/` through `tests/rig-copies.test.mjs`. Add wardrobe variants to manifest parts and preserve the original cast poses. The theatre uses the base wardrobe. Run `bun smoke.mjs` in `site/` after building it when changing the shared loader.
 
 ## Design
 
