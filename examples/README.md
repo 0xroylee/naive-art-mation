@@ -4,26 +4,32 @@
 
 ## Setup
 
-Install [Bun](https://bun.sh/) 1.4.4 and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS. If you have access to the repository and need a local copy, start in the folder where you keep projects.
+Install [Bun](https://bun.sh/) 1.4.4+ and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS. Clone the repository into the folder where you keep projects:
 
 ```sh
-owner=https://github.com/0xroylee
-git clone "$owner/naive-art-mation.git"
+git clone https://github.com/0xroylee/naive-art-mation.git
 cd naive-art-mation
 ```
 
-Follow [install](../README.md#install). The [quick start](../README.md#quick-start) creates The handoff. For the Chomp! examples below, run `wgl create ../chomp --2d` from the toolkit root. Stop a running preview with **Ctrl+C** before typing more commands in the same shell.
+Follow [Install](../README.md#install). The [Quick start](../README.md#quick-start) creates *The Handoff*. For the Chomp! examples below, run `wgl create ../chomp --2d` from the toolkit root. Stop a running preview with **Ctrl+C** before typing more commands in the same shell.
 
 ### If the terminal cannot find wgl
 
-The quick start changes PATH for one shell. In a new terminal, run this from the **toolkit root**, then return to the game folder.
+For a persistent installation that works across new terminals and coding agents (whose commands run in fresh shells), run this from the **toolkit root** and ensure Bun's global bin directory (`~/.bun/bin`) is on `PATH`:
+
+```sh
+bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
+wgl --help
+```
+
+If you only want `wgl` in a single interactive terminal session, run this from the **toolkit root**, then return to the game folder:
 
 ```sh
 export PATH="$PWD/bin:$PATH"
 wgl --help
 ```
 
-For a persistent installation, run `bun run pack:cli` in the toolkit root, then `bun add -g ./web-game-lab-0.2.0.tgz`. Make sure Bun’s global bin directory is on PATH. To use the skill in another workspace, run `wgl init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
+You can also invoke `/path/to/naive-art-mation/bin/wgl` directly without changing `PATH`. To use the skills in another workspace, run `wgl init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
 
 ## Replace the rabbit
 
