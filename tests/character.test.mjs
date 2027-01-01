@@ -32,6 +32,10 @@ test('create copies the studio and applies the selected body recipe', (t) => {
     assert.ok(!existsSync(join(directory, path)), path)
   }
   assert.match(readFileSync(join(directory, '.gitignore'), 'utf8'), /^\/public\/models\/$/m)
+  for (const client of ['.agents', '.claude']) {
+    const skillPath = 'skills/naive-art-mation/SKILL.md'
+    assert.equal(readFileSync(join(directory, client, skillPath), 'utf8'), readFileSync(skillPath, 'utf8'))
+  }
   const skill = readFileSync(join(directory, '.agents/skills/character-direction/SKILL.md'), 'utf8')
   assert.equal(readFileSync(join(directory, '.claude/skills/character-direction/SKILL.md'), 'utf8'), skill)
   assert.equal(json(join(studio, 'src/recipe.json')).defaultActor, 'ken')

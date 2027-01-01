@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 
 export const root = resolve(import.meta.dir, '../../..')
 type LegacyMode = '2d' | '3d'
@@ -24,11 +24,17 @@ export function project(): Project {
 }
 
 export function installSkill(dir: string) {
-  const files = ['web-game-lab', 'character-direction'].flatMap((name) => {
-    const content = readFileSync(join(root, 'skills', name, 'SKILL.md'))
+  const files = [
+    'web-game-lab/SKILL.md',
+    'character-direction/SKILL.md',
+    'naive-art-mation/SKILL.md',
+    'naive-art-mation/references/workshop.md',
+    'naive-art-mation/references/performance.md',
+  ].flatMap((path) => {
+    const content = readFileSync(join(root, 'skills', path))
     return ['.agents', '.claude'].map((client) => {
-      const folder = join(dir, client, 'skills', name)
-      const target = join(folder, 'SKILL.md')
+      const target = join(dir, client, 'skills', path)
+      const folder = dirname(target)
       const exists = existsSync(target)
       if (exists && !readFileSync(target).equals(content)) {
         throw Error('Existing skill differs. Keep it or move it first: ' + target)

@@ -327,3 +327,7 @@ body.proof {
     padding: 8px;
   }
 }
+
+#sun-direction[hidden] {
+  display: none;
+}

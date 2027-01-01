@@ -1,5 +1,8 @@
 import {
   CanvasTexture,
+  Box3,
+  type Object3D,
+  Vector3,
   DirectionalLight,
   HemisphereLight,
   Mesh,
@@ -326,16 +329,10 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
   floor.paint.translate(0, 512)
   floorboards(floor.paint)
   floor.mesh.rotation.x = -Math.PI / 2
-  const shadow = new Mesh(new PlaneGeometry(6, 6), new ShadowMaterial({ opacity: 0.4, color: 0x271628 }))
+  const shadow = new Mesh(new PlaneGeometry(4, 4), new ShadowMaterial({ opacity: 0.4, color: 0x271628 }))
   shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = 0.002
+  shadow.position.y = 0.0005
   shadow.receiveShadow = true
-  const anchor = paintedPlane(scene, 1.06, 0.48, 256, 256)
-  halo(anchor.paint, 128, 128, 128, '#190d17d0')
-  anchor.mesh.material.transparent = true
-  anchor.mesh.material.depthWrite = false
-  anchor.mesh.rotation.x = -Math.PI / 2
-  anchor.mesh.position.set(0, 0.004, 0.04)
   scene.add(shadow)
   const sun = paintedPlane(scene, 1.36, 1.36, 400, 400)
   sun.mesh.material.transparent = true
@@ -357,12 +354,13 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
   key.target.position.y = 0.75
   Object.assign(key.shadow.camera, { left: -1.75, right: 1.75, bottom: -1.75, top: 1.75, near: 0.5, far: 8 })
   key.shadow.mapSize.set(1024, 1024)
-  key.shadow.normalBias = 0.007
-  key.shadow.bias = -0.00035
+  key.shadow.normalBias = 0.002
+  key.shadow.bias = -0.00016
+  key.shadow.radius = 2
   const rim = new DirectionalLight()
   scene.add(fill, key, key.target, rim)
   let last = ''
-  function setLight(preset: string, elevation: number) {
+  function setLight(preset: string, elevation: number, bearing: number) {
     const style = looks[preset]
     if (preset !== last) {
       last = preset
@@ -389,11 +387,58 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
       floor.mesh.material.color.set(style.floor)
       rail.mesh.material.color.set(style.floor)
     }
-    const angle = (elevation * Math.PI) / 180
-    const horizontal = 4 * Math.cos(angle)
-    key.position.set(-0.8 * horizontal, 0.75 + 4 * Math.sin(angle), 0.6 * horizontal)
-    rim.position.set(-2, 1 + 2 * Math.sin(angle), -3)
-    sun.mesh.position.set(-0.765, 1.49 + elevation * 0.0105, -2.58)
+    if (sun.mesh.visible) {
+      const { direction, discPosition } = skyLight(elevation, bearing)
+      key.position.copy(key.target.position).addScaledVector(direction, 4)
+      sun.mesh.position.copy(discPosition)
+      sun.mesh.rotation.y = (-bearing * Math.PI) / 180
+      // Keep facial planes legible when the actor is backlit.
+      rim.position.set(-1, 2, 3)
+      rim.color.set(style.key)
+      rim.intensity = preset === 'moonlight' ? 0.8 : 1.25
+    } else {
+      const angle = (elevation * Math.PI) / 180
+      const horizontal = 4 * Math.cos(angle)
+      key.position.set(-0.8 * horizontal, 0.75 + 4 * Math.sin(angle), 0.6 * horizontal)
+      rim.position.set(-2, 1 + 2 * Math.sin(angle), -3)
+    }
   }
-  return { setLight, contact: anchor.mesh }
+  return { setLight }
+}
+
+// +Z faces the viewer. The painted sky compresses altitude to fit the portrait
+// frame, while the parallel rays use the actual elevation above the floor.
+export function skyLight(elevation: number, bearing: number) {
+  const a = (bearing * Math.PI) / 180
+  const e = (elevation * Math.PI) / 180
+  const horizontal = new Vector3(Math.sin(a), 0, -Math.cos(a))
+  const direction = horizontal.clone().multiplyScalar(Math.cos(e)).setY(Math.sin(e))
+  const discPosition = horizontal.multiplyScalar(2.69).setY(1.49 + elevation * 0.0105)
+  return { direction, discPosition }
+}
+
+export function bindFootContacts(scene: Scene, model: Object3D) {
+  const feet = ['L', 'R'].map((side) => {
+    const sole = model.getObjectByName('tread' + side) ?? model.getObjectByName('sole' + side)
+    if (!sole) throw Error('Missing shoe sole ' + side)
+    const patch = paintedPlane(scene, 1, 1, 128, 128)
+    halo(patch.paint, 64, 64, 64, '#190d17df')
+    patch.mesh.material.transparent = true
+    patch.mesh.material.depthWrite = false
+    patch.mesh.rotation.x = -Math.PI / 2
+    return { sole, mesh: patch.mesh }
+  })
+  const box = new Box3()
+  const size = new Vector3()
+  return () => {
+    model.updateWorldMatrix(true, true)
+    for (const { sole, mesh } of feet) {
+      box.setFromObject(sole)
+      box.getCenter(mesh.position)
+      mesh.position.y = 0.001
+      box.getSize(size)
+      mesh.scale.set(size.x * 2.2, size.z * 1.7, 1)
+      mesh.material.opacity = Math.exp(-Math.max(0, box.min.y) * 40)
+    }
+  }
 }

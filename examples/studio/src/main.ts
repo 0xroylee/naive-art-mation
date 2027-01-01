@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadBiped, extras, readRecipe, sizes, slots, wardrobe, type Action } from './character'
 import { paintCast } from './paint'
 import { bindKen } from './motion'
-import { createEnvironment } from './environment'
+import { createEnvironment, bindFootContacts } from './environment'
 
 const get = (id: string) => document.getElementById(id)!
 const input = (id: string) => get(id) as HTMLInputElement
@@ -62,14 +62,14 @@ async function mount() {
   scene.background = new Color('#d8b687')
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   const camera = new PerspectiveCamera(36, 9 / 16, 0.04, 65)
-  const { setLight, contact } = createEnvironment(scene, renderer)
+  const { setLight } = createEnvironment(scene, renderer)
   const biped = modular ? await loadBiped() : null
   const model =
     biped?.model ?? (await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/ken.glb')).scene
   scene.add(model)
   const kenGrain = biped ? null : paintCast(model)
   const ken = biped ? null : bindKen(model)
-  const pelvis = biped ? model.getObjectByName('pelvis') : undefined
+  const syncFeet = bindFootContacts(scene, model)
   const timeline = input('time')
   const play = get('play') as HTMLButtonElement
   const still = get('still') as HTMLButtonElement
@@ -101,6 +101,7 @@ async function mount() {
     ...extras,
     'action',
     'elevation',
+    'bearing',
     'angle',
     'gaze',
     'shot',
@@ -131,9 +132,11 @@ async function mount() {
       pixels = width
       renderer.setSize(width, Math.round((width * 16) / 9), false)
     }
-    const lightKey = preset.value + elevation.value
+    const bearing = Number(input('bearing').value)
+    const lightKey = [preset.value, elevation.value, bearing].join('/')
     if (lastLight !== lightKey) {
-      setLight(preset.value, Number(elevation.value))
+      setLight(preset.value, Number(elevation.value), bearing)
+      get('sun-direction').hidden = ['interior', 'theatre', 'lantern'].includes(preset.value)
       lastLight = lightKey
     }
     kenGrain?.(input('grain').checked)
@@ -153,7 +156,7 @@ async function mount() {
       skeleton: !film && input('joints').checked,
       gaze: Number(input('gaze').value) / 100,
     })
-    if (pelvis) contact.position.z = pelvis.position.z + 0.04
+    syncFeet()
     const close = shot.value === 'close' || (shot.value === 'auto' && !modular && ms >= 930 && ms < 3450)
     const angle = (Number(input('angle').value) * Math.PI) / 180
     const distance = close ? 2.13 : 3.6
@@ -259,7 +262,7 @@ async function mount() {
   function update() {
     for (const control of document.querySelectorAll<HTMLInputElement>('label input[type=range]')) {
       control.parentElement!.querySelector('output')!.textContent =
-        control.value + (['angle', 'elevation'].includes(control.id) ? '°' : '%')
+        control.value + (['angle', 'elevation', 'bearing'].includes(control.id) ? '°' : '%')
     }
     const params = new URLSearchParams({ watch: '1' })
     for (const id of settings) {
