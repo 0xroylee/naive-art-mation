@@ -1,8 +1,8 @@
 {
-  "name": "wgl-skit",
+  "name": "naivemation-skit",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naivemation": {
     "project": "story"
   },
   "scripts": {

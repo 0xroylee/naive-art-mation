@@ -54,7 +54,7 @@ window.addEventListener('resize', () => stage.draw(elapsed, input))
 stage.draw(0, input)
 show('ready')
 Object.assign(window, {
-  wglStory: {
+  naivemationStory: {
     beats: Object.keys(beats),
     takes: takes.map(({ id, durationMs }) => ({ id, durationMs })),
     inspect(id: keyof typeof beats) {

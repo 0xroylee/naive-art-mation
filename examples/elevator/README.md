@@ -28,6 +28,6 @@ Open `?lineup&dogHead=1.2&dogBody=0.8&dogLegs=1.2` to check the silhouette. Remo
 
 ## Verify and export
 
-Run `bun run check` to sample all three takes at 30 fps and check limb lengths and reset. Run `wgl playtest` for touch and pointer replays and `wgl critique --fail-on-findings` for named screen-space markers.
+Run `bun run check` to sample all three takes at 30 fps and check limb lengths and reset. Run `naivemation playtest` for touch and pointer replays and `naivemation critique --fail-on-findings` for named screen-space markers.
 
-With FFmpeg installed, run `wgl film --take treat --out .scratch/treat.mp4`. The three picture-only takes are `treat`, `nap` and `sneeze`. The first uses Hide then Offer. The others use Sleep then Stay or Hide then Stay. Each exported take uses the same camera and acting as the corresponding route without pausing for choices.
+With FFmpeg installed, run `naivemation film --take treat --out .scratch/treat.mp4`. The three picture-only takes are `treat`, `nap` and `sneeze`. The first uses Hide then Offer. The others use Sleep then Stay or Hide then Stay. Each exported take uses the same camera and acting as the corresponding route without pausing for choices.

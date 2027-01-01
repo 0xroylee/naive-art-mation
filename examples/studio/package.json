@@ -1,8 +1,8 @@
 {
-  "name": "wgl-studio",
+  "name": "naivemation-studio",
   "private": true,
   "type": "module",
-  "wgl": {
+  "naivemation": {
     "project": "story"
   },
   "scripts": {

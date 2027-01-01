@@ -4,22 +4,31 @@ import { basename, join, resolve } from 'node:path'
 import manifest from '../packages/cli/package.json'
 
 // Ship the CLI and editable game together without workspace links or build output.
-const stage = mkdtempSync(join(tmpdir(), 'wgl-pack-'))
+const stage = mkdtempSync(join(tmpdir(), 'naivemation-pack-'))
 try {
   const { version, license, type, engines } = manifest
-  const name = 'web-game-lab'
+  const name = 'naivemation'
   const dependencies = Object.fromEntries(
     Object.entries(manifest.dependencies).filter(
       ([key, spec]) => !spec.startsWith('workspace:') && key !== 'gltfpack',
     ),
   )
-  const pkg = { name, version, license, type, engines, dependencies, bin: { wgl: './bin/wgl' } }
+  const pkg = {
+    name,
+    version,
+    license,
+    type,
+    engines,
+    dependencies,
+    bin: { [name]: './bin/' + name },
+  }
   writeFileSync(join(stage, 'package.json'), JSON.stringify(pkg, null, 2))
   const generated = new Set(
     [
       'packages/cli/src/nam',
       'packages/cli/src/index.ts',
       'examples/skit/public/models',
+      'examples/flair/public/models',
       'examples/studio/public/models',
       'examples/elevator/public/models',
       'examples/show/public/models',

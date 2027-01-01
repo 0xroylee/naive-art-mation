@@ -66,7 +66,7 @@ function characterProject(id: string) {
     }
     throw Error(`Character "${id}" is unavailable here. This studio contains "${recipe.id}".`)
   }
-  throw Error('Run inside the character studio or create one with wgl character create <id>.')
+  throw Error('Run inside the character studio or create one with naivemation character create <id>.')
 }
 
 export function listCharacters(key: 'cast' | 'parts') {
@@ -87,7 +87,7 @@ export function createCharacter(id: string, base: string, install: boolean) {
   }
   const recipe: Recipe = { ...presets[base], id, defaultActor: 'biped' }
   const parent = directory.startsWith(studio + sep) ? dirname(studio) : dirname(directory)
-  const staging = mkdtempSync(join(parent, '.wgl-character-'))
+  const staging = mkdtempSync(join(parent, '.naivemation-character-'))
   const copy = join(staging, 'project')
   try {
     cpSync(studio, copy, {

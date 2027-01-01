@@ -29,7 +29,7 @@ This repository bundles two game toolkits in one Bun workspace. Pick the one tha
 
 | Track | CLI | Best for | Art pipeline | Start |
 | --- | --- | --- | --- | --- |
-| **Web Game Lab** (default) | `wgl` | Carved 3D puppet skits (like *The Handoff*) and 2D/3D *Chomp!* chase games, with phone QR previews and agent skills | `.sculta` procedural 3D models, GLB, SVG, PNG | [Quick start](#quick-start) |
+| **Web Game Lab** (default) | `naivemation` | Carved 3D puppet skits (like *The Handoff*) and 2D/3D *Chomp!* chase games, with phone QR previews and agent skills | `.sculta` procedural 3D models, GLB, SVG, PNG | [Quick start](#quick-start) |
 | **FREEZE portrait engine** | `nam` | Portrait 3D games built around rigged animationless puppets, timestamp cue sheets, a studio scrubber, and a 500 KB gzip budget | Blender + MPFB (MakeHuman) `.glb` rigs | [FREEZE portrait game](#freeze-portrait-game) |
 
 <a name="run-from-this-checkout"></a>
@@ -39,7 +39,7 @@ This repository bundles two game toolkits in one Bun workspace. Pick the one tha
 ### Requirements
 
 - **Required:** [Bun](https://bun.sh/) 1.4.4+ and [Node.js](https://nodejs.org/) 22.18+ or 24 LTS (used by Vite and Playwright tooling).
-- **Optional:** Playwright browsers (`wgl browsers` or `bunx playwright install chromium`) for playtests, FFmpeg for 1080 × 1920 MP4 exports, [uv](https://docs.astral.sh/uv/) and Python 3 for [building the arcade](#build-the-arcade), and Blender 5.3 + MPFB 2.0.18 only if rebuilding FREEZE rigs.
+- **Optional:** Playwright browsers (`naivemation browsers` or `bunx playwright install chromium`) for playtests, FFmpeg for 1080 × 1920 MP4 exports, [uv](https://docs.astral.sh/uv/) and Python 3 for [building the arcade](#build-the-arcade), and Blender 5.3 + MPFB 2.0.18 only if rebuilding FREEZE rigs.
 
 ### Clone and install dependencies
 
@@ -49,18 +49,18 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### Make `wgl` available (Web Game Lab)
+### Make `naivemation` available (Web Game Lab)
 
-Install `wgl` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
+Install `naivemation` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
 
 ```sh
-bun run pack:cli && bun add -g ./web-game-lab-0.2.0.tgz
-wgl --help
+bun run pack:cli && bun add -g ./naivemation-0.2.0.tgz
+naivemation --help
 ```
 
-Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `wgl init` and `wgl create`.
+Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. You should see the command list starting with `naivemation init` and `naivemation create`.
 
-If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naive-art-mation/bin/wgl` directly, or run `bun run wgl -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-wgl) for details.
+If you prefer not to install globally, you can either run `export PATH="$PWD/bin:$PATH"` in a single interactive shell, invoke `/path/to/naive-art-mation/bin/naivemation` directly, or run `bun run naivemation -- <command>` from the repository root. Note that `export PATH` does not persist across new terminals or separate agent shell calls. See [troubleshooting](examples/README.md#if-the-terminal-cannot-find-naivemation) for details.
 
 For the **FREEZE portrait engine**, no `PATH` setup is needed. Run `bun run nam help` from the repository root.
 
@@ -69,14 +69,14 @@ For the **FREEZE portrait engine**, no `PATH` setup is needed. Run `bun run nam 
 After [installing](#install), create a new `handoff` project folder beside the toolkit. The destination must be empty.
 
 ```sh
-wgl create ../handoff &&
+naivemation create ../handoff &&
   cd ../handoff &&
-  wgl dev --lan
+  naivemation dev --lan
 ```
 
 Scan the terminal QR code on the same Wi-Fi. Tap **Start**, watch the clerk's eyes, and tap **Pass the cup** after his shoulder drops. An early pass spills tea on his tie. Either ending offers a clean 1080 × 1920 still.
 
-Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `wgl dev` for this computer only.
+Challenge links from this preview work while the server is running and the recipient can reach it. Anyone who can reach the preview port can play. Reload after script edits and restart the preview after editing a `.sculta` model. Press **Ctrl+C** to stop sharing. Use `naivemation dev` for this computer only.
 
 ## FREEZE portrait game
 
@@ -113,7 +113,7 @@ For setup only, leave out the last line. See [Install](#install) for prerequisit
 
 ### Already have the repository open?
 
-Paste this into Codex or Claude Code. You can skip `wgl init` in the checkout.
+Paste this into Codex or Claude Code. You can skip `naivemation init` in the checkout.
 
 ```text
 Use Naive Art Mation to make a sleepy baker with a floury apron.
@@ -154,13 +154,13 @@ Open the browser preview so I can watch it.
 
 The [character skill](skills/naive-art-mation/SKILL.md) guides the agent through an editable Studio project, a contact sheet and a local preview. The agent can edit Sculta models and TypeScript to add custom details and gestures.
 
-New projects include the skill. To add it to an existing workspace, run `wgl init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naive-art-mation/SKILL.md` directly from the toolkit checkout.
+New projects include the skill. To add it to an existing workspace, run `naivemation init` there after installing the CLI. If a shortcut is unavailable, ask the agent to read `skills/naive-art-mation/SKILL.md` directly from the toolkit checkout.
 
 ## Use with an agent
 
-`wgl create` installs [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `wgl init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
+`naivemation create` installs [naive-art-mation](skills/naive-art-mation/SKILL.md), [web-game-lab](skills/web-game-lab/SKILL.md) and [character-direction](skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naivemation init` in an existing project to add them. If you use the Skills CLI, run `npx skills add /absolute/path/to/naive-art-mation` in a separate project and select the skills you need.
 
-Because agent tools run each command in a fresh shell, install `wgl` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/wgl`. The skills contain instructions and require the local CLI.
+Because agent tools run each command in a fresh shell, install `naivemation` globally during [Install](#install) or tell your agent the absolute path `/path/to/naive-art-mation/bin/naivemation`. The skills contain instructions and require the local CLI.
 
 Stop the preview and stay in `handoff`. Start `codex` or `claude` in that directory. Prefix your request with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code.
 
@@ -174,22 +174,22 @@ Web Game Lab needs no service account. Your agent's usual usage limits and charg
 
 ## Test and export
 
-Run these inside a `wgl` game folder. Install the Playwright browsers once.
+Run these inside a `naivemation` game folder. Install the Playwright browsers once.
 
 ```sh
-wgl browsers
-wgl check
-wgl playtest
-wgl critique
+naivemation browsers
+naivemation check
+naivemation playtest
+naivemation critique
 ```
 
 `check` tests the rig, grip, and reset. `playtest` builds the skit, replays both endings, and saves screenshots and `result.json` under `.scratch/playtest/<run>/`. `critique` checks framing and control overlap. Check the feel on a real phone separately.
 
-Run `wgl build` for a static export in `dist/` and serve that folder over HTTP. With FFmpeg installed, run `wgl film --take handoff --out handoff.mp4` to export the successful ending at 1080 × 1920. Use `--take spill` for the early pass.
+Run `naivemation build` for a static export in `dist/` and serve that folder over HTTP. With FFmpeg installed, run `naivemation film --take handoff --out handoff.mp4` to export the successful ending at 1080 × 1920. Use `--take spill` for the early pass.
 
 ## Build a carved character
 
-Run `wgl cast list` to see the existing actors and `wgl parts list` for adjustable parts. Try `wgl character create postie --base courier`, open the new directory, and run `wgl character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
+Run `naivemation cast list` to see the existing actors and `naivemation parts list` for adjustable parts. Try `naivemation character create postie --base courier`, open the new directory, and run `naivemation character sheet postie`. Use `--base attendant` for the night station uniform. The [character studio](examples/studio/README.md#build-a-character) includes proportion controls, interchangeable accessories, and a [cast comparison](docs/art-direction.md).
 
 ## 3D story examples
 
@@ -203,7 +203,7 @@ Each example is a copyable Three.js project:
 - [The Flair Booth](examples/flair/README.md) uses sculpted hand poses for a high pour, an overhead pass, and two endings.
 - [The Last Stamp](examples/humanoid/README.md) is a close-up of a skinned GLB inspector handling a Sculta prop.
 
-To create the classic *Chomp!* chase game, run `wgl create ../chomp --2d` for Canvas or `wgl create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
+To create the classic *Chomp!* chase game, run `naivemation create ../chomp --2d` for Canvas or `naivemation create ../chomp --3d` for Three.js. [Watch Chomp!](docs/chomp.mp4) or [try the 3D bee](examples/README.md#try-the-3d-bee).
 
 ## Build the arcade
 

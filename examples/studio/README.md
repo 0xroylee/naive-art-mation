@@ -7,19 +7,19 @@ Ken is about to make an objection. A sneeze interrupts him and leaves half his m
 The studio opens on Ken. Choose **courier** in Cast to work with the adjustable biped. From a new parent directory with the toolkit on your PATH, create a standalone project.
 
 ```sh
-wgl character create postie --base courier
+naivemation character create postie --base courier
 cd postie
-wgl character inspect postie
-wgl character sheet postie
-wgl character compare postie
-wgl character check postie
-wgl playtest
+naivemation character inspect postie
+naivemation character sheet postie
+naivemation character compare postie
+naivemation character check postie
+naivemation playtest
 bun run dev
 ```
 
 Use `--base attendant` for the night station uniform. In the studio, try `?actor=attendant` or choose individual head, hair and outfit parts.
 
-The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `wgl cast list` for examples and `wgl parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
+The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `naivemation cast list` for examples and `naivemation parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
 
 Edit `src/recipe.json` for permanent choices. The four scales range from 0.9 to 1.1. The cap, satchel and parcel are optional. The sliders and checkboxes preview variations. Save recipe downloads a JSON file you can put in `src/recipe.json`. Watch story carries the preview settings in its URL. The CLI renders the saved recipe. The catalog in `src/manifest.json` maps the body and accessories to their source files. Keep the pivot names when editing.
 
@@ -39,6 +39,6 @@ Edit the sculpt in [ken.sculta](art/ken.sculta) and restart the preview to rebui
 
 ## Check the performance
 
-Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `wgl playtest` for the studio and watch views. Use `wgl critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
+Run `bun run check` for motion and proportion checks. With the Web Game Lab CLI and its browsers installed, run `naivemation playtest` for the studio and watch views. Use `naivemation critique --fail-on-findings` to check eye markers and the hand in wide shots. These markers check framing. Inspect the rendered face and shoulder for occlusion.
 
-Run `wgl film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.
+Run `naivemation film --take performance --out .scratch/ken.mp4` with FFmpeg installed to render the default silent six-second cut. Studio edits travel in the watch link. To change the default film, edit the initial controls in `index.html` and the timing in `src/main.ts` and `src/motion.ts`.

@@ -1,6 +1,6 @@
 # Naive Art Mation
 
-The workspace CLI has two entry points. `src/cli.ts` and bin/wgl serve Web Game Lab. `src/index.ts` delegates to src/nam for portrait games. The wgl archive excludes portrait modules and workspace dependencies. The nam generator copies just the portrait modules, cast scripts, engine, stage and game.
+The workspace CLI has two entry points. `src/cli.ts` and bin/naivemation serve Web Game Lab. `src/index.ts` delegates to src/nam for portrait games. The naivemation archive excludes portrait modules and workspace dependencies. The nam generator copies just the portrait modules, cast scripts, engine, stage and game.
 
 ## Portrait games
 
@@ -14,7 +14,7 @@ The default cast uses ten morph channels. Five expression presets were extracted
 
 ## Web Game Lab
 
-The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
+The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the naive-art-mation, web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.
 
 Effect handles CLI success and failure, closes each Playwright browser on exit and collects both browser outcomes even when one fails. Generated Web Game Lab games have no Effect or workspace dependency.
 
@@ -33,11 +33,11 @@ The carved folk-art examples bind Sculta mesh parts to named rigid pivots and co
 
 ## Story tools
 
-The skit and show own their story code. Built pages expose `window.wglStory` after assets load when the URL has `?wgl=critique` or `?wgl=film`. The tools load the same static `dist` files as playtest. In tool mode, the project skips its live animation loop and samples the authored scene.
+The skit and show own their story code. Built pages expose `window.naivemationStory` after assets load when the URL has `?naivemation=critique` or `?naivemation=film`. The CLI also recognizes the previous standalone project metadata and browser hook so existing copies can still be inspected without rewriting them. The tools load the same static `dist` files as playtest. In tool mode, the project skips its live animation loop and samples the authored scene.
 
-`beats` lists named poses. `inspect(beat)` draws one pose and returns tagged target rectangles and UI or thumb rectangles in viewport CSS pixels. `wgl critique` checks clipping and rectangle overlap on both phone profiles. It writes geometry and findings to JSON and marks the affected frames. Use `--fail-on-findings` when framing checks should fail a build. Check objects occluding each other and silhouette contrast in the rendered frame.
+`beats` lists named poses. `inspect(beat)` draws one pose and returns tagged target rectangles and UI or thumb rectangles in viewport CSS pixels. `naivemation critique` checks clipping and rectangle overlap on both phone profiles. It writes geometry and findings to JSON and marks the affected frames. Use `--fail-on-findings` when framing checks should fail a build. Check objects occluding each other and silhouette contrast in the rendered frame.
 
-`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `wgl film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. An explicitly supplied local audio file can be muxed into the result. Both hooks share scene sampling with the playable examples. Borrowed Light samples the authored score from media time during live playback and from frame time during export. The handoff at 2.25 seconds falls between frames 67 and 68 at 30 fps.
+`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `naivemation film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. An explicitly supplied local audio file can be muxed into the result. Both hooks share scene sampling with the playable examples. Borrowed Light samples the authored score from media time during live playback and from frame time during export. The handoff at 2.25 seconds falls between frames 67 and 68 at 30 fps.
 
 ## Character variations
 

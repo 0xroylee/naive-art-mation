@@ -5,11 +5,19 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { temp, run, json } from './helpers.mjs'
 
+test('naivemation identifies itself in help and invalid-command guidance', (t) => {
+  const cwd = temp(t)
+  const help = run(cwd, '--help')
+  assert.match(help, /naivemation create <directory>/)
+  assert.match(help, /naivemation playtest/)
+  assert.throws(() => run(cwd, 'unknown'), /naivemation: .*naivemation --help/)
+})
+
 test('bare create copies the editable skit with its own tools and skills', (t) => {
   const cwd = temp(t)
   const result = JSON.parse(run(cwd, 'create', '.', '--no-install'))
   assert.equal(result.mode, 'skit')
-  assert.equal(result.next, 'bun install && wgl dev --lan')
+  assert.equal(result.next, 'bun install && naivemation dev --lan')
   for (const file of [
     'index.html',
     'src/main.ts',
@@ -33,7 +41,7 @@ test('bare create copies the editable skit with its own tools and skills', (t) =
     assert.ok(row.includes('src/recipe.ts'))
   }
   const manifest = json(join(cwd, 'package.json'))
-  assert.equal(manifest.wgl.project, 'story')
+  assert.equal(manifest.naivemation.project, 'story')
   assert.match(manifest.packageManager, /^bun@/)
   assert.ok(!JSON.stringify(manifest).includes('workspace:'))
   for (const path of ['node_modules', 'dist', 'bun.lock', 'public/models', 'src/player.json']) {
@@ -41,7 +49,7 @@ test('bare create copies the editable skit with its own tools and skills', (t) =
   }
   assert.match(readFileSync(join(cwd, '.gitignore'), 'utf8'), /^\/public\/models\/$/m)
   const skill = readFileSync(join(cwd, '.agents/skills/web-game-lab/SKILL.md'), 'utf8')
-  assert.match(skill, /wgl critique/)
+  assert.match(skill, /naivemation critique/)
   assert.equal(readFileSync(join(cwd, '.claude/skills/web-game-lab/SKILL.md'), 'utf8'), skill)
   assert.throws(() => run(cwd, 'asset', 'import', 'missing.png'), /requires a Chomp! project/)
 })
@@ -60,7 +68,7 @@ test('explicit 2D and 3D flags still create editable Chomp projects', (t) => {
     assert.ok(!existsSync(join(game, 'package-lock.json')))
     assert.match(manifest.scripts.check, /^bun /)
     const skill = readFileSync(join(game, '.agents/skills/web-game-lab/SKILL.md'), 'utf8')
-    assert.match(skill, /wgl playtest/)
+    assert.match(skill, /naivemation playtest/)
     assert.equal(readFileSync(join(game, '.claude/skills/web-game-lab/SKILL.md'), 'utf8'), skill)
     assert.ok(!existsSync(join(game, 'node_modules')))
     writeFileSync(join(game, 'index.html'), 'keep')

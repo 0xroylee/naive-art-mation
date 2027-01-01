@@ -22,9 +22,9 @@ export async function reviewCast(browser, base) {
   async function pose(path, beat) {
     if (path) {
       await page.goto(base + path)
-      await page.waitForFunction(() => !!window.wglStory)
+      await page.waitForFunction(() => !!window.naivemationStory)
     }
-    await page.evaluate((name) => window.wglStory.inspect(name), beat)
+    await page.evaluate((name) => window.naivemationStory.inspect(name), beat)
     shots.push(await page.screenshot({ clip: { x: 0, y: 72, width: 320, height: 392 } }))
   }
   try {
@@ -32,11 +32,11 @@ export async function reviewCast(browser, base) {
     await page.waitForSelector('[data-phase="lineup"]')
     const lineup = await page.screenshot()
     await page.setViewportSize({ width: 320, height: 568 })
-    await pose('skit/?wgl=critique#v1.vermilion.normal', 'tell')
+    await pose('skit/?naivemation=critique#v1.vermilion.normal', 'tell')
     await pose(null, 'handoff')
     await pose(null, 'spill')
     for (const actor of Object.values(studio)) {
-      await pose('studio/?wgl=critique&actor=' + actor, 'glance')
+      await pose('studio/?naivemation=critique&actor=' + actor, 'glance')
       assert.equal(await page.inputValue('#actor'), actor)
     }
 
