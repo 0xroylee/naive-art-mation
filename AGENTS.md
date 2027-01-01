@@ -21,6 +21,10 @@ Use [naiveit](skills/naiveit/SKILL.md) for the carved puppet workflow. Ask for m
 
 Keep Studio’s editable hands, choreography and head modules synchronized with `packages/stage/src/` through `tests/rig-copies.test.mjs`. Add wardrobe variants to manifest parts and preserve the original cast poses. The theatre uses the base wardrobe. Run `bun smoke.mjs` in `site/` after building it when changing the shared loader.
 
+## Design
+
+Read [DESIGN.md](DESIGN.md) before changing how a page looks, and copy parts from the kit (`site/kit.html`).
+
 ## Checks
 
 Use `rtk` when installed. Run `bun run check` for Oxlint, Biome, types, build and tests. Run `bun run test:e2e` for browser and LAN flows. See [README](README.md) for setup. Report browser and device evidence separately.
