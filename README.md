@@ -25,12 +25,12 @@ Try **Remix** after either ending. Change only the eye cue and pass the cup at t
 
 ## Choose a track
 
-This repository bundles two game toolkits in one Bun workspace. Pick the one that fits your project before you start:
+Use `naivemation` for both games. The default creates a carved skit. Use `naivemation portrait` for FREEZE. The shorter `nam` command remains available.
 
 | Track | CLI | Best for | Art pipeline | Start |
 | --- | --- | --- | --- | --- |
 | **Web Game Lab** (default) | `naivemation` | Carved 3D puppet skits (like *The Handoff*) and 2D/3D *Chomp!* chase games, with phone QR previews and agent skills | `.sculta` procedural 3D models, GLB, SVG, PNG | [Quick start](#quick-start) |
-| **FREEZE portrait engine** | `nam` | Portrait 3D games built around rigged animationless puppets, timestamp cue sheets, a studio scrubber, and a 500 KB gzip budget | Blender + MPFB (MakeHuman) `.glb` rigs | [FREEZE portrait game](#freeze-portrait-game) |
+| **FREEZE portrait engine** | `naivemation portrait` | Portrait 3D games built around rigged animationless puppets, timestamp cue sheets, a studio scrubber, and a 500 KB gzip budget | Blender + MPFB (MakeHuman) `.glb` rigs | [FREEZE portrait game](#freeze-portrait-game) |
 
 <a name="run-from-this-checkout"></a>
 
@@ -49,7 +49,7 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### Make `naivemation` available (Web Game Lab)
+### Make `naivemation` available
 
 Install `naivemation` globally so it works in new terminals and across stateless agent shells (Codex, Claude Code):
 
@@ -90,12 +90,18 @@ bun run dev        # playable game
 bun run studio     # cue scrubber (run in a second terminal)
 
 # Or create your own standalone project
-bun run nam create ../my-game
+bun run naivemation portrait create ../my-game
 cd ../my-game
 bun run dev
 ```
 
 Run `bun run verify` inside the game folder to check rigs, bundle budget, contrast, and Playwright touch journeys. See the [portrait guide](docs/portrait.md) for the Blender/MPFB cast workflow, mobile checks, and MP4 reel export.
+
+## Carve in the browser
+
+Run `naivemation character create postie --base courier`, then `cd postie` and `naivemation dev`. Open **Carve**, adjust the brim and crown, then press **Bow**. Download the cap as GLB or save the editable Sculta file. The compiler loads only when you open the editor. See [Studio](examples/studio/README.md#carve-a-cap) for saving changes.
+
+For an independent Three.js app, build the [puppet SDK](packages/puppet/README.md) with `bun run pack:puppet`. It includes rigid joints, paint, sockets, motion helpers and optional browser carving.
 
 ## Start with a prompt
 
@@ -256,7 +262,7 @@ bun run check
 bun run test:e2e
 ```
 
-The first command runs Oxlint, Biome, type checks, both game builds, and unit tests. The second exercises the skit, both Chomp! variants, QR flows, and FREEZE touch controls. Run `bun run pack:cli` for the standalone Web Game Lab archive. Run `bun run verify` for the shared checks, seek benchmark, and portrait gates, then `bun run proof` to verify a fresh portrait project with FFmpeg. See the [workspace guide](examples/README.md#toolkit-development).
+The first command runs Oxlint, Biome, type checks, both game builds, and unit tests. The second exercises the skit, both Chomp! variants, QR flows, and FREEZE touch controls. Run `bun run pack:cli` for the unified CLI archive. Run `bun run test:packages` to exercise separate CLI and SDK installations. Run `bun run verify` for the shared checks, seek benchmark, and portrait gates, then `bun run proof` to verify a fresh portrait project with FFmpeg. See the [workspace guide](examples/README.md#toolkit-development).
 
 After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
 

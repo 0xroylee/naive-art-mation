@@ -25,6 +25,14 @@ Edit `src/recipe.json` for permanent choices. The four scales range from 0.9 to 
 
 Review the contact sheet under `.scratch/characters/` before changing timed motion. Compare the hat tilt, stride, knees and hand contact to the supplied reference. Test the smallest arms with the widest shoulders. Check the silhouette at 320 px. The original reference PNG is provided for local art direction.
 
+## Carve a cap
+
+Choose the courier, select **Carve** and adjust **Brim depth** and **Crown height**. The close-up tracks the head through **Bow**. The hatband and head socket stay fixed. Use **Restore cap** to return to the dimensions in the local file.
+
+**Download GLB** saves the cap model. **Save Sculta** saves the editable geometry source. The preview uses the same paint as the other parts. The exported GLB has the base materials. Use `paintCast` on load for the brushed finish. The recipe and Watch URL describe the actor and performance. To persist the sculpt, replace `art/cap.sculta` with the downloaded source and restart the preview or rebuild.
+
+The Carve panel loads the local Sculta worker and WebAssembly on demand. A failed edit leaves the last working cap in place. Adjust a slider to retry. Keep the two scale definitions in the source when hand editing.
+
 ## Open the studio
 
 Run `bun install --no-save` and `bun run dev` from this directory. Open the printed URL. Use the beat buttons or drag the timeline. **Watch story** opens the performance with the current controls in the URL. Tap the picture to pause or replay. **Save still** exports a 1080 × 1920 PNG with the skeleton hidden.

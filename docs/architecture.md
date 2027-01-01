@@ -1,6 +1,12 @@
 # Naive Art Mation
 
-The workspace CLI has two entry points. `src/cli.ts` and bin/naivemation serve Web Game Lab. `src/index.ts` delegates to src/nam for portrait games. The naivemation archive excludes portrait modules and workspace dependencies. The nam generator copies just the portrait modules, cast scripts, engine, stage and game.
+The `naivemation` executable dispatches the explicit `portrait` prefix to the same handler as `nam`. Top-level help runs before loading Effect or the rendering tools. The CLI archive includes both starter families. The portrait generator copies only portrait modules, cast scripts, engine, stage and game.
+
+## Puppet SDK
+
+[The runtime](../packages/puppet/README.md) owns the rigid binding, sockets, paint and cleanup. Studio and skits keep editable copies synchronized by `packages/puppet/sync.ts`. The SDK also compiles the stage hand and choreography helpers as isolated entries. The direct Three.js import does not load the CLI, Effect or the compiler.
+
+Studio loads the cap editor only after a creator opens Carve. Its worker compiles bounded variations of the local Sculta template. Only the newest valid result replaces the cap on its existing socket. The browser exports the compiled GLB and the corresponding source. [ADR 002](adr/002-puppet-sdk.md) explains the boundary.
 
 ## Portrait games
 

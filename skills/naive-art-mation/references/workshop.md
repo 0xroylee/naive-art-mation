@@ -2,6 +2,8 @@
 
 Use the project's `art/reference.png` for the lineup and the user's brief for identity. Read the saved recipe and matching records in `src/manifest.json`. The CLI uses saved values, so preview sliders alone do not change the exported character.
 
+To reshape a postal cap, open Carve in Studio. Check Bow, save Sculta to `art/cap.sculta` for a permanent edit, then rebuild and compare the sheet. Save recipe alone does not store geometry.
+
 ## Pick a starting body
 
 | Brief | Base | First change |

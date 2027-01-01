@@ -4,8 +4,10 @@ Use the prefix before the dot in [component boundaries](components.md). Paths st
 
 | ID | Actor and action | Observable result | Entry point | Evidence or check | Related IDs |
 | --- | --- | --- | --- | --- | --- |
-| portrait.create | Creator runs `nam create` | Standalone FREEZE workspace | `packages/cli/src/nam/project.ts#create` | `tests/proof.ts` | `portrait.verify` |
-| portrait.verify | Creator runs `nam verify` | Mobile checks and bounded gzip build | `packages/cli/src/nam/mobile.ts#checkMobile` | `tests/cli.test.ts`, `tests/proof.ts` | `portrait.create` |
+| puppet.bind | Developer binds named parts in a Three.js project | Rigid joints preserve rest transforms | `packages/puppet/src/rig.ts#bindRig` | `tests/puppet.test.mjs` | `stage.grip` |
+| puppet.carve | Creator adjusts the courier cap | Live painted geometry and GLB or Sculta downloads | `examples/studio/src/cap-editor.ts#capEditor` | `tests/carve.test.mjs`, `tests/puppet-package.e2e.mjs` | `project.character` |
+| portrait.create | Creator runs `naivemation portrait create` or `nam create` | Standalone FREEZE workspace | `packages/cli/src/nam/project.ts#create` | `tests/proof.ts` | `portrait.verify` |
+| portrait.verify | Creator runs `naivemation portrait verify` or `nam verify` | Mobile checks and bounded gzip build | `packages/cli/src/nam/mobile.ts#checkMobile` | `tests/cli.test.ts`, `tests/proof.ts` | `portrait.create` |
 | stage.grip | Creator binds mirrored hand poses and a two-segment sleeve | The palm stays on the prop and the cuff follows the wrist | `packages/stage/src/hands.ts#sleeve` | `tests/hands-choreo.test.ts`, `tests/rig-copies.test.mjs` | `stage.flight` |
 | stage.flight | Creator seeks through a pour, toss or catch | The same time restores the same stream, prop and socket contact | `packages/stage/src/choreo.ts#handoffSpace` | `tests/hands-choreo.test.ts`, `examples/flair/tests/rig.ts` | `verify.film` |
 | project.init | Creator opens the checkout for naive-art-mation or runs `naivemation init` for all skills | Codex and Claude Code discover naive-art-mation, web-game-lab and character-direction | `packages/cli/src/project.ts#installSkill` | `tests/workflow.test.mjs` | `project.create` installs these too |

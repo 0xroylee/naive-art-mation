@@ -26,7 +26,7 @@
 | 路线 | 命令行 | 适合场景 | 美术管线 | 入口 |
 | --- | --- | --- | --- | --- |
 | **Web Game Lab**（默认） | `naivemation` | 3D 雕刻木偶短剧（如《递杯子》）与 2D/3D Chomp! 追逐小游戏，内置手机扫码预览和智能体技能 | `.sculta` 参数化 3D 模型、GLB、SVG、PNG | [快速开始](#快速开始) |
-| **FREEZE 竖屏引擎** | `nam` | 基于无动画骨骼人偶、时间戳动作表、动作预览台和 500 KB gzip 体积预算的竖屏 3D 游戏 | Blender + MPFB（MakeHuman）`.glb` 模型 | [FREEZE 竖屏游戏](#freeze-竖屏游戏) |
+| **FREEZE 竖屏引擎** | `naivemation portrait` | 基于无动画骨骼人偶、时间戳动作表、动作预览台和 500 KB gzip 体积预算的竖屏 3D 游戏 | Blender + MPFB（MakeHuman）`.glb` 模型 | [FREEZE 竖屏游戏](#freeze-竖屏游戏) |
 
 ## 安装
 
@@ -43,7 +43,7 @@ cd naive-art-mation
 bun install --frozen-lockfile
 ```
 
-### 安装 `naivemation` 命令（Web Game Lab）
+### 安装 `naivemation` 命令
 
 推荐全局安装 `naivemation`，这样在新建终端和无状态智能体会话（Codex、Claude Code）里都能直接调用：
 
@@ -72,7 +72,15 @@ naivemation create ../handoff &&
 
 分享预览链接时，请保持服务器运行。能访问预览端口的人都可以玩。修改脚本后刷新页面，修改 `.sculta` 模型后重启预览。按 **Ctrl+C** 停止分享。只想在本机预览时，用 `naivemation dev`。
 
+## 在浏览器里雕刻帽子
+
+运行 `naivemation character create postie --base courier`，进入 `postie` 目录，运行 `naivemation dev`。打开 **Carve** 调整帽檐和帽冠，按 **Bow** 检查木偶鞠躬时帽子是否跟随头部。可以下载 GLB 或保存 Sculta 源文件。只有打开雕刻面板时才会加载编译器。
+
+独立 Three.js 应用可在仓库根目录运行 `bun run pack:puppet`，使用[木偶 SDK](packages/puppet/README.md) 提供的关节、彩绘、道具挂点和动作工具。
+
 ## FREEZE 竖屏游戏
+
+统一入口是 `naivemation portrait`，原有的 `nam` 命令仍然可用。
 
 FREEZE 是一个独立的竖屏 3D 游戏模板：守卫转头时按住前进，画面变暗时松手躲避。
 
@@ -84,7 +92,7 @@ bun run dev        # 试玩游戏
 bun run studio     # 动作预览台（另开终端运行）
 
 # 或生成独立项目
-bun run nam create ../my-game
+bun run naivemation portrait create ../my-game
 cd ../my-game
 bun run dev
 ```
