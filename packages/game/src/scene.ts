@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { performancePose } from './art'
 import type { Player } from './main'
@@ -230,6 +231,16 @@ async function character(hero: T.Group, asset: Player) {
 export async function createScene(canvas: HTMLCanvasElement, asset: Player) {
   const renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true })
   const scene = new T.Scene()
+  if (asset?.kind === 'glb') {
+    const room = new RoomEnvironment()
+    const generator = new T.PMREMGenerator(renderer)
+    try {
+      scene.environment = generator.fromScene(room).texture
+    } finally {
+      room.dispose()
+      generator.dispose()
+    }
+  }
   const camera = new T.OrthographicCamera(-200, 200, 400, -400, 0.1, 2000)
   camera.position.z = 700
   const light = new T.DirectionalLight(0xfff7de, 2.4)

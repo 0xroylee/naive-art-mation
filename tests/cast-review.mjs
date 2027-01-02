@@ -11,8 +11,7 @@ const elevator = ['clerk', 'rider', 'ken', 'dog', 'guard']
 // the checked-in sheet from a test. Artistic review precedes accepting a new baseline.
 export async function reviewCast(browser, base) {
   const { cast } = JSON.parse(readFileSync('examples/studio/src/manifest.json', 'utf8'))
-  for (const { id, archetype } of cast) {
-    if (id === 'inspector' && archetype === 'skinned-human') continue
+  for (const { id } of cast) {
     assert.ok(Object.hasOwn(studio, id) || elevator.includes(id), 'Add a comparison view for ' + id)
   }
   const page = await browser.newPage({ viewport: { width: 480, height: 270 } })

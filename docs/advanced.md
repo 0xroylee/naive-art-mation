@@ -174,19 +174,16 @@ Each example is a copyable Three.js project:
 - [The Last Elevator](../examples/elevator/README.md) directs five carved characters through a 36-second ride with two decisions and three endings.
 - [The Handoff](../examples/skit/README.md) is the default carved folk-art skit.
 - [The Last Word](../examples/studio/README.md) opens Ken's character studio. Inspect the skeleton, change proportions and light, then play the six-second story.
-- [The Last Lantern](../examples/episode/README.md) is a three-scene episode with a checkpoint, three languages and a mishap album.
-- [Borrowed Light](../examples/show/README.md) is a beat-timed puppet show with a soundtrack.
 - [The Flair Booth](../examples/flair/README.md) uses sculpted hand poses for a high pour, an overhead pass and two endings.
-- [The Last Stamp](../examples/humanoid/README.md) is a close-up of a skinned GLB inspector handling a Sculta prop.
 
 ## Build the arcade
 
-The arcade is one static site with six scenes. Run this from the repository root after [installing](../README.md#install). You need [uv](https://docs.astral.sh/uv/) for the episode fonts and Python 3 for the local server. Visitors only need a browser.
+The arcade is one static site with four scenes. Run this from the repository root after [installing](../README.md#install). You need Python 3 for the local server. Visitors only need a browser.
 
 ```sh
 (
   set -e
-  for scene in skit studio elevator episode show flair; do
+  for scene in skit studio elevator flair; do
     (cd "examples/$scene" && bun install --no-save && bun run build)
   done
   bun scripts/site.ts
@@ -236,7 +233,7 @@ Instructions for AI helpers working on the toolkit: [toolkit instructions](../AG
 
 ## Release the CLI
 
-[Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK has its own [versioned GitHub release](https://github.com/0xroylee/naiveit/releases/tag/sdk-v0.1.1) and [installation instructions](../packages/puppet/README.md).
+[Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK has its own [versioned GitHub release](https://github.com/0xroylee/naiveit/releases/tag/sdk-v0.1.2) and [installation instructions](../packages/puppet/README.md).
 
 1. For the first publish, confirm the npm name is available and configure the repository's `NPM_TOKEN` Actions secret with temporary publish access for the package. Keep the token out of source control. Run **Release naiveit CLI** from **Actions** on `main` to publish the current version.
 2. Once the package exists, [configure npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `0xroylee`, repository `naiveit`, workflow `release.yml`, no environment. Allow direct `npm publish`. Remove the bootstrap secret and revoke the token when switching to OIDC.

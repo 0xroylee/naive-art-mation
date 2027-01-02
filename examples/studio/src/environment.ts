@@ -7,6 +7,7 @@ import {
   HemisphereLight,
   Mesh,
   MeshBasicMaterial,
+  type MeshLambertMaterial,
   PlaneGeometry,
   PointLight,
   type Scene,
@@ -14,6 +15,7 @@ import {
   SRGBColorSpace,
   type WebGLRenderer,
 } from 'three'
+import { meadow } from './meadow'
 
 function paintedPlane(scene: Scene, width: number, height: number, pixels: number, rows: number) {
   const canvas = document.createElement('canvas')
@@ -329,9 +331,13 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
   floor.paint.translate(0, 512)
   floorboards(floor.paint)
   floor.mesh.rotation.x = -Math.PI / 2
-  const shadow = new Mesh(new PlaneGeometry(4, 4), new ShadowMaterial({ opacity: 0.4, color: 0x271628 }))
+  const shadow = new Mesh(
+    new PlaneGeometry(4, 4),
+    new ShadowMaterial({ opacity: 0.4, color: 0x271628, depthWrite: false }),
+  )
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.0005
+  shadow.renderOrder = 1
   shadow.receiveShadow = true
   scene.add(shadow)
   const sun = paintedPlane(scene, 1.36, 1.36, 400, 400)
@@ -360,6 +366,13 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
   const rim = new DirectionalLight()
   scene.add(fill, key, key.target, rim)
   let last = ''
+  let field: ReturnType<typeof meadow> | undefined
+  // Grass takes the same tint as the boards, so moonlight cools it.
+  function tintGrass() {
+    for (const part of field?.group.children ?? []) {
+      ;(part as Mesh<PlaneGeometry, MeshLambertMaterial>).material.color.set(looks[last].floor)
+    }
+  }
   function setLight(preset: string, elevation: number, bearing: number) {
     const style = looks[preset]
     if (preset !== last) {
@@ -386,6 +399,7 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
       fill.intensity = style.ambient
       floor.mesh.material.color.set(style.floor)
       rail.mesh.material.color.set(style.floor)
+      tintGrass()
     }
     if (sun.mesh.visible) {
       const { direction, discPosition } = skyLight(elevation, bearing)
@@ -403,7 +417,20 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
       rim.position.set(-2, 1 + 2 * Math.sin(angle), -3)
     }
   }
-  return { setLight }
+  // Returns the spots the feet press while grass covers the stage.
+  function setGround(ground: string, ms: number) {
+    const grass = ground === 'meadow'
+    if (grass && !field) {
+      field = meadow(scene, { radius: 3, tufts: 8000, height: 0.08, spots: 2 })
+      tintGrass()
+    }
+    if (field) field.group.visible = grass
+    floor.mesh.visible = rail.mesh.visible = shadow.visible = !grass
+    if (!field || !grass) return
+    field.sample(ms)
+    return field.spots
+  }
+  return { setLight, setGround }
 }
 
 // +Z faces the viewer. The painted sky compresses altitude to fit the portrait
@@ -424,6 +451,7 @@ export function bindFootContacts(scene: Scene, model: Object3D) {
   halo(bodyShadow.paint, 64, 64, 64, '#190d17d0')
   bodyShadow.mesh.material.transparent = true
   bodyShadow.mesh.material.depthWrite = false
+  bodyShadow.mesh.renderOrder = 2
   bodyShadow.mesh.rotation.x = -Math.PI / 2
   const feet = ['L', 'R'].map((side) => {
     const sole = model.getObjectByName('tread' + side) ?? model.getObjectByName('sole' + side)
@@ -432,23 +460,26 @@ export function bindFootContacts(scene: Scene, model: Object3D) {
     halo(patch.paint, 64, 64, 64, '#190d17df')
     patch.mesh.material.transparent = true
     patch.mesh.material.depthWrite = false
+    patch.mesh.renderOrder = 3
     patch.mesh.rotation.x = -Math.PI / 2
     return { sole, mesh: patch.mesh }
   })
   const box = new Box3()
   const size = new Vector3()
-  return () => {
+  return (spots?: Float32Array) => {
     model.updateWorldMatrix(true, true)
     bodyShadow.mesh.position.setFromMatrixPosition(pelvis.matrixWorld)
     bodyShadow.mesh.position.y = 0.00075
     bodyShadow.mesh.position.z += 0.02
-    for (const { sole, mesh } of feet) {
+    feet.forEach(({ sole, mesh }, foot) => {
       box.setFromObject(sole)
       box.getCenter(mesh.position)
       mesh.position.y = 0.001
       box.getSize(size)
       mesh.scale.set(size.x * 2.2, size.z * 1.7, 1)
       mesh.material.opacity = Math.exp(-Math.max(0, box.min.y) * 40)
-    }
+      // Grass parts around a planted shoe and stands again under a lifted one.
+      spots?.set([mesh.position.x, mesh.position.z, 0.3, mesh.material.opacity], foot * 4)
+    })
   }
 }
