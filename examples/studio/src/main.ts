@@ -78,6 +78,7 @@ async function mount() {
         : 'Watch the hands as the parcel moves forward.'
     canvas.setAttribute('aria-label', recipe.id + ' character preview')
     for (const id of sizes) input(id).defaultValue = String(Math.round(recipe[id] * 100))
+    input('build').defaultValue = String(Math.round((recipe.build ?? 0) * 100))
     for (const id of extras) input(id).defaultChecked = recipe[id]
     input('finish').value = recipe.finish ?? 'classic'
     input('impact').defaultChecked = recipe.impact ?? false
@@ -138,6 +139,7 @@ async function mount() {
     'actor',
     ...slots,
     ...sizes,
+    'build',
     ...extras,
     'action',
     'elevation',
@@ -173,6 +175,7 @@ async function mount() {
     const values = { ...recipe, defaultActor: 'biped' }
     for (const id of slots) values[id] = input(id).value
     for (const id of sizes) values[id] = Number(input(id).value) / 100
+    values.build = Number(input('build').value) / 100
     for (const id of extras) values[id] = input(id).checked
     values.finish = input('finish').value as PaintFinish
     values.impact = input('impact').checked

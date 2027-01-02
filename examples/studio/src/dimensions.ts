@@ -1,3 +1,4 @@
+import { assertBuild, buildLengths } from './build'
 import { courierAngles as angleLimitsDeg, courierBodyNames as joints, courierLengths as mm } from './courier'
 
 export const sizes = ['headScale', 'shoulderScale', 'armScale', 'legScale'] as const
@@ -17,18 +18,21 @@ export { angleLimitsDeg }
 
 // Straight bind-pose distances between courier.sculta pivots. The GLB check
 // verifies these values so the CLI can inspect a recipe without a renderer.
-export function measurements(recipe: Proportions) {
+export function measurements(recipe: Proportions & { build?: number }) {
   assertProportions(recipe)
+  const { build = 0 } = recipe
+  assertBuild(build)
+  const { head, armLength, legLength } = buildLengths(build)
   const { armScale, legScale, headScale, shoulderScale } = recipe
   return {
     joints,
     angleLimitsDeg,
     shoulderWidthMm: mm.shoulderWidth * shoulderScale,
-    upperArmMm: mm.upperArm * armScale,
-    forearmMm: mm.forearm * armScale,
-    thighMm: mm.thigh * legScale,
-    shinMm: mm.shin * legScale,
-    neckToCapMm: mm.neckToCap * headScale,
+    upperArmMm: mm.upperArm * armScale * armLength,
+    forearmMm: mm.forearm * armScale * armLength,
+    thighMm: mm.thigh * legScale * legLength,
+    shinMm: mm.shin * legScale * legLength,
+    neckToCapMm: mm.neckToCap * headScale * head,
   }
 }
 
