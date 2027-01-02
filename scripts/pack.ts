@@ -24,6 +24,7 @@ try {
     [
       // The meadow is a standalone website download, never a CLI template or cast source.
       'examples/meadow',
+      'examples/jaipur-express', // The standalone bus demo has its own browser build.
       'examples/zero-to-sheep', // This demo film is never a CLI template.
       'examples/skit/public/models',
       'examples/flair/public/models',

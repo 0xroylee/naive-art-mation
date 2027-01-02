@@ -28,13 +28,13 @@ Keep one actor in focus. Distill the request into a silhouette, a signature deta
 
 - **Create**. "Make a lanky station attendant who takes his job too seriously." Check `naiveit cast list` and `naiveit parts list`. From the intended parent directory run `naiveit character create edwin --base attendant`, substituting a lowercase ID and the closest base. Enter the new directory. Follow [the workshop guide](references/workshop.md).
 - **Modify**. "Make his shoulders narrower and keep the face." Find the current actor in `src/recipe.json`. Preserve unrelated choices and edits. Follow [the workshop guide](references/workshop.md) for the requested change only.
-- **Style or game export**. For a different material style or a finished GLB, follow [Review a style and export for a game](references/workshop.md#review-a-style-and-export-for-a-game). Keep ordinary editing in the fast preview.
+- **Style or game export**. For a browser-generated style proof or a finished GLB, follow [Review a style and export for a game](references/workshop.md#review-a-style-and-export-for-a-game). Keep ordinary editing in the fast preview.
 - **Animate**. "He looks down, straightens his cap, then pretends nothing happened." Reuse the existing model and review its current sheet first. Follow [the performance guide](references/performance.md). For a combined request, finish the appearance review before editing timing.
 
 Keep generated work in the user's project. In a skit without a Studio recipe, use the existing actor and stage with the sibling web-game-lab skill. For a new standalone actor use a separate directory. Never replace an existing project with a template.
 
 ## Deliver
 
-Run `naiveit character check ID` and `naiveit playtest` inside the character project using its actual ID. Inspect the result at 320 px. If a browser is missing, use `naiveit browsers`. Report failed or unavailable checks explicitly.
+Run `naiveit character check ID` and `naiveit playtest` inside the character project using its actual ID. Inspect the result at 320 px and close up. Use Pip the sheep as the quality reference. Check the expression, silhouette, contact between parts, material variation and a distinctive handmade detail. Correct visible misses before delivery. If a browser is missing, use `naiveit browsers`. Report failed or unavailable checks explicitly.
 
 Give the user the editable folder, the reviewed image and a local preview using `bun run dev` when available. Verify that the preview opens on the requested actor and action. Summarize any design assumptions and limitations. Keep the reference image local. Publish only on explicit request.

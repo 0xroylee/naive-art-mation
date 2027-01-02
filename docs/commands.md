@@ -32,20 +32,22 @@ Run the `character` commands inside the puppet's folder.
 
 Use Studio and `character sheet` to adjust proportions, clothes and poses. These previews use Sculta and Three.js. Save your choices to `src/recipe.json` before making a proof. For a custom cap, save its Sculta source to `art/cap.sculta` too.
 
-For the next two commands, install Blender (tested with 5.3.1) and run `naiveit browsers` once. If Blender is outside the standard macOS location and your PATH, set `BLENDER` to its executable. Replace `pip` with the ID in your recipe.
+In **Cast**, choose **Proof saved recipe** to open the finished puppet in a new tab. You can also append `?sculpt` to the Studio address, or use `?sculpt=felt` to try one style directly. Choose a style, then **Save PNG** for three views or **Save GLB** for a jointed game model. Both run locally in a browser with WebAssembly and WebGL 2.
+
+The four styles are `carved-wood` (default), `clay`, `felt` and `vintage-toy`. Add `"style": "felt"` to the recipe to remember a choice. The separate `finish` setting controls the paint. Changing the style in the proof tab or passing `--style` leaves the saved recipe unchanged.
+
+![The browser renders the courier in carved wood, clay, felt and vintage toy styles](courier-styles.webp)
+
+The CLI uses the same generator in Chromium. Run `naiveit browsers` once, then replace `courier` with the ID in your recipe.
 
 ```sh
-naiveit character proof pip --style clay
-naiveit character export pip --style clay --out game/pip.glb
+naiveit character proof courier --style felt
+naiveit character export courier --style felt --out game/courier.glb
 ```
 
-A proof shows three views of the finished model, including the face. Try `carved-wood` (the default), `clay`, `felt` or `vintage-toy`. Set `"style": "clay"` in the recipe to keep a favorite. The `--style` flag applies to one command. The existing `finish` setting controls the paint beneath the style.
+Each command checks the exported joints and pivots against the saved puppet. Without `--out`, look in `.scratch/characters/` for `<id>-<style>.png` or `<id>-<style>.glb`. Older commands that pass `--engine browser` retain the `-browser` filename suffix. The GLB contains the visible puppet at rest with named rigid joints, sockets and embedded textures. Your game supplies the motion.
 
-![The same courier in carved wood, clay, felt and vintage toy styles](courier-styles.webp)
-
-Both commands build from the saved puppet. Blender reshapes the visible parts and adds surface detail. Naiveit reloads the GLB in Three.js and checks the part hierarchy and pivots against Studio. Without `--out`, look in `.scratch/characters/` for `<id>-<style>.png` or `<id>-<style>.glb`.
-
-The GLB contains the puppet at rest with named rigid joints, sockets and embedded textures. Animate those joints in your game. Studio actions, the stage and Blender stay out of the file. Older standalone studios need the updated Studio export code and `art/sculpt.py`. Keep a copy of your recipe and custom artwork when moving to a new studio.
+**Upgrading an older Studio.** If export reports missing browser support, use the current CLI to create a sibling folder with the same base. Copy your recipe, edited Sculta files and compatible custom parts into the new Studio. Keep the new Studio code and merge custom manifest entries. Use the ID in the transferred recipe to run `character check` and `character proof`. Keep your original project until you have checked the proof and tested the exported model in your game.
 
 ## Browse what exists
 

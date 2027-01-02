@@ -35,14 +35,16 @@ Run `naiveit character sheet rex` to check the profile and paw placement. The co
 
 ## Try a style and export for a game
 
-Keep editing the Sculta preview in Studio. Once the saved recipe looks right, use Blender and Chromium to check the finished surface. Replace `postie` with your character ID.
+In Cast, choose **Proof saved recipe** or open the Studio address with `?sculpt` appended. The browser builds the puppet from the saved recipe and Sculta files. Select a style, then **Save PNG** for three views or **Save GLB** for the jointed model. Use `?sculpt=felt` to link directly to a style.
+
+The CLI uses the same generator. Run `naiveit browsers` once to install Chromium. Replace `postie` with your character ID.
 
 ```sh
 naiveit character proof postie --style felt
 naiveit character export postie --style felt --out postie.glb
 ```
 
-Choose `carved-wood`, `clay`, `felt` or `vintage-toy`. Set `style` in the recipe to reuse a choice without a flag. The default is `carved-wood`. Open the PNG in `.scratch/characters/` to review the face and clothing. The game model keeps the visible parts, named joints and sockets. Drive them with your game's animation code. For a custom Blender installation, set `BLENDER` to the executable.
+Choose `carved-wood`, `clay`, `felt` or `vintage-toy`. Set `style` in the recipe to reuse a choice without a flag. The default is `carved-wood`. Open the PNG in `.scratch/characters/` to review the face and clothing. The game model keeps the visible parts, named joints and sockets. Drive them with your game's animation code.
 
 ## Carve a cap
 

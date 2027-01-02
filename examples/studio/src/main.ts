@@ -29,11 +29,19 @@ function trick() {
 }
 
 async function mount() {
+  if (query.getAll('engine').some((value) => value !== 'browser')) {
+    throw Error('Studio uses the browser. Remove the engine parameter from the URL.')
+  }
   if (query.has('sculpt')) {
     const { openSculpt } = await import('./sculpt')
     return openSculpt(selectedActor)
   }
+  get('open-proof').addEventListener('click', () => {
+    const target = selectedActor === 'attendant' ? '?sculpt&actor=attendant' : '?sculpt'
+    window.open(target, '_blank', 'noopener')
+  })
   if (isQuadruped(localRecipe)) {
+    get('open-proof').classList.remove('modular')
     if (query.has('sheet')) {
       const { terrierSheet } = await import('./sheet')
       return terrierSheet(localRecipe)

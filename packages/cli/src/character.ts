@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import type { Page } from 'playwright'
 import {
   cpSync,
@@ -15,6 +14,7 @@ import {
 import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { installSkill, root, runBun } from './project.ts'
 
+import { isStyle, styles } from '../../../examples/studio/src/styles.ts'
 import type { QuadrupedRecipe } from '../../../examples/studio/src/dimensions.ts'
 
 type Recipe = { style?: string } & (
@@ -121,10 +121,8 @@ export function createCharacter(id: string, base: string, install: boolean) {
   return { id, base, directory, recipe: recipePath }
 }
 
-const styles = ['carved-wood', 'clay', 'felt', 'vintage-toy']
-
 async function recipeMeasurements(recipe: Recipe, directory: string) {
-  if (recipe.style !== undefined && !styles.includes(recipe.style))
+  if (recipe.style !== undefined && !isStyle(recipe.style))
     throw Error(`Unknown character style "${recipe.style}". Choose ${styles.join(', ')}.`)
   if (
     recipe.finish !== undefined &&
@@ -194,11 +192,11 @@ export async function captureCharacter(id: string, view: 'sheet' | 'compare') {
 async function withCharacterPage<T>(
   directory: string,
   actor: string,
-  view: string,
+  view: 'sheet' | 'compare' | 'sculpt',
   work: (page: Page) => Promise<T>,
   buildDirectory = directory,
 ) {
-  const args = ['run', 'build']
+  const args = view === 'sculpt' ? ['run', 'vite', 'build', '--base', './'] : ['run', 'build']
   if (buildDirectory !== directory) args.push('--outDir', join(buildDirectory, 'dist'))
   runBun(args, directory)
   const [{ Effect }, { chromium }, { withBrowser }, { routeDist }] = await Promise.all([
@@ -216,15 +214,23 @@ async function withCharacterPage<T>(
         if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
       })
       const origin = await routeDist(page, buildDirectory)
+      if (view === 'sculpt') {
+        await page.route(/\.glb(?:[?#]|$)/i, (route) => {
+          errors.push('Unexpected prebuilt model request: ' + route.request().url())
+          return route.abort()
+        })
+      }
       try {
-        await page.goto(`${origin}/?${view}&actor=${actor}`)
+        const query = new URLSearchParams({ [view]: '', actor })
+        if (view === 'sculpt') query.set('naiveit', 'export')
+        await page.goto(`${origin}/?${query}`)
         const result = await work(page)
         if (errors.length) throw Error('The studio reported page errors.')
         return result
       } catch (cause) {
         const message =
           view === 'sculpt'
-            ? 'Could not finish the Blender export.'
+            ? 'Could not finish the character export.'
             : `Could not capture the character ${view}.`
         throw Error([message, ...errors, String(cause)].join('\n'), {
           cause,
@@ -236,54 +242,75 @@ async function withCharacterPage<T>(
 
 type SculptPage = typeof window & {
   naiveitSculpt: Promise<unknown>
+  naiveitBrowser(style: string): Promise<string>
   naiveitProof(glb: string, render: boolean): Promise<string>
 }
 
-export async function sculptCharacter(id: string, mode: 'proof' | 'export', override?: string, out?: string) {
+const upgrade =
+  'This Studio lacks browser export support. Create a fresh sibling Studio with naiveit character create and transfer the recipe, artwork and compatible custom parts. Keep the original until you verify the new proof and rig.'
+
+export async function sculptCharacter(
+  id: string,
+  mode: 'proof' | 'export',
+  override?: string,
+  out?: string,
+  engine?: string,
+) {
+  if (engine !== undefined && engine !== 'browser')
+    throw Error('Only browser generation is supported. Omit --engine.')
   const { directory, actor, recipe } = characterProject(id)
   const { style: defaultStyle = 'carved-wood' } = recipe
   const style = override ?? defaultStyle
   await recipeMeasurements({ ...recipe, style }, directory)
+  if (
+    ['sculpt.ts', 'browser-sculpt.ts', 'proof.ts', 'styles.ts'].some(
+      (file) => !existsSync(join(directory, 'src', file)),
+    )
+  )
+    throw Error(upgrade)
   const extension = mode === 'proof' ? '.png' : '.glb'
-  const output = resolve(out ?? join('.scratch', 'characters', id + '-' + style + extension))
+  const output = resolve(
+    out ??
+      join('.scratch', 'characters', id + '-' + style + (engine === 'browser' ? '-browser' : '') + extension),
+  )
   if (extname(output).toLowerCase() !== extension) throw Error(`Use a ${extension} output path`)
-  const blender = process.env.BLENDER
-    ? Bun.which(process.env.BLENDER)
-    : (Bun.which('/Applications/Blender.app/Contents/MacOS/Blender') ?? Bun.which('blender'))
-  if (!blender) throw Error('Install Blender or set BLENDER to the Blender executable.')
-  const script = join(directory, 'art', 'sculpt.py')
-  if (!existsSync(script))
-    throw Error('This studio lacks art/sculpt.py. Create a new studio for Blender export.')
   mkdirSync(dirname(output), { recursive: true })
   const temp = mkdtempSync(join(dirname(output), '.naiveit-sculpt-'))
   try {
-    const input = join(temp, 'scene.json')
     const model = join(temp, 'model.glb')
     const image = join(temp, 'proof.png')
     const { inspect } = await import('./assets.ts')
-    // Vite clears dist before building. Keep user exports there intact on failure.
-    const buildDirectory = output.startsWith(join(directory, 'dist') + sep) ? temp : directory
     await withCharacterPage(
       directory,
       actor,
       'sculpt',
       async (page) => {
-        await page.waitForFunction(() => 'naiveitSculpt' in window, null, { timeout: 10000 })
-        const scene = await page.evaluate(async () =>
-          JSON.stringify(await (window as SculptPage).naiveitSculpt),
+        await page
+          .waitForFunction(
+            () => {
+              const view = window as SculptPage
+              return (
+                !!view.naiveitSculpt &&
+                typeof view.naiveitBrowser === 'function' &&
+                typeof view.naiveitProof === 'function'
+              )
+            },
+            null,
+            { timeout: 10000 },
+          )
+          .catch((cause) => {
+            throw Error(upgrade, { cause })
+          })
+        const modelData = await page.evaluate(
+          (selected) => (window as SculptPage).naiveitBrowser(selected),
+          style,
         )
-        writeFileSync(input, scene)
-        execFileSync(
-          blender,
-          ['-b', '--factory-startup', '--python-exit-code', '1', '-P', script, '--', input, model, style],
-          { stdio: ['ignore', 2, 2] },
-        )
-        if (!existsSync(model)) throw Error('Blender did not produce a GLB.')
-        const bytes = readFileSync(model)
+        const bytes = Buffer.from(modelData, 'base64')
+        writeFileSync(model, bytes)
         await inspect(model, bytes)
         const png = await page.evaluate(
           ({ data, render }) => (window as SculptPage).naiveitProof(data, render),
-          { data: bytes.toString('base64'), render: mode === 'proof' },
+          { data: modelData, render: mode === 'proof' },
         )
         if (mode === 'proof') {
           const prefix = 'data:image/png;base64,'
@@ -292,7 +319,8 @@ export async function sculptCharacter(id: string, mode: 'proof' | 'export', over
           await inspect(image)
         }
       },
-      buildDirectory,
+      // Vite clears its destination. Leave the creator's preview build intact.
+      temp,
     )
     renameSync(mode === 'proof' ? image : model, output)
     return mode === 'proof' ? { id, style, image: output } : { id, style, model: output }

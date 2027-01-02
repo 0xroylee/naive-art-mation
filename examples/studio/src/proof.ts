@@ -4,18 +4,18 @@ import { proof } from './sheet'
 
 // Check the exported file through the same loader a game uses. A correct silhouette
 // can hide a missing socket or a pivot baked into its mesh by the exporter.
-export async function renderProof(base64Glb: string, render = true) {
-  const bytes = Uint8Array.from(atob(base64Glb), (c) => c.charCodeAt(0))
-  const { scene: model } = await new GLTFLoader().parseAsync(bytes.buffer, '')
+export async function renderProof(glb: string | ArrayBuffer, render = true) {
+  const bytes = typeof glb === 'string' ? Uint8Array.from(atob(glb), (c) => c.charCodeAt(0)).buffer : glb
+  const { scene: model } = await new GLTFLoader().parseAsync(bytes, '')
   const { nodes } = await window.naiveitSculpt
   for (const { name, parent, matrix, mesh } of nodes) {
     const node = model.getObjectByName(name)
-    if (!node || (mesh && !(node instanceof Mesh))) throw Error('Blender dropped part ' + name)
+    if (!node || (mesh && !(node instanceof Mesh))) throw Error('Export dropped part ' + name)
     const mount = parent < 0 ? model : model.getObjectByName(nodes[parent].name)
-    if (node.parent !== mount) throw Error('Blender changed the parent of ' + name)
+    if (node.parent !== mount) throw Error('Export changed the parent of ' + name)
     node.updateMatrix()
     if (matrix.some((value, i) => !(Math.abs(value - node.matrix.elements[i]) < 0.00001))) {
-      throw Error('Blender moved the pivot of ' + name)
+      throw Error('Export moved the pivot of ' + name)
     }
   }
   if (!render) return ''
