@@ -71,6 +71,23 @@ You can also import each helper separately. Bind once, then call `.sample(ageMs)
 
 Use a dedicated pivot for secondary motion. Avoid two controllers writing the same transform. Expressions use available Studio controls named eyeL, eyeR, pupilL, pupilR, browL and browR. Missing controls are skipped. The optional anchor positions the effect in local metres, Y up. It defaults to the actor origin. Streak and trail extend toward local negative X. Adjust `hit.group` to orient or scale an effect. Position the lighting group at the feet and hide `lights.shadow` if your scene already provides contact shadows. Its soft disc is independent of renderer shadow maps.
 
+## Stand a puppet in a meadow
+
+```js
+import { meadow } from '@naiveit/puppet'
+
+const field = meadow(scene, { radius: 4, tufts: 9000 })
+field.spots.set([-0.16, 0, 0.5, 1, 0.16, 0, 0.5, 1])
+function afterPose(ms) { field.sample(ms) }
+function unmount() { field.dispose() }
+```
+
+Place the group origin at the actor's feet. `sample(ms)` seeks the wind. The same time gives the same field, and the gust repeats every `loopMs`, 8000 by default. The wind blows toward local positive X.
+
+Each spot is a foot. It takes four numbers in local metres: x, z, reach and press. Grass leans away from the spot inside the reach and is pressed within 0.4 of it. Set press to 0 while the foot is in the air and to 1 when it lands. Write the spots again when the actor moves. The `spots` option sets how many the field has, 4 by default and 8 at most.
+
+Blades take the ground's normal and the turf's colour at the root, so the field shades as one surface and shows the shadows cast on it. Pass `ground(x, z)` for a slope or a hill. Blades shrink toward the rim, so the patch ends without a wall. Set `height` for the typical blade height, 0.2 by default, and `seed` for another layout. The blades receive shadows and cast none.
+
 ## Reach for a target
 
 With an assembled courier, load the named pivots once and move the left hand. The two points are world coordinates in metres. The second point guides the elbow.
