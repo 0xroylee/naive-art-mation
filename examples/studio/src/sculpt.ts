@@ -135,6 +135,9 @@ async function sculptFromSource(selection: string | null) {
   }
 }
 
+// These parts load only when the recipe selects one of them.
+const fullParts = ['woman-face', 'low-bun', 'kurta', 'sari']
+
 async function sculpt(selection: string | null, load: typeof loadPart) {
   if (isQuadruped(localRecipe)) {
     const { loadTerrier, terrierPose } = await import('./quadruped-view')
@@ -144,7 +147,12 @@ async function sculpt(selection: string | null, load: typeof loadPart) {
     return { recipe: localRecipe, nodes: assembly(actor.model) }
   }
   const recipe = { ...readRecipe(selection), defaultActor: 'biped' }
-  const actor = await loadBiped({ load, propActions: recipe.head === 'bartender-face' })
+  const actor = await loadBiped({
+    load,
+    propActions: recipe.head === 'bartender-face',
+    fullWardrobe:
+      fullParts.includes(recipe.head) || fullParts.includes(recipe.hair) || fullParts.includes(recipe.outfit),
+  })
   actor.pose(0, 'rest', recipe)
   // Studio mirrors gaze onto a second portrait at runtime. In the standalone
   // puppet the canonical controls must move the visible features directly.
