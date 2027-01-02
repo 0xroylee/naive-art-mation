@@ -10,8 +10,8 @@
 | Play a starter game | [Starter games](advanced.md#starter-games) |
 | Make a change with Codex or Claude Code | [Prompts and skills](advanced.md#working-with-an-ai-helper) · [Skill instructions](../skills/web-game-lab/SKILL.md) |
 | Edit a carved character | [The handoff art and rig guide](../examples/skit/README.md#carved-folk-art-style) |
-| Direct a longer story | [The Last Lantern episode](../examples/episode/README.md) · [Borrowed Light show](../examples/show/README.md) |
-| Load a skinned character | [Humanoid bridge example](../examples/humanoid/README.md) |
+| Direct a longer story | [The Last Elevator](../examples/elevator/README.md) |
+| Rig, retarget or skin in Three.js | [Puppet SDK guide](../packages/puppet/README.md) |
 | Make a 3D model and a sprite sheet | [Build the bee](../examples/README.md#try-the-3d-bee) |
 | Check timing or share the game | [Test and export](advanced.md#test-and-export) |
 | Fix a setup issue | [Find naiveit](../examples/README.md#if-the-terminal-cannot-find-naiveit) · [Preview and browser problems](../examples/README.md#preview-and-test-problems) |

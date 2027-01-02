@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test'
-import { Bone, BoxGeometry, Group, Mesh, SkinnedMesh, Vector3 } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { Bone, BoxGeometry, Group, Mesh, Vector3 } from 'three'
 import { retarget, skin, validateSkin } from '../packages/puppet/src/index'
 
 test('a sleeve follows a retargeted elbow without stretching the recipient bones or accumulating rotation', () => {
@@ -45,14 +44,23 @@ test('a sleeve follows a retargeted elbow without stretching the recipient bones
   expect(actor.children).toEqual([arm, sleeve])
 })
 
-test('the authored inspector accepts a mapped head turn, restores its tilted bind and rejects invalid weights', async () => {
-  const file = new URL('../examples/humanoid/public/models/inspector.glb', import.meta.url)
-  const actor = (await new GLTFLoader().parseAsync(await Bun.file(file).arrayBuffer(), '')).scene
+test('a tilted bone rig accepts a mapped head turn, restores its bind pose and rejects invalid weights', () => {
+  const actor = new Group()
+  const root = new Bone(),
+    skull = new Bone()
+  skull.name = 'cranium'
+  skull.position.y = 1.1
+  skull.rotation.set(0.14, -0.09, 0.05)
+  root.add(skull)
+  const coat = new Mesh(new BoxGeometry(0.3, 1.1, 0.2, 1, 6, 1))
+  coat.position.y = 0.55
+  actor.add(root, coat)
+  const uniform = skin(coat, [root, skull]).mesh
+  uniform.name = 'Uniform'
   const driver = new Group()
   const head = new Group()
   head.name = 'head'
   driver.add(head)
-  const skull = actor.getObjectByName('cranium')!
   const rest = skull.quaternion.clone()
   const animation = retarget(driver, actor, { head: 'cranium' })
   head.rotation.y = 0.43
@@ -60,8 +68,9 @@ test('the authored inspector accepts a mapped head turn, restores its tilted bin
   expect(skull.quaternion.angleTo(rest)).toBeCloseTo(0.43)
   animation.reset()
   expect(skull.quaternion.angleTo(rest)).toBeLessThan(1e-6)
-  const uniform = actor.getObjectByName('Uniform') as SkinnedMesh
   validateSkin(uniform)
   uniform.geometry.getAttribute('skinIndex').setX(0, 999)
   expect(() => validateSkin(uniform)).toThrow('Invalid skin influence')
+  uniform.geometry.deleteAttribute('skinWeight')
+  expect(() => validateSkin(uniform)).toThrow('Incomplete skin on Uniform')
 })

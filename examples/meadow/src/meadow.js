@@ -164,9 +164,11 @@ for (let row = 0; row < 10; row++) {
   }
 }
 const petals = []
+const goldPetal = new T.MeshBasicMaterial({ color: 0xffdc60 })
+const creamPetal = new T.MeshBasicMaterial({ color: 0xfffce4 })
 const petalGeo = new T.SphereGeometry(1, 7, 5)
 for (let i = 0; i < 96; i++) {
-  const obj = new T.Mesh(petalGeo, new T.MeshBasicMaterial({ color: i % 3 === 0 ? 0xffdc60 : 0xfffce4 }))
+  const obj = new T.Mesh(petalGeo, i % 3 === 0 ? goldPetal : creamPetal)
   obj.scale.set(0.058, 0.017, 0.028).multiplyScalar(0.55 + 0.67 * rand())
   scene.add(obj)
   petals.push({ obj, f: rand(), z: 3 - rand() * 16, y: 0.35 + rand() * 3 })

@@ -13,7 +13,7 @@ Before integrating a new actor, review its silhouette, finish and acting against
 ## Before integration
 
 - Watch at 320 × 568 with sound off. Check the first cue, the decisive contact, both consequences and reset. A thumb must leave the eyes, hand, prop and aftermath visible. Run `naiveit playtest` and `naiveit critique --fail-on-findings` in the relevant story.
-- For new carved cast entries, add a real comparison view in [the review test](../tests/cast-review.mjs). The existing skinned inspector has a separate rig outside the carved cast. Include an actor-specific view if the actor is outside the shared manifest.
+- For new carved cast entries, add a real comparison view in [the review test](../tests/cast-review.mjs). Include an actor-specific view if the actor is outside the shared manifest.
 - [Build the arcade](advanced.md#build-the-arcade) and run `bun test --timeout 180000 ./tests/site.e2e.mjs`. Chromium writes `.scratch/cast-review.webp`. The top row pairs the reference with the live Elevator lineup. The middle row samples the Booth at 320 px. Studio close-ups and gestures appear below.
 - Inspect the candidate even when the test passes. The test flags missing cast coverage and large local changes. It compares 80 px regions after downsampling by five, with a mean absolute RGB difference limit of 12 on a 0–255 scale. It cannot judge personality or small eye shifts.
 - Record which reference and poses were reviewed, with any remaining misses. Only replace `docs/cast-review.webp` after reviewing a deliberate change. Rerun the test and keep the sheet with the corresponding sources. Never update the baseline automatically on failure.
