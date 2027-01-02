@@ -6,7 +6,7 @@
 
 **先玩一下。** 在浏览器里打开[羊群](https://0xroylee.github.io/naiveit/)。把一只羊拎起来扔出去，戳一下让整群羊跳起来，或者拖着太阳在天上走。什么都不用装。
 
-[English](README.md)
+[English](README.md) · [日本語](README.ja.md)
 
 Naiveit 是一间木偶角色工作坊。
 

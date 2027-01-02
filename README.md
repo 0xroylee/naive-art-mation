@@ -6,7 +6,7 @@
 
 **Try it first.** Open [the flock](https://0xroylee.github.io/naiveit/) in your browser. Pick up a sheep and throw it, poke one to start a wave, or drag the sun across the sky. There is nothing to install.
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Naiveit is a workshop for puppet characters.
 
