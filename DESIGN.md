@@ -495,7 +495,7 @@ One column of content, at most 1320 px wide, with 4 % of the screen free on each
 
 The page is checked at 1440, 1024, 900, 390, 372 and 342 px.
 
-**The painting has fixed geometry.** `.scene` is 3 to 2. In `site/flock.ts` the earth has radius 7.8 and its top is at the origin. The 36° camera at `(0, 1.25, 8.2)` looks at `(0, 0.15, 0)`. To lift a sheep, the page maps the pointer position to that box. So `.scene` and its ancestors are never rotated, scaled or clipped. The frame is drawn outside it. Decoration goes in the scenery layer, which clips itself.
+**The painting has fixed geometry.** `.scene` is 3 to 2. In `site/flock.ts` the earth has radius 7.8 and its top is at the origin. The 36° camera at `(0, 1.25, 8.2)` looks at `(0, 0.15, 0)`. A held sheep follows the point where the pointer ray meets a shell above the earth. Push up past the top of the hill to carry it just behind the last visible row. So `.scene` and its ancestors are never rotated, scaled or clipped. The frame is drawn outside it. Decoration goes in the scenery layer, which clips itself.
 
 ## Elevation & Depth
 
