@@ -1,9 +1,10 @@
-import { MathUtils, Quaternion, Vector3, type Object3D } from 'three'
-import { arc, parabolicFlight } from '../../../studio/src/choreo'
-import { bindLimb } from '../../../studio/src/rig'
+import { flight } from './flight'
+import { Matrix4, MathUtils, Quaternion, Vector3, type Object3D } from 'three'
+import { arc, parabolicFlight } from '../../../../examples/studio/src/choreo'
+import { bindLimb } from '../../../../examples/studio/src/rig'
 import { musician } from './puppets'
 import type { Instrument } from '../../cast/recipes'
-import { capacity, inCabin, seat } from './seats'
+import { inCabin, seat, articulated, upperSeat } from './seats'
 
 export type Lane = 'left' | 'right' | 'horn'
 type Point = { x: number; y: number; z: number }
@@ -17,11 +18,12 @@ export interface Waiting {
 }
 
 export interface Change {
+  grade?: import('../music/judge').Verdict['grade']
   ms: number
   lane: Lane
   before: number
   after: number
-  /** Time from takeoff to the next matra, in milliseconds. */
+  /** Animation duration in milliseconds. Misses use this as the tumble time unit. */
   durationMs: number
   /** Waiting marker at takeoff, in the same space as the seats. */
   position: Point
@@ -74,14 +76,14 @@ export function bindMoves(model: Object3D, instrument?: Instrument) {
   const shoulderScale = 1.27
   function pose(beat: number, sit: number, lift: number, wave: number, playing: boolean, cabin = false) {
     const rhythm = Math.cos(beat * Math.PI * 2)
-    pelvis.position.y = MathUtils.lerp(standing, 0.071 + (cabin ? 0.11 / seatedScale : 0), sit)
+    pelvis.position.y = MathUtils.lerp(standing, 0.071 + (cabin ? 0.11 / 0.97 : 0), sit)
     torso.rotation.set(
       (0.035 * rhythm + (cabin ? 0.21 : 0)) * sit - 0.15 * lift,
       0,
       0.035 * Math.sin(beat * Math.PI),
     )
     head.rotation.set(
-      0.073 * rhythm - 0.22 * lift - (cabin ? 0.6 : 0.04) * sit,
+      0.073 * rhythm - 0.22 * lift - (cabin ? 0.12 : 0.04) * sit,
       0.13 * Math.sin(beat * 1.4),
       0.09 * wave,
     )
@@ -97,59 +99,72 @@ export function bindMoves(model: Object3D, instrument?: Instrument) {
       model.rotation.set(0, person.yaw ?? facing(person.lane), 0)
       pose(beat, 0, 0, waveAt(beat), false)
     },
-    ride(index: number, beat: number, change?: Change, t = 1, fall?: number) {
+    ride(index: number, beat: number, change?: Change, t = 1, fall?: number, spread = 0) {
       const cabin = inCabin(index)
-      model.scale.setScalar(MathUtils.lerp(shoulderScale, seatedScale, MathUtils.smoothstep(t, 0, 0.58)))
-      const sit = MathUtils.smoothstep(t, 0.35, 1)
+      model.scale.setScalar(
+        MathUtils.lerp(shoulderScale, cabin ? 0.97 : seatedScale, MathUtils.smoothstep(t, 0, 0.58)),
+      )
+      const sit = MathUtils.smoothstep(t, 0.68, 1)
       const lift = arc(t)
       const wave = waveAt(beat) * (1 - MathUtils.smoothstep(t, 0, 0.4))
-      // Overflow pickups still leap over the roof. Never borrow a cabin
-      // position for a roof flight, even on the second lap around the seats.
-      const end = seat(index < capacity ? index : index % 2 ? 3 : 0)
-      const yaw = cabin && end.z < 3 ? (Math.sign(end.x) * Math.PI) / 2 : -end.x * 0.09
+      const end = seat(index)
+      const yaw = cabin ? Math.PI : -end.x * 0.09
       if (change && t < 1) {
-        const start = new Vector3().copy(change.position)
-        if (cabin) {
-          // Pass behind the front of the coach, then settle onto the bench.
-          // Keep the entire trip low so heads never emerge through the rack.
-          const approach = MathUtils.smoothstep(t, 0, 0.55)
-          const board = MathUtils.smoothstep(t, 0.55, 1)
-          model.position.set(
-            start.x * (1 - approach) + end.x * board,
-            end.y * approach + 0.19 * lift,
-            MathUtils.lerp(start.z, -0.45, approach) + (end.z + 0.45) * board,
-          )
-        } else {
-          // Rise beside the bus before crossing the rail.
-          parabolicFlight(start, end, t, 2.05, model.position)
-          model.position.x = MathUtils.lerp(start.x, end.x, t * t)
-        }
-        model.rotation.set(0, MathUtils.lerp(change.yaw ?? facing(change.lane), yaw, t), arc(t) * 0.23)
+        // Travel in road space so a high roll cannot fling a new rider
+        // outside the frame. Only the target moves with the deck.
+        const side = change.lane === 'right' ? 1 : -1
+        flight(change, index, globalThis.window?.coach.matrix ?? new Matrix4())(t, model.position)
+        model.position.applyMatrix4(globalThis.window?.busInverse ?? new Matrix4())
+        const targetScale = index < articulated ? seatedScale : 0.84 * upperSeat(index - articulated, end)
+        model.scale.setScalar(MathUtils.lerp(shoulderScale, targetScale, sit) + 0.26 * lift)
+        model.rotation.set(
+          -0.16 * lift,
+          MathUtils.lerp(-side * 0.53, yaw, t),
+          -side * 0.35 * lift - (globalThis.window?.coach.rotation.z ?? 0) * (1 - t),
+        )
       } else {
         model.position.copy(end)
         model.rotation.set(0, yaw, 0)
       }
       if (fall === undefined) {
         pose(beat, sit, lift, wave, t >= 1, cabin)
+        if (change && t < 1) {
+          for (const side of ['L', 'R']) {
+            const arm = joint('shoulder' + side)
+            const sign = side === 'L' ? 1 : -1
+            arm.rotation.z = MathUtils.lerp(arm.rotation.z, sign * 2.43, lift)
+            arm.rotation.x *= 1 - lift * 0.85
+            joint('elbow' + side).rotation.x *= 1 - lift * 0.75
+            joint('knee' + side).rotation.x += lift * (side === 'L' ? 0.68 : 0.31)
+          }
+          head.rotation.x += 0.22 * lift
+        }
         return
       }
       // A horn miss can interrupt a half-matra pickup. Start at the exact
       // flight sample, then throw consecutive riders over opposite rails.
       const start = model.position.clone()
-      const sign = Math.sign(end.x)
-      const out = new Vector3(sign * 2.36, -1.3, start.z + 0.52)
-      parabolicFlight(start, out, fall, cabin ? 0.35 : 1.55, model.position)
-      model.position.x = MathUtils.lerp(start.x, out.x, MathUtils.smoothstep(fall, 0, 0.49))
-      model.rotation.set(-0.42 * fall, model.rotation.y + sign * fall, model.rotation.z - sign * fall * 3.8)
-      const release = MathUtils.smoothstep(fall, 0, 0.46)
-      pose(
-        beat,
-        sit * (1 - release),
-        Math.max(lift * (1 - release), arc(fall)),
-        wave * (1 - release),
-        false,
-        cabin,
+      const sign = index % 2 ? 1 : -1
+      const tFly = Math.min(1, fall)
+      const arcHeight = 4 * tFly * (1 - tFly)
+      const out = new Vector3(sign * (4.45 - 0.75 * spread), 0, 4.55 - 1.1 * spread)
+      parabolicFlight(start, out, tFly, 3.5 + 1.52 * spread, model.position)
+      model.position.x = MathUtils.lerp(start.x, out.x, tFly ** 1.25)
+      model.position.z = MathUtils.lerp(start.z, out.z, Math.sin(tFly * Math.PI * 0.5))
+      model.scale.setScalar(0.74 + 0.52 * arcHeight)
+      model.rotation.set(
+        (-0.65 + 0.64 * spread) * arcHeight,
+        sign * 6.28 * tFly,
+        -sign * (6.28 * tFly + 0.72 * spread * arcHeight),
       )
+      const release = MathUtils.smoothstep(tFly, 0, 0.18)
+      pose(beat, sit * (1 - release), arcHeight, release, false, cabin)
+      for (const side of ['L', 'R']) {
+        const dir = side === 'L' ? 1 : -1
+        const hand = joint('shoulder' + side)
+        hand.rotation.set(-0.4, 0, dir * (2.2 + 0.54 * Math.sin(tFly * 22)) * release)
+        joint('knee' + side).rotation.x += dir * 0.54 * arcHeight
+      }
     },
   }
 }

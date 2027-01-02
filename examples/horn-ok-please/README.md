@@ -1,47 +1,48 @@
-# Horn OK Please
+# Tunak tunak bus
 
-Pick up a roof band in one minute on a mountain road. This example runs from the Naiveit checkout. It imports Studio's editable puppet loader, the puppet SDK and the site’s type and paint kit directly.
+[Play on Cloudflare Pages](https://tunak-tunak-bus.pages.dev/) or press **Watch** for a demonstration. The bus starts with 13 riders on the roof. Each successful beat adds one more, speeds up the bus and nudges the band toward a faster tempo. Play until the last roof rider falls.
 
-After the [toolkit setup](../../README.md#install), install the site fonts and the game's dependencies from the repository root.
+| Cue | Touch or mouse | Keys |
+| --- | --- | --- |
+| Left arrow | Tap the left half | F or ← |
+| Right arrow | Tap the right half | J or → |
+| Linked arrows | Keep the same side held down | Hold the matching key |
+| Animal | Tap the horn pad or tap both halves within 60 ms | Space |
+
+Aim for the moment the rings meet. Within 65 ms earns Excellent and within 110 ms earns Good. Each tick of a hold counts toward the combo. A miss resets the combo and drops 4% of the current roof, rounded to the nearest whole rider with a minimum of one. The 24 passengers inside the bus stay seated and never count toward the score.
+
+At the repair stop, share your peak roof count, longest combo and distance or restart. Best scores stay in this browser. If taps consistently register 40 ms late, try `?offset=40`. Use a negative value for early taps.
+
+## Run locally
+
+After [toolkit setup](../../README.md#install), run these commands from the repository root.
 
 ```sh
-(cd site && bun install)
+(cd site && bun install --frozen-lockfile)
 cd examples/horn-ok-please
 bun install
 bun run dev
 ```
 
-Open the local address and press **Start the bus**. The eight dots mark the beat. There are two cycles to listen before the first pickup. Watch the cream ring close on the blue target, even with sound off.
+The directory keeps its original name so existing links keep working. Studio’s browser worker compiles the [Sculta sources](art/world/) and character parts in memory. The cabin and first 24 roof riders use articulated bodies. The [upper tiers](src/cast/crowd.ts) grow with the crowd using instanced carvings. Rendering cost still grows with the crowd.
 
-| Cue | Touch or mouse | Keys |
-| --- | --- | --- |
-| Coral arrow | Tap the left half | F or ← |
-| Green arrow | Tap the right half | J or → |
-| Yellow horn | Tap both halves within 60 ms or tap the horn pad | Space |
+The [rhythm chart](src/songs/ride.ts) shares a clock with the [live band](src/music/README.md). Try [brass](https://tunak-tunak-bus.pages.dev/?band=brass) or [drums](https://tunak-tunak-bus.pages.dev/?band=drums) in place of the default offbeat bass.
 
-Within 50 ms is Perfect. Within 110 ms is Good. Either boards one rider. If taps consistently register 40 ms late, try `?offset=40`. For early taps use a negative value. A miss costs a rider, or two for a horn. You always reach the stop.
-
-The khartal joins at three riders and the dholak at eight. The radio opens at six and fourteen. The second and fifth pickups take the rear window seats. Eight riders sit inside and 24 ride on the roof, including both musicians. Later pickups still count toward delivery. Listen for the three repeats of the closing phrase, the tihai. The last horn lands on the first beat of the cycle.
-
-## Edit the route
-
-- [Default song](src/songs/default.ts) generates the original track, beat grid and chart. [Music guide](src/music/README.md) covers timing, the offline mix and the optional local pack.
-- [Rider recipes](cast/recipes.ts) choose Studio faces, hair, outfits and accessories. Each outfit gets separate fits for standing, sitting on the cushioned benches and sitting on the roof. Leaps and falls use independent cloth. Add `?ordinary` to compare the same acting without crowd batching.
-- [World art](art/world/) and [cast props](art/cast/) share Studio’s `sourceParts` worker with the character recipes. On page load, Sculta WebAssembly compiles each requested source once in the browser. Three.js parses independent joint trees from the in-memory bytes and Studio applies the `carved-wood` sculpt to visible rigid parts. The moving hems keep their original vertices so the cloth can bend. The road, painted hills, lane markings and timing signs come from [world](src/world/). Edit the Sculta sources and reload to regenerate the models. Only the song is prepared by `bun run assets`. No server-side model generation or prebuilt GLBs are required.
-
-### Keep local audio private
-
-Use only audio you can use locally. Select the optional pack with `?song=owner` during local development. Git ignores `public/song/owner/`, but Vite copies public files to the export even when the game plays the default song. Before any build, CLI check or shared preview, move the entire owner folder outside the checkout. Rebuild from a clean checkout for publishing and confirm `test ! -e dist/song/owner` before sharing. Keep previous exports containing the pack private.
-
-## Check a ride
-
-Run from this folder after [browser setup](../../README.md#install).
+## Verify and publish
 
 ```sh
 bun run check
 ../../bin/naiveit playtest
-../../bin/naiveit critique --fail-on-findings
-../../bin/naiveit film --take route
+bun run build
+test ! -e dist/song
 ```
 
-The browser scenario drives a perfect ride and an empty ride using the default pack and an explicit clock. Critique samples eight states. Film renders the full perfect ride without the controls and mixes the track, radio changes, band and landing clacks through the story soundtrack. Film needs FFmpeg. Browser timing and emulation do not measure physical phone latency.
+The browser scenario drives 78 beats, waits for the roof to empty, restarts and checks a run without input. The film take `route` samples a perfect ride for one chart duration.
+
+The game uses a standalone Cloudflare Pages project with direct uploads. After inspecting the output, publish just the static build from this folder with an authenticated Wrangler CLI.
+
+```sh
+bunx wrangler@4 pages deploy dist --project-name tunak-tunak-bus --branch main
+```
+
+The Naiveit landing page links to the production URL. It ships separately through the repository’s Pages workflow. The Vite build excludes `public/` so recordings and development packs stay local.

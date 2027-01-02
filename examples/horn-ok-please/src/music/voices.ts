@@ -65,7 +65,7 @@ export function voices() {
     }
     return x
   })
-  const horn = hit(524, (t, n) => {
+  const horn = hit(300, (t, n) => {
     let x = 0.04 * n
     for (const [f, d] of [
       [300, 0],
@@ -79,8 +79,12 @@ export function voices() {
         Math.min(1, u / 0.026) *
         (sine(p) + 0.64 * sine(2 * p) + 0.39 * sine(3 * p) + 0.23 * sine(4 * p) + 0.13 * sine(5 * p))
     }
-    return x * Math.min(1, t / 0.012) * decay(Math.max(0, t - 0.38), 0.034)
+    return x * Math.min(1, t / 0.012) * decay(Math.max(0, t - 0.125), 0.03)
   })
+  // A short wooden attack leaves space between the accelerated ticks.
+  for (const sound of [dha, ge, na, khartal]) {
+    for (let i = 0; i < sound.length; i++) sound[i] *= decay(Math.max(0, i / rate - 0.024), 0.046)
+  }
   return { khartal, dha, ge, na, ti, horn }
 }
 export type Voice = keyof ReturnType<typeof voices>

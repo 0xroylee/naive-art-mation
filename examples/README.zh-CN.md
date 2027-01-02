@@ -33,9 +33,9 @@ naiveit --help
 
 在其他工作区使用技能时，先在目标目录执行 `naiveit init`，再重启智能体。命令会在 `.agents/skills/` 和 `.claude/skills/` 下安装技能文件。如果已有的同名技能内容不同，命令会停止并保留原文件。
 
-## Horn OK Please
+## Tunak tunak bus
 
-在本地仓库里[开一趟节奏巴士](horn-ok-please/README.md)。跟着节拍点按左右两侧接木偶上车，同时点按两侧鸣笛。乘客越多，车顶乐队就越热闹。示例包含一分钟的原创配乐、谱面和可导出的影片。
+[在线玩 Tunak tunak bus](https://tunak-tunak-bus.pages.dev/)，或[在本地运行](horn-ok-please/README.md)。踩着节拍接乘客，长按相连的箭头，遇到动物按喇叭。车顶人越多，音乐越快。最后一人掉下车顶时，游戏结束。
 
 ## 替换小兔子
 

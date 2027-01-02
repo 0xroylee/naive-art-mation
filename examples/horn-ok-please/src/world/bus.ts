@@ -5,7 +5,19 @@ import { wood } from '../wood'
 import { paintCast } from '../../../../packages/puppet/src/paint.js'
 
 export const deck = { y: 2.31, halfWidth: 1.4, front: 0.76, rear: 3.85 } as const
-const models = ['bus', 'tree', 'stall', 'rock', 'kerb', 'post', 'cow', 'goat'] as const
+const models = [
+  'bus',
+  'tree',
+  'stall',
+  'rock',
+  'kerb',
+  'post',
+  'cow',
+  'goat',
+  'packed',
+  'bun',
+  'curls',
+] as const
 type Name = (typeof models)[number]
 export type Models = Record<Name, Mesh | Group>
 

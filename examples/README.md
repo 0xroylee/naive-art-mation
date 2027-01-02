@@ -31,9 +31,9 @@ naiveit --help
 
 You can also invoke `/path/to/naiveit/bin/naiveit` directly without changing `PATH`. To use the skills in another workspace, run `naiveit init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
 
-## Horn OK Please
+## Tunak tunak bus
 
-[Drive the rhythm bus](horn-ok-please/README.md) from this checkout. Tap left or right to pick up wooden puppets, then tap both sides to sound the horn. The roof band joins as you collect riders. The example includes an original one-minute track, a playable chart and a film take.
+[Play Tunak tunak bus](https://tunak-tunak-bus.pages.dev/) or [run the example locally](horn-ok-please/README.md). Pick up riders on the beat, hold linked arrows and honk for animals. Every pickup speeds up the band. An empty roof ends the ride.
 
 ## Replace the rabbit
 

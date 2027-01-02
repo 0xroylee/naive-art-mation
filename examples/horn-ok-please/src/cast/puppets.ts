@@ -1,9 +1,9 @@
 import { Quaternion, Vector3, type Object3D } from 'three'
 import type { Load } from '../models'
 import type { wood } from '../wood'
-import { loadBiped } from '../../../studio/src/character'
-import { paintCast } from '../../../studio/src/paint'
-import { bindLimb } from '../../../studio/src/rig'
+import { loadBiped } from '../../../../examples/studio/src/character'
+import { paintCast } from '../../../../examples/studio/src/paint'
+import { bindLimb } from '../../../../examples/studio/src/rig'
 import { recipes, type Instrument } from '../../cast/recipes'
 
 async function accessory(load: Load, name: string) {

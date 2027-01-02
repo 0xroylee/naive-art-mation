@@ -174,7 +174,7 @@ body:not(.night) .moon-hint {
   text-align: center;
   font: 400 clamp(22px, 2vw, 32px) / 1.1 var(--f-hand);
 }
-#examples video {
+#examples :is(video, .bus-preview) {
   grid-area: 1 / 1 / 4;
   display: block;
   width: 100%;
@@ -184,6 +184,19 @@ body:not(.night) .moon-hint {
   border: 3px solid var(--line);
   border-radius: var(--r3);
   box-shadow: 6px 7px 0 var(--shadow);
+}
+#examples .bus-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+#examples #bus {
+  align-content: center;
+  grid-template-rows: 1fr auto 1fr;
+}
+#bus h3 {
+  align-self: end;
 }
 #examples .ticket {
   background: var(--card);
@@ -198,14 +211,17 @@ body:not(.night) .moon-hint {
   padding-block: 10px 20px;
 }
 @media (max-width: 760px) {
+  #examples #bus {
+    grid-template-rows: auto;
+  }
   #examples article {
     grid-template-columns: minmax(0, 1fr);
   }
   #examples h3,
-  #examples video {
+  #examples :is(video, .bus-preview) {
     grid-area: auto;
   }
-  #examples video {
+  #examples :is(video, .bus-preview) {
     width: min(100%, 310px, 38vh);
     justify-self: center;
   }

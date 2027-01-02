@@ -1,5 +1,5 @@
 import { MeshStandardMaterial, type BufferGeometry, type Mesh, type Object3D } from 'three'
-import { carve, pigment, surface } from '../../studio/src/browser-sculpt'
+import { carve, pigment, surface } from '../../../examples/studio/src/browser-sculpt'
 
 function sculpt(mesh: Mesh) {
   const raw = mesh.geometry

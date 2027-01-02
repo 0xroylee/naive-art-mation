@@ -1,9 +1,12 @@
-import { capacity } from './cast/seats'
+import { addBand } from './music/groove'
+import { feedback, renderSong } from './music/mix'
+import { wav } from './music/wav'
+import type { Section } from './music/tempo'
 import { Matrix4, Mesh, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
 import type { Phase } from './hud'
-import { soundtrack } from './music/mix'
+
 import type { Pack } from './music/songpack'
-import { route, type State } from './rules'
+import { route } from './rules'
 
 type Rect = { id: string; x: number; y: number; width: number; height: number }
 
@@ -42,54 +45,35 @@ export function projection(camera: PerspectiveCamera, batchWorld: Matrix4) {
 
 export function story(
   pack: Pack,
-  draw: (phase: Phase, state: State, ms: number, inspect?: boolean) => Rect[],
-  masks: () => (Rect & { kind: 'ui' })[],
+  paint: (run: ReturnType<typeof route>, phase: Phase, ms: number, inspect: boolean) => Rect[],
   canvas: HTMLCanvasElement,
 ) {
-  const { chart, durationMs } = pack.song
-  const horn = chart.findIndex((n) => n.lane === 'horn')
-  const beats = {
-    start: 0,
-    empty: chart[0].ms - 180,
-    full: chart[capacity].ms - 120,
-    hit: chart[1].ms + 145,
-    miss: chart[horn].ms + 335,
-    horn: chart[horn].ms - 90,
-    tihai: chart[chart.length - 7].ms - 100,
-    result: durationMs,
-  }
-  function sample(ms: number, miss = false) {
+  const durationMs = pack.song.durationMs
+  const beats = { start: 0, opening: 1500, hit: 2600, horn: 5450, miss: 6000, full: 22000, result: 16000 }
+  function frame(ms: number, name?: string) {
     const replay = route(pack.song)
-    for (let i = 0; i < chart.length && chart[i].ms <= ms; i++) {
-      if (!miss || i !== horn) replay.down(chart[i].lane, chart[i].ms)
+    if (name !== 'result') {
+      for (let i = 0; replay.noteAt(i).ms <= ms; i++) {
+        const n = replay.noteAt(i)
+        if (name !== 'miss' || i !== 4) replay.down(n.lane, n.ms)
+      }
     }
-    return replay.advance(ms)
-  }
-  function frame(ms: number) {
-    draw('playing', sample(ms), ms)
+    replay.advance(ms)
+    return paint(replay, name === 'result' || name === 'start' ? name : 'playing', ms, !!name)
   }
   return {
     beats: Object.keys(beats),
     takes: [{ id: 'route', durationMs }],
     inspect(name: keyof typeof beats) {
       if (!Object.hasOwn(beats, name)) throw Error('Unknown beat')
-      const ms = beats[name]
-      const targets = draw(
-        name === 'start' || name === 'result' ? name : 'playing',
-        sample(ms, name === 'miss'),
-        ms,
-        true,
-      )
-      const ui = masks()
-      const thumbs = [0, 1].map((i) => ({
-        id: 'thumb-' + i,
-        kind: 'thumb' as const,
-        x: i * (innerWidth - 76),
-        y: innerHeight - Math.max(78, innerHeight * 0.14),
-        width: 76,
-        height: Math.max(78, innerHeight * 0.14),
-      }))
-      return { targets, masks: [...ui, ...thumbs] }
+      const targets = frame(beats[name], name)
+      const masks = Array.from(
+        document.querySelectorAll('#score,#pads,#ticket,#receipt,#call,#take'),
+      ).flatMap((n) => {
+        const { x, y, width, height } = n.getBoundingClientRect()
+        return width && height ? [{ id: n.id, x, y, width, height, kind: 'ui' }] : []
+      })
+      return { targets, masks }
     },
     frame,
     render(id: string, ms: number) {
@@ -99,8 +83,25 @@ export function story(
     },
     soundtrack(id: string) {
       if (id !== 'route') throw Error('Unknown take')
-      const { changes, hits } = sample(durationMs)
-      return soundtrack(pack, { changes: changes.map((c) => ({ ms: c.ms, riders: c.after })), hits })
+      const hits: import('./music/songpack').Stroke[] = []
+      const replay = route(pack.song, (e) => hits.push(feedback(e, durationMs, true)))
+      const tempo = replay.tempo!
+      const lead = pack.song.leadNotes ?? 0
+      const sections: Section[] = []
+      for (let i = 0; tempo.section(i).frame < durationMs * 48; i++) {
+        sections.push(tempo.section(i))
+        if (i >= lead) {
+          const note = replay.noteAt(i - lead)
+          replay.down(note.lane, note.ms)
+        }
+      }
+      const out = renderSong(pack, { hits })
+      addBand(out, sections, tempo.count)
+      const bytes = wav(out)
+      let binary = ''
+      for (let i = 0; i < bytes.length; i += 8192)
+        binary += String.fromCharCode(...bytes.subarray(i, i + 8192))
+      return 'data:audio/wav;base64,' + btoa(binary)
     },
   }
 }
