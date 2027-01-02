@@ -48,6 +48,7 @@ for (const file of [
   'art/props.sculta',
   'src/choreo.ts',
   'src/counter.ts',
+  'src/foley.ts',
   'src/hands.ts',
   'src/paint.ts',
   'src/recipe.ts',
