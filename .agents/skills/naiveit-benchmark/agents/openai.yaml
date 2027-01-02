@@ -1,0 +1,4 @@
+interface:
+  display_name: "Naiveit Benchmark"
+  short_description: "Measure and explain Naiveit performance locally"
+  default_prompt: "Use $naiveit-benchmark to compare ordinary and batched puppets locally and explain what changed."

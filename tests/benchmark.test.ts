@@ -92,7 +92,7 @@ test('the capacity probe bounds its work, never retries a count or labels a shor
   expect((await capacity(8, async (n) => n <= 3)).count).toBe(3)
 })
 
-test('nightly comparison tolerates a single timing outlier and flags a repeated same-path slowdown', () => {
+test('paired comparison tolerates a single timing outlier and flags a repeated same-path slowdown', () => {
   const reference = { taskMsPerFrame: 1, meanCalls: 4, end: idle }
   const pair = (taskMsPerFrame: number) => ({ reference, candidate: { ...reference, taskMsPerFrame } })
   expect(regressions([pair(10), pair(1.01), pair(0.97)])).toEqual([])
