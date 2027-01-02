@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { skeleton, workshop } from '@naiveit/puppet'
 import { actor, leap, populate, pose } from './flock.js'
+import { fieldRadius, place } from './globe.js'
 import { beats } from './timeline.js'
 
 const { sin, exp } = Math
@@ -15,10 +16,23 @@ function perform(sheep, ms, phase, jump, squat, sleep) {
 }
 
 export function create(scene, { pip, flock }) {
-  const crowd = populate(scene, flock).map((sheep) => ({
-    ...sheep,
-    arrival: beats.flock.start + 600 * Math.ceil(Math.log2(sheep.index + 2)),
-  }))
+  const crowd = populate(scene, flock).map((sheep) => {
+    const { model } = sheep
+    const flat = model.position.clone()
+    const yaw = model.quaternion.clone()
+    const normal = place(model)
+    const home = model.position.clone()
+    const facing = model.quaternion.clone()
+    return {
+      ...sheep,
+      flat,
+      yaw,
+      normal,
+      home,
+      facing,
+      arrival: beats.flock.start + 600 * Math.ceil(Math.log2(sheep.index + 2)),
+    }
+  })
   const wrapper = new T.Group()
   const local = 0.32
   pip.scale.setScalar(local)
@@ -72,20 +86,22 @@ export function create(scene, { pip, flock }) {
       sheep.model.visible = age >= 0
       if (age < 0) continue
       count++
-      const { x, z } = sheep.model.position
-      const floor = world.ground(x, z)
+      const { model, flat, yaw, normal, home, facing } = sheep
+      const { x, z } = home
       const fall = Math.max(0, (ms - 24000) / 1000 - sheep.radius * 0.11)
-      const landed = fall - Math.sqrt(-floor / 5.3)
+      const duration = Math.sqrt(-home.y / 5.3)
+      const landed = fall - duration
+      const progress = Math.min(1, fall / duration)
       const bounce = landed > 0 ? Math.max(0, landed * (0.86 - 5.3 * landed)) : 0
       const tilt = T.MathUtils.smoothstep(landed, -0.12, 0.04)
-      sheep.model.rotation.x = 0.128 * z * tilt
-      sheep.model.rotation.z = -0.128 * x * tilt
       // Match the direction and phase speed of the meadow shader.
-      const peak = beats.noon.still + (8000 / (2 * Math.PI)) * (6 / 4.5) * (0.31 * x + 0.21 * z)
+      const peak = beats.noon.still + (8000 / (2 * Math.PI)) * (6 / fieldRadius) * (0.31 * x + 0.21 * z)
       const wave = leap((ms - peak) / 1000, 0.2 + (0.18 * sheep.phase) / (2 * Math.PI))
       const rest = 41500 + sheep.phase * 200
-      sheep.model.position.y =
-        wave.lift + Math.max(0, 0.6 - 5.3 * age * age) + Math.max(floor, -5.3 * fall * fall) + bounce
+      model.position.lerpVectors(flat, home, progress * progress)
+      model.position.y += Math.max(0, 0.6 - 5.3 * age * age)
+      model.position.addScaledVector(normal, bounce + wave.lift)
+      model.quaternion.slerpQuaternions(yaw, facing, tilt)
       perform(
         sheep,
         ms,

@@ -40,9 +40,9 @@ function draw(ms) {
   camera.position.lerp(new T.Vector3(0, 4.6, 13.4), pull)
   const wide = T.MathUtils.smoothstep(ms, beats.earth.start, 23800)
   const close = T.MathUtils.smoothstep(ms, beats.grass.start, beats.sun.start)
-  camera.position.lerp(new T.Vector3(0, 0.45, 17), wide).lerp(new T.Vector3(0, 2.2, 6.4), close)
+  camera.position.lerp(new T.Vector3(0, 4, 28), wide).lerp(new T.Vector3(0, 2.2, 6.4), close)
   const aim = new T.Vector3(0, 0.48 - 0.28 * pull, -0.3 * pull)
-    .lerp(new T.Vector3(0, -1.1, 0), wide)
+    .lerp(new T.Vector3(0, -4.2, 0), wide)
     .lerp(new T.Vector3(0, 0.62, 0), close)
   const sway = Math.max(0, ms - beats.sun.start) / 1000
   camera.position.x += 0.3 * Math.sin(sway * 0.5)

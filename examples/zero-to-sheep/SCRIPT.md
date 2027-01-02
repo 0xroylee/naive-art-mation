@@ -27,7 +27,7 @@ Times are film seconds from the start. `src/timeline.js` gives the same moments 
 | 6.2 to 7.6 | dress | | dress | The pom, both ears and the tail fly in and land. | The dress stage of `workshop()` |
 | 7.6 to 10.7 | alive | | alive | Pip breathes, flicks both ears and jumps once. A glint marks the finished sheep. | `workshop()` hands Pip to the pose function. |
 | 10.7 to 14.7 | flock | Now a ton of them. | A counter that ends at × 67 | Sheep drop in around Pip and the count doubles until it reaches 67. The camera pulls back. | Copies of the lighter flock model |
-| 14.7 to 17.3 | earth | Give them an earth. | | A small round earth rises under the flock. The sheep near the edge drop onto it and bounce. | The ground of `meadow()` with a dome |
+| 14.7 to 17.3 | earth | Give them an earth. | | A whole green ball rises beneath the flock. The sheep drop and bounce into place from the centre out. | Round earth from `turf()` and surface placement with `place()` |
 | 17.3 to 20.0 | grass | Grow the grass. | | Blades and flowers rise out of the turf and the wind starts. A windmill and four poplars stand up. The camera comes down to the hilltop. | The blades of `meadow()` |
 | 20.0 to 22.7 | sun | Sun up. | | The paper sky takes the colours of morning. The sun rises on the left and the shadows are long. | The day module in this example |
 | 22.7 to 26.0 | noon | Noon. | | The sun is overhead. A gust crosses the grass and the flock jumps in a wave. Pip jumps highest. | `hop()` from the meadow example |

@@ -1,36 +1,43 @@
 import * as T from 'three'
 
-export const radius = 4.5
+export const radius = 7.8
+export const centre = new T.Vector3(0, -radius, 0)
+const up = new T.Vector3(0, 1, 0)
+export const cap = T.MathUtils.degToRad(62)
+
+export const fieldRadius = radius * Math.sin(cap)
+
 export function ground(x, z) {
-  return -0.064 * (x * x + z * z)
+  return Math.sqrt(Math.max(0, radius * radius - x * x - z * z)) - radius
 }
 
-export function soil(globe) {
-  const rim = ground(radius, 0)
-  // Adjacent slices of one rounded profile meet at the same ring of vertices.
-  const rings = [
-    [0, 4.5],
-    [0.14, 4.47],
-    [0.37, 4.33],
-    [0.67, 4.04],
-    [1, 3.65],
-    [1.28, 3.23],
-    [1.64, 2.72],
-    [2, 2.1],
-    [2.34, 1.34],
-    [2.54, 0.65],
-    [2.6, 0],
-  ]
-  for (const [start, end, color] of [
-    [0, 2, 0xb9793f],
-    [2, 5, 0x96542c],
-    [5, 10, 0x6d4528],
-  ]) {
-    const band = rings.slice(start, end + 1)
-    band.reverse()
-    const profile = band.map(([depth, r]) => new T.Vector2(r, rim - depth))
-    globe.add(new T.Mesh(new T.LatheGeometry(profile, 64), new T.MeshLambertMaterial({ color })))
+export function place(model, sink = 0) {
+  const { x, z } = model.position
+  const distance = Math.hypot(x, z)
+  const angle = distance / radius
+  const k = distance ? Math.sin(angle) / distance : 0
+  const normal = new T.Vector3(x * k, Math.cos(angle), z * k)
+  const yaw = new T.Quaternion().setFromAxisAngle(up, model.rotation.y)
+  model.position.copy(centre).addScaledVector(normal, radius - sink)
+  model.quaternion.setFromUnitVectors(up, normal).multiply(yaw)
+  return normal
+}
+
+export function turf(angle = cap) {
+  const ball = new T.SphereGeometry(radius, 160, Math.round((42 * angle) / cap), 0, 2 * Math.PI, 0, angle)
+  const { position } = ball.attributes
+  const paint = []
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i)
+    const z = position.getZ(i)
+    const tone = 1.03 + 0.23 * Math.sin(1.3 * x + 0.43 * z) + 0.15 * Math.cos(2.6 * z - 1.3 * x)
+    paint.push(0.078 * tone, 0.315 * tone, 0.042 * tone)
   }
+  ball.setAttribute('color', new T.Float32BufferAttribute(paint, 3))
+  const earth = new T.Mesh(ball, new T.MeshLambertMaterial({ vertexColors: true }))
+  earth.position.copy(centre)
+  earth.receiveShadow = true
+  return earth
 }
 
 export function scenery(globe, meadow) {
@@ -42,7 +49,8 @@ export function scenery(globe, meadow) {
     ['poplar', 2.78, -2.96, 0.31],
   ].map(([name, x, z, scale]) => {
     const model = meadow.getObjectByName(name).clone()
-    model.position.set(x, ground(x, z) - 0.06, z)
+    model.position.set(x, 0, z)
+    place(model, 0.06)
     model.traverse((node) => {
       if (node.isMesh) node.castShadow = true
     })
