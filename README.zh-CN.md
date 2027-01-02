@@ -47,7 +47,14 @@ npm run dev
 
 在 **Cast** 中点击 **Proof saved recipe**，就能查看按已保存配方制作的木偶。[Sculta](https://github.com/wrong-nebula/sculta) 通过 WebAssembly 在浏览器中生成零件，Three.js 添加表面细节，并导出带关节的 GLB 模型或三个角度的 PNG 预览图。无需安装 Blender。
 
-如果已经安装了 [Bun](https://bun.sh/) 1.4.4 或更高版本，可以[全局安装命令行工具](docs/advanced.md#install-the-cli-globally)，在任意文件夹中直接运行 `naiveit`。运行 `naiveit character create mypuppet` 即可创建工作室项目。
+如果已经安装了 [Bun](https://bun.sh/) 1.4.4 或更高版本，可以从 [npm](https://www.npmjs.com/package/naiveit) 全局安装 `naiveit`，在任意文件夹中使用。
+
+```sh
+npm install -g naiveit
+naiveit
+```
+
+运行 `naiveit character create mypuppet` 即可创建工作室项目。详见[全局安装（英文）](docs/advanced.md#install-the-cli-globally)。
 
 <a name="快速开始"></a>
 <a name="用智能体修改游戏"></a>

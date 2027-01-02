@@ -49,7 +49,14 @@ In **Cast**, choose **Proof saved recipe** to see the finished puppet. [Sculta](
 
 <a name="run-from-this-checkout"></a>
 
-Already have [Bun](https://bun.sh/) 1.4.4 or later? [Install the CLI](docs/advanced.md#install-the-cli-globally) to run `naiveit` directly in any folder. Run `naiveit character create mypuppet` to create a Studio project.
+Already have [Bun](https://bun.sh/) 1.4.4 or later? Install [`naiveit` from npm](https://www.npmjs.com/package/naiveit) to use the CLI in any folder.
+
+```sh
+npm install -g naiveit
+naiveit
+```
+
+Run `naiveit character create mypuppet` to create a Studio project. See [global installation](docs/advanced.md#install-the-cli-globally) for details.
 
 <a name="start-with-a-prompt"></a>
 <a name="use-with-an-agent"></a>
