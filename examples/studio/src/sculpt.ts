@@ -1,8 +1,8 @@
-import { Mesh, MeshStandardMaterial, type Object3D } from 'three'
+import { Mesh, type Object3D } from 'three'
 import { loadBiped, readRecipe, type loadPart } from './character'
 import { isQuadruped } from './dimensions'
 import { isStyle, styles, styleLabels } from './styles'
-import { browserSculpt, sourceParts } from './browser-sculpt'
+import { browserSculpt, sourceParts, surface } from './browser-sculpt'
 import { renderProof } from './proof'
 import localRecipe from './recipe.json'
 
@@ -12,25 +12,6 @@ declare global {
     naiveitProof: typeof renderProof
     naiveitBrowser: typeof generate
   }
-}
-
-function surface(mesh: Mesh) {
-  const { geometry, material } = mesh
-  if (!(material instanceof MeshStandardMaterial)) throw Error('Unsupported material on ' + mesh.name)
-  const points = geometry.getAttribute('position')
-  const paint = material.vertexColors && geometry.getAttribute('color')
-  const { r, g, b } = material.color
-  const positions: number[] = []
-  const colors: number[] = []
-  for (let i = 0; i < points.count; i++) {
-    positions.push(points.getX(i), points.getY(i), points.getZ(i))
-    if (paint) colors.push(r * paint.getX(i), g * paint.getY(i), b * paint.getZ(i))
-    else colors.push(r, g, b)
-  }
-  const indices = geometry.index
-    ? Array.from(geometry.index.array)
-    : Array.from({ length: points.count }, (_, i) => i)
-  return { positions, indices, colors, material: material.name, roughness: material.roughness }
 }
 
 export type SculptNode = {

@@ -1,6 +1,7 @@
 import { Color, InstancedMesh, PerspectiveCamera, Scene } from 'three'
 import { disposePuppet } from '../../../../packages/puppet/src/dispose.js'
 import { lighting } from '../../../../packages/puppet/src/lighting.js'
+import type { Load } from '../models'
 import { loadModels } from './bus'
 import { chase } from './camera'
 import { type Cue, markers } from './markers'
@@ -11,8 +12,8 @@ export { deck } from './bus'
 export { type Cue, passenger } from './markers'
 export { capacity, type Lane, preview, type Road, road } from './road'
 
-export async function createWorld() {
-  const { models, disposeTextures } = await loadModels()
+export async function createWorld(load: Load) {
+  const { models, disposeTextures } = await loadModels(load)
   const scene = new Scene()
   scene.background = new Color(0x8fd0ee)
   const light = lighting(scene, 'daylight')

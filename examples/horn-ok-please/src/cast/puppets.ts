@@ -1,30 +1,30 @@
 import { Quaternion, Vector3, type Object3D } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import type { Load } from '../models'
+import type { wood } from '../wood'
 import { loadBiped } from '../../../studio/src/character'
 import { paintCast } from '../../../studio/src/paint'
 import { bindLimb } from '../../../studio/src/rig'
 import { recipes, type Instrument } from '../../cast/recipes'
 
-async function accessory(name: string) {
-  const { scene } = await new GLTFLoader().loadAsync(
-    import.meta.env.BASE_URL + 'models/cast/' + name + '.glb',
-  )
+async function accessory(load: Load, name: string) {
+  const { scene } = await load('cast/' + name)
   scene.name = name
   return scene
 }
 
-export async function loadPuppets() {
+export async function loadPuppets(load: Load, finish: ReturnType<typeof wood>) {
   return Promise.all(
     recipes.map(async ({ settings, turban, instrument }) => {
       const actor = await loadBiped({
+        load,
         fullWardrobe: settings.outfit === 'sari' || settings.outfit === 'kurta',
         propActions: settings.head === 'bartender-face',
       })
-      if (turban) actor.setCap(await accessory('turban'))
+      if (turban) actor.setCap(await accessory(load, 'turban'))
       actor.pose(0, 'rest', settings)
       const model = actor.model
       if (instrument) {
-        const prop = await accessory(instrument)
+        const prop = await accessory(load, instrument)
         paintCast(prop)
         if (instrument === 'khartal') {
           model.getObjectByName('gripL')!.add(prop)
@@ -35,6 +35,7 @@ export async function loadPuppets() {
           model.getObjectByName('torso')!.add(prop)
         }
       }
+      finish.puppet(model)
       return actor
     }),
   )

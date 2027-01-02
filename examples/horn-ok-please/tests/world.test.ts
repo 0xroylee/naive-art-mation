@@ -10,7 +10,7 @@ import {
   PerspectiveCamera,
   Vector3,
 } from 'three'
-import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { createWorld } from '../src/world'
 import { chase } from '../src/world/camera'
 import { type Cue, passenger, radius, ringRadius, sign } from '../src/world/markers'
@@ -76,20 +76,20 @@ for (const [width, height] of [
 
 test('swapping a tree keeps its baked paint and branch height on every bend', async () => {
   const bark = new DataTexture(new Uint8Array([92, 51, 12, 255]), 1, 1)
-  const load = spyOn(GLTFLoader.prototype, 'loadAsync').mockImplementation(async (path) => {
+  const load = async (path: string) => {
     const scene = new Group()
     const branch = new Group()
     branch.position.y = 2
-    const map = path.endsWith('/tree.glb') ? bark : new DataTexture()
+    const map = path === 'world/tree' ? bark : new DataTexture()
     const part = new Mesh(new BoxGeometry(), new MeshStandardMaterial({ map }))
     part.position.y = 1
     branch.add(part)
     scene.add(branch)
     return { scene } as GLTF
-  })
+  }
   const release = spyOn(bark, 'dispose')
   try {
-    const world = await createWorld()
+    const world = await createWorld(load)
     try {
       for (const beat of [0, 8, 24]) {
         world.update(390, 844, beat, [])
@@ -112,7 +112,6 @@ test('swapping a tree keeps its baked paint and branch height on every bend', as
     }
     expect(release).toHaveBeenCalledTimes(1)
   } finally {
-    load.mockRestore()
     release.mockRestore()
   }
 })

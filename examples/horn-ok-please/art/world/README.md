@@ -1,14 +1,14 @@
 # Replacing a world carving
 
-Run these commands in `examples/horn-ok-please`. Keep your original GLB outside the generated folders. Every `bun run assets`, `bun run check`, `bun run dev` and `bun run build` compiles the Sculta files again.
+The game generates all eight models in a browser worker from the Sculta files here. The normal build ships source and WebAssembly. No prebuilt GLBs are required.
 
-For a local preview, run `bun run assets`, replace the corresponding file in `public/models/world/`, then run `bun run vite`. For an export, run `bun run build` and replace the file in `dist/models/world/` **after** the build. Repeat after each rebuild. Reload the page to see the swap.
+To preview a baked replacement, put a self-contained file such as `tree.glb` beside `tree.sculta` in this directory. Restart the dev server or rebuild. Vite bundles that override in place of generating the tree at runtime. These local files are git-ignored. Remove them and rebuild to return to source generation. An older checkout may still have `public/models/`. Move that folder outside `public/` before sharing an export to keep unused files out of the download.
 
 ## File conventions
 
 Use a self-contained GLB with rigid triangle meshes in the default scene. **No node or material names are required.** Use metres, +Y up, +X to the player’s right and −Z along the road. Apply mirrored scales before export. Keep roadside models to a few meshes since each mesh gets its own row of instances.
 
-Embed the baked texture and its UVs, vertex colours (`COLOR_0`), or both. The loader keeps the materials of the entire painted file, including plain trim. The supplied Sculta sources use millimetres, export in metres and receive brushed tempera from `paintCast` at load time.
+Embed the baked texture and its UVs, vertex colours (`COLOR_0`), or both. The loader keeps the materials of the entire painted file, including plain trim. The supplied Sculta sources use millimetres, export in metres and receive brushed tempera from `paintCast` followed by Studio’s `carved-wood` geometry, grain and normal map at load time. The supplied coach reserves the `glass` material for its translucent panes. For a baked replacement, author transparency in the GLB.
 
 Each file below comes from the matching `.sculta` in this directory. Sizes are approximate unscaled bounds in metres, including underground and projecting parts.
 
@@ -23,4 +23,4 @@ Each file below comes from the matching `.sculta` in this directory. Sizes are a
 | `cow.glb` | 2.84 × 1.98 × 1.12 | Hooves at Y = 0. Head on +X, looking towards +Z. Game scale 0.71. |
 | `goat.glb` | 1.90 × 1.85 × 1.00 | Same stance as cow. Game scale 0.82. |
 
-The bus deck must be level at Y = 2.31 and clear from X = −1.4 to +1.4 and Z = 0.76 to 3.85. Keep the luggage in front of this space, the ladder behind it and the rails outside it. The cast uses those coordinates directly.
+The bus deck must be level at Y = 2.31 and clear from X = −1.4 to +1.4 and Z = 0.76 to 3.85. Keep the luggage in front of this space, the ladder behind it and the rails outside it. The cabin floor sits at Y = 0.88 with cushion tops at 0.99. Keep the rear bench and the three pairs of side seats aligned with [the seating plan](../../src/cast/seats.ts). Leave clear sightlines from the chase camera through both rear panes.

@@ -1,4 +1,5 @@
 import { Mesh, RingGeometry, WebGLRenderer } from 'three'
+import { gameParts } from './models'
 import { loadRiders } from './cast/riders'
 import { hud, type Phase } from './hud'
 import { listen } from './input'
@@ -20,11 +21,12 @@ const mode = query.get('naiveit')
 async function main() {
   const renderer = new WebGLRenderer({ antialias: true })
   root.prepend(renderer.domElement)
+  const parts = gameParts()
   const [world, cast, pack] = await Promise.all([
-    createWorld(),
-    loadRiders(query.has('ordinary')),
+    createWorld(parts.load),
+    loadRiders(parts.load, query.has('ordinary')),
     loadSong(mode ? 'default' : undefined),
-  ])
+  ]).finally(parts.dispose)
   const { scene, camera, bus } = world
   scene.add(cast.group)
   const { song } = pack
@@ -173,6 +175,6 @@ async function main() {
   })
 }
 main().catch((error) => {
-  root.textContent = 'The bus could not load. Check the song and reload with WebGL enabled.'
+  root.textContent = 'The bus could not load. Reload with WebGL and WebAssembly enabled.'
   throw error
 })

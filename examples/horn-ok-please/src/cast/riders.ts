@@ -4,7 +4,9 @@ import { disposePuppet } from '../../../../packages/puppet/src/dispose'
 import { recipes } from '../../cast/recipes'
 import { bindMoves, type Change, type Waiting } from './moves'
 import { loadPuppets } from './puppets'
-import { capacity, recipeIndex } from './seats'
+import type { Load } from '../models'
+import { wood } from '../wood'
+import { capacity, inCabin, recipeIndex } from './seats'
 
 export type { Change, Lane, Waiting } from './moves'
 
@@ -19,8 +21,9 @@ export interface CastFrame {
 }
 
 /** Add group beside the bus in the same coordinate frame as the road markers. */
-export async function loadRiders(ordinary = false) {
-  const actors = await loadPuppets()
+export async function loadRiders(load: Load, ordinary = false) {
+  const finish = wood()
+  const actors = await loadPuppets(load, finish)
   const group = new Group()
   group.name = 'riders'
   function clone(id: number) {
@@ -29,10 +32,14 @@ export async function loadRiders(ordinary = false) {
   }
   // One detached tree per recipe and pose. Only actors in the same pose
   // share a fitted surface. Airborne actors keep individual joint trees.
-  const templates = ordinary ? [] : actors.map((_, id) => ({ roof: clone(id), waiting: clone(id) }))
-  for (const { roof, waiting } of templates) {
+  const templates = ordinary
+    ? []
+    : actors.map((_, id) => ({ roof: clone(id), cabin: clone(id), waiting: clone(id) }))
+  for (const { roof, cabin, waiting } of templates) {
     roof.ride(0, 0)
     roof.cloth?.fit()
+    cabin.ride(1, 0)
+    cabin.cloth?.fit()
     waiting.wait({ lane: 'left', index: 0, position: { x: 0, y: 0, z: 0 } }, 0)
     waiting.cloth?.fit()
   }
@@ -51,10 +58,10 @@ export async function loadRiders(ordinary = false) {
     ? null
     : rigidBatch(
         group,
-        templates.flatMap((t) => [t.roof.model, t.waiting.model]),
+        templates.flatMap((t) => [t.roof.model, t.cabin.model, t.waiting.model]),
         capacity + 4,
       )
-  const counts = { roof: 0, waiting: 0, ordinary: 0 }
+  const counts = { roof: 0, cabin: 0, waiting: 0, ordinary: 0 }
   // Separate joint trees, shared painted surfaces. Reuse the high-water mark
   // even when a replay jumps backwards through a boarding or double fall.
   const pools = actors.map(() => ({ used: 0, bodies: [] as ReturnType<typeof clone>[] }))
@@ -76,15 +83,17 @@ export async function loadRiders(ordinary = false) {
     { ms, matra, riders, waiting = [], changes = [] }: CastFrame,
     inspect?: (model: Object3D) => void,
   ) {
-    counts.roof = counts.waiting = counts.ordinary = 0
+    counts.roof = counts.cabin = counts.waiting = counts.ordinary = 0
     batch?.begin()
     function show(
       index: number,
-      pose: 'roof' | 'waiting' | 'ordinary',
+      pose: 'roof' | 'cabin' | 'waiting' | 'ordinary',
       draw: (body: ReturnType<typeof clone>) => void,
     ) {
       const kind =
-        batch && pose !== 'ordinary' && counts.roof + counts.waiting < capacity + 4 ? pose : 'ordinary'
+        batch && pose !== 'ordinary' && counts.roof + counts.cabin + counts.waiting < capacity + 4
+          ? pose
+          : 'ordinary'
       const body = kind === 'ordinary' ? take(index) : templates[recipeIndex(index)][kind]
       draw(body)
       if (kind !== 'ordinary') batch!.add(body.model)
@@ -112,7 +121,7 @@ export async function loadRiders(ordinary = false) {
     for (let i = 0; i < Math.min(riders, capacity); i++) {
       const jump = boarding.get(i)
       const t = jump ? (ms - jump.ms) / jump.durationMs : 1
-      show(i, t < 1 ? 'ordinary' : 'roof', (body) => body.ride(i, matra, jump, t))
+      show(i, t < 1 ? 'ordinary' : inCabin(i) ? 'cabin' : 'roof', (body) => body.ride(i, matra, jump, t))
     }
     // Keep showing pickups past the cap. The HUD owns the overflow count.
     for (const [i, jump] of boarding) {
@@ -129,9 +138,11 @@ export async function loadRiders(ordinary = false) {
   function dispose() {
     group.removeFromParent()
     batch?.dispose()
+    finish.dispose()
     group.clear()
-    for (const { roof, waiting } of templates) {
+    for (const { roof, cabin, waiting } of templates) {
       roof.cloth?.dispose()
+      cabin.cloth?.dispose()
       waiting.cloth?.dispose()
     }
     for (const pool of pools) for (const body of pool.bodies) body.cloth?.dispose()

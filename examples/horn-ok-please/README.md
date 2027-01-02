@@ -21,13 +21,13 @@ Open the local address and press **Start the bus**. The eight dots mark the beat
 
 Within 50 ms is Perfect. Within 110 ms is Good. Either boards one rider. If taps consistently register 40 ms late, try `?offset=40`. For early taps use a negative value. A miss costs a rider, or two for a horn. You always reach the stop.
 
-The khartal joins at three riders and the dholak at eight. The radio opens at six and fourteen. The roof seats the first 24 and the counter keeps counting. Listen for the three repeats of the closing phrase, the tihai. The last horn lands on the first beat of the cycle.
+The khartal joins at three riders and the dholak at eight. The radio opens at six and fourteen. The second and fifth pickups take the rear window seats. Eight riders sit inside and 24 ride on the roof, including both musicians. Later pickups still count toward delivery. Listen for the three repeats of the closing phrase, the tihai. The last horn lands on the first beat of the cycle.
 
 ## Edit the route
 
 - [Default song](src/songs/default.ts) generates the original track, beat grid and chart. [Music guide](src/music/README.md) covers timing, the offline mix and the optional local pack.
-- [Rider recipes](cast/recipes.ts) choose Studio faces, hair, outfits and accessories. Each outfit gets separate fitted poses for standing and sitting. Leaps and falls use independent cloth. Add `?ordinary` to compare the same acting without crowd batching.
-- [World art](art/world/) and [cast props](art/cast/) compile to local GLBs with `bun run assets`. The road, painted hills, lane markings and timing signs come from [world](src/world/). Edit the sources because every build refreshes the generated models.
+- [Rider recipes](cast/recipes.ts) choose Studio faces, hair, outfits and accessories. Each outfit gets separate fits for standing, sitting on the cushioned benches and sitting on the roof. Leaps and falls use independent cloth. Add `?ordinary` to compare the same acting without crowd batching.
+- [World art](art/world/) and [cast props](art/cast/) share Studio’s `sourceParts` worker with the character recipes. On page load, Sculta WebAssembly compiles each requested source once in the browser. Three.js parses independent joint trees from the in-memory bytes and Studio applies the `carved-wood` sculpt to visible rigid parts. The moving hems keep their original vertices so the cloth can bend. The road, painted hills, lane markings and timing signs come from [world](src/world/). Edit the Sculta sources and reload to regenerate the models. Only the song is prepared by `bun run assets`. No server-side model generation or prebuilt GLBs are required.
 
 ### Keep local audio private
 

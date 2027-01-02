@@ -1,6 +1,7 @@
-import { type BufferGeometry, type Group, Mesh, MeshStandardMaterial, Texture } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
+import { type BufferGeometry, Group, Mesh, MeshStandardMaterial, Texture } from 'three'
+import type { Load } from '../models'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { wood } from '../wood'
 import { paintCast } from '../../../../packages/puppet/src/paint.js'
 
 export const deck = { y: 2.31, halfWidth: 1.4, front: 0.76, rear: 3.85 } as const
@@ -28,10 +29,10 @@ function hasPaint(scene: Group, textures: Set<Texture>) {
   return painted
 }
 
-// The carvings are rigid. Bake their paint into vertex colours and submit each
-// as one draw, keeping the shared grain, lighting and normals from paintCast.
-async function carving(loader: GLTFLoader, name: Name, textures: Set<Texture>) {
-  const { scene } = await loader.loadAsync(`models/world/${name}.glb`)
+// Keep repeated scenery to one draw per model. Only the coach needs a
+// separate transparent pass, after the riders and the cabin have drawn.
+async function carving(load: Load, name: Name, textures: Set<Texture>, finish: ReturnType<typeof wood>) {
+  const { scene } = await load(`world/${name}`)
   if (hasPaint(scene, textures)) {
     scene.name = name
     return scene
@@ -40,42 +41,52 @@ async function carving(loader: GLTFLoader, name: Name, textures: Set<Texture>) {
   scene.updateMatrixWorld()
   const parts: BufferGeometry[] = []
   const materials = new Set<MeshStandardMaterial>()
+  const glass: BufferGeometry[] = []
   scene.traverse((part) => {
     if (!(part instanceof Mesh)) return
     const material = part.material as MeshStandardMaterial
     materials.add(material)
-    const geometry = part.geometry as BufferGeometry
-    geometry.applyMatrix4(part.matrixWorld)
-    const colors = geometry.getAttribute('color')
-    const { r, g, b } = material.color
-    for (let i = 0; i < colors.count; i++) {
-      colors.setXYZ(i, colors.getX(i) * r, colors.getY(i) * g, colors.getZ(i) * b)
-    }
-    parts.push(geometry)
+    const pane = name === 'bus' && material.name === 'glass'
+    if (!pane) finish.sculpt(part)
+    const geometry = part.geometry.applyMatrix4(part.matrixWorld)
+    if (pane) glass.push(geometry)
+    else parts.push(geometry)
   })
-  // paintCast unwraps triangles to project the grain. Restore the index for
-  // repeated objects without welding across colour, UV or normal seams.
-  const combined = mergeGeometries(parts)
-  const geometry = ['bus', 'cow', 'goat'].includes(name) ? combined : mergeVertices(combined)
-  const [paint] = materials
-  paint.color.set(0xffffff)
-  for (const material of materials) if (material !== paint) material.dispose()
-  for (const part of parts) part.dispose()
-  const model = new Mesh(geometry, paint)
-  model.name = name
-  return model
+  const body = new Mesh(mergeGeometries(parts), finish.material)
+  body.name = name
+  for (const material of materials) material.dispose()
+  for (const geometry of parts) geometry.dispose()
+  if (!glass.length) return body
+
+  const coach = new Group()
+  coach.name = name
+  const windows = new Mesh(
+    mergeGeometries(glass),
+    new MeshStandardMaterial({
+      color: 0x86dafa,
+      transparent: true,
+      opacity: 0.17,
+      roughness: 0.14,
+      depthWrite: false,
+    }),
+  )
+  windows.name = 'windows'
+  for (const geometry of glass) geometry.dispose()
+  coach.add(body, windows)
+  return coach
 }
 
-export async function loadModels() {
-  const loader = new GLTFLoader()
+export async function loadModels(load: Load) {
   const textures = new Set<Texture>()
-  const carvings = await Promise.all(models.map((name) => carving(loader, name, textures)))
+  const finish = wood()
+  const carvings = await Promise.all(models.map((name) => carving(load, name, textures, finish)))
   function disposeTextures() {
     for (const texture of textures) {
       texture.dispose()
       if (typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap) texture.image.close()
     }
     textures.clear()
+    finish.dispose()
   }
   return {
     models: Object.fromEntries(carvings.map((model) => [model.name, model])) as Models,

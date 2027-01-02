@@ -1,3 +1,4 @@
+import { capacity } from './cast/seats'
 import { Matrix4, Mesh, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
 import type { Phase } from './hud'
 import { soundtrack } from './music/mix'
@@ -50,7 +51,7 @@ export function story(
   const beats = {
     start: 0,
     empty: chart[0].ms - 180,
-    full: chart[24].ms - 120,
+    full: chart[capacity].ms - 120,
     hit: chart[1].ms + 145,
     miss: chart[horn].ms + 335,
     horn: chart[horn].ms - 90,

@@ -6,7 +6,7 @@
     "project": "story"
   },
   "scripts": {
-    "assets": "bun art/build.ts && if test -f audio/build.ts; then bun audio/build.ts; fi",
+    "assets": "bun art/build.ts",
     "dev": "bun run assets && vite",
     "build": "bun run assets && tsc --noEmit && vite build",
     "check": "bun run assets && tsc --noEmit && if test -d tests; then bun test ./tests; fi"
