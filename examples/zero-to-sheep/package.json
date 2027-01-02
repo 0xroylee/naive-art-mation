@@ -1,0 +1,19 @@
+{
+  "name": "naiveit-zero-to-sheep",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "bgm": "bun audio/bgm.js",
+    "build": "vite build --base ./"
+  },
+  "dependencies": {
+    "@fontsource/darumadrop-one": "6.0.2",
+    "@fontsource/gochi-hand": "6.0.0",
+    "@naiveit/puppet": "https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.2/naiveit-puppet-0.1.2.tgz",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}
