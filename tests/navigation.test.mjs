@@ -39,7 +39,7 @@ function verifyRoutes(root, example) {
       prefix + ' must match one row',
     )
     const [, path, symbol] = entry.match(/^`([^#]+)#(\w+)`$/) ?? []
-    assert.ok(path && read(path).includes('function ' + symbol + '('), id + ' entry point')
+    assert.ok(path && new RegExp('function ' + symbol + '[(<]').test(read(path)), id + ' entry point')
     assert.ok(check, id + ' evidence')
     for (const [, file] of check.matchAll(/`(tests\/[^\x60]+)`/g)) read(file)
   }

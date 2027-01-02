@@ -129,9 +129,16 @@ function snapshot(mesh: InstancedMesh, world: Matrix4) {
 }
 
 /** Snapshot poses from detached, fixed rigid hierarchies in the parent's local space. */
-export function rigidBatch(parent: Object3D, templates: readonly Object3D[], capacity: number) {
+export function rigidBatch(
+  parent: Object3D,
+  templates: readonly Object3D[],
+  capacity: number,
+  { shadowActorLimit }: { shadowActorLimit?: number } = {},
+) {
   if (!Number.isSafeInteger(capacity) || capacity < 1)
     throw new RangeError('Expected positive actor capacity')
+  if (shadowActorLimit !== undefined && (!Number.isSafeInteger(shadowActorLimit) || shadowActorLimit < 0))
+    throw new RangeError('Expected a nonnegative shadow actor limit')
   const roots = new Set(templates)
   const draws = new Map<string, Draw>()
   const parts = new Map<Object3D, Draw>()
@@ -182,12 +189,14 @@ export function rigidBatch(parent: Object3D, templates: readonly Object3D[], cap
   if (!draws.size) return null
 
   const meshes: InstancedMesh[] = []
+  const castFlags: boolean[] | undefined = shadowActorLimit === undefined ? undefined : []
   const drawIndices = new Map<InstancedMesh, number>()
   for (const draw of draws.values()) {
     const { source } = draw
     const mesh = new InstancedMesh(source.geometry, source.material, capacity * draw.copies)
     mesh.instanceMatrix.setUsage(DynamicDrawUsage)
     mesh.castShadow = source.castShadow
+    castFlags?.push(mesh.castShadow)
     mesh.receiveShadow = source.receiveShadow
     mesh.layers.mask = source.layers.mask
     mesh.renderOrder = source.renderOrder
@@ -362,10 +371,15 @@ export function rigidBatch(parent: Object3D, templates: readonly Object3D[], cap
         },
       }
     },
-    end() {
+    /** Above shadowActorLimit, skip casting for this batch. Captures retain authored shadows. */
+    end(options?: { capture?: boolean }) {
       if (!open) throw new Error('Call begin before end')
       open = false
-      for (const mesh of meshes) {
+      // Count actors submitted this frame across all pose paths, not parts or capacity.
+      const skipShadows = shadowActorLimit !== undefined && actors > shadowActorLimit && !options?.capture
+      for (let i = 0; i < meshes.length; i++) {
+        const mesh = meshes[i]
+        if (castFlags) mesh.castShadow = castFlags[i] && !skipShadows
         mesh.visible = mesh.count > 0
         if (mesh.visible) {
           const matrices = mesh.instanceMatrix

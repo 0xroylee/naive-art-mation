@@ -27,6 +27,10 @@ Follow the named source and check. Reuse unchanged context. Skip dependencies, b
 
 Read [DESIGN.md](DESIGN.md) before changing how a page looks, and copy parts from the kit (`site/kit.html`).
 
+## Game performance
+
+After a game benchmark, document the trigger and regression check, trace the problem through the game, SDK and CLI, and fix shared causes at their source. Verify shared changes in a second consumer. Keep scene thresholds local. Use [live game measurements](docs/performance.md#measure-a-running-game) to separate startup, play, transitions and restart. Record backing resolution, shadow work and any quality trade-off.
+
 ## Checks
 
 Use the [local benchmark skill](.agents/skills/naiveit-benchmark/SKILL.md) for SDK comparisons, playback, memory and device evidence. Keep benchmarks off GitHub Actions.

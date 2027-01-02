@@ -10,6 +10,7 @@ export type Sample = Memory &
     calls: number
     maxCalls: number
     triangles: number
+    shadowTriangles: number
     poseMs: number
     ikMs: number
   }
@@ -79,6 +80,7 @@ export function summarize(
     meanCalls: sum((s) => s.calls) / stats.frames,
     maxCalls: Math.max(...samples.map((s) => s.maxCalls)),
     triangles: sum((s) => s.triangles) / stats.frames,
+    shadowTriangles: sum((s) => s.shadowTriangles) / stats.frames,
     heldPoses: sum((s) => s.heldPoses ?? 0),
     poseMs: sum((s) => s.poseMs) / stats.frames,
     ikMs: sum((s) => s.ikMs) / stats.frames,

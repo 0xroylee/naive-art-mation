@@ -283,3 +283,32 @@ test('film keeps both hits when mixing a take with local audio and rejects inval
   }
   assert.ok(!readdirSync(dir).some((name) => name.startsWith('.naiveit-film-')))
 })
+
+test('a game can decode its own scorecard without exposing missing build files', async (t) => {
+  const dir = temp(t)
+  mkdirSync(join(dir, 'dist'))
+  mkdirSync(join(dir, 'tests'))
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: { build: 'bun build.ts' } }))
+  writeFileSync(join(dir, 'build.ts'), "await Bun.write('dist/index.html', '<canvas></canvas>')")
+  writeFileSync(
+    join(dir, 'tests/playtest.ts'),
+    `
+    export default async function ({page}) {
+      await page.evaluate(async () => {
+        const canvas = document.querySelector('canvas')
+        const image = new Image()
+        image.src = URL.createObjectURL(await new Promise(resolve => canvas.toBlob(resolve)))
+        await image.decode()
+        URL.revokeObjectURL(image.src)
+        if (image.width !== canvas.width) throw Error('Invalid card')
+      })
+    }
+  `,
+  )
+  assert.equal(JSON.parse(run(dir, 'playtest')).runs.length, 2)
+  writeFileSync(
+    join(dir, 'build.ts'),
+    "await Bun.write('dist/index.html', '<img src=/missing.png><canvas></canvas>')",
+  )
+  assert.throws(() => run(dir, 'playtest'), /404 .*missing.png/)
+})

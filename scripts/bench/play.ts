@@ -39,6 +39,7 @@ export type Config = {
   cycles: number
   warmup: number
   ceilingMiB: number
+  shadows: boolean
   shared: number
   reuse: boolean
   lodFps: number
@@ -66,6 +67,7 @@ async function open(page: Page, build: Build, config: Config) {
     path,
     count: String(count),
     seed: String(seed),
+    shadows: config.shadows ? '1' : '0',
     shared: String(config.shared),
     lodFps: String(config.lodFps),
     lod: config.lod ? '1' : '0',
@@ -150,6 +152,8 @@ export async function trial(browser: Browser, build: Build, cfg: Config, log: st
       const frame = await read()
       const now = performance.now()
       ensure()
+      if (frame.width !== width || frame.height !== height)
+        throw Error('Canvas resolution changed during trial')
       if (frame.actors !== cfg.count) throw Error('Missing actor')
       const row = { ...frame, ...(await memory()), ms: now - previous }
       previous = now

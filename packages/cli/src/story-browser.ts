@@ -27,6 +27,8 @@ export async function routeDist(page: Page, projectDirectory = process.cwd()) {
   const dist = resolve(projectDirectory, 'dist')
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url())
+    // WebKit also intercepts browser-created object URLs such as scorecard PNGs.
+    if (url.protocol === 'blob:' && url.origin === origin) return route.continue()
     const file = resolve(dist, url.pathname === '/' ? 'index.html' : '.' + decodeURIComponent(url.pathname))
     if (
       url.origin !== origin ||

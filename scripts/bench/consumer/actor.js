@@ -1,7 +1,7 @@
 import * as sdk from '@naiveit/puppet'
 import { Matrix4, Mesh, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three'
 
-export function actor(model, assets) {
+export function actor(model, assets, shadows = false) {
   const stout = model === 'stout'
   const sizes = {
     headScale: stout ? 1.2 : 1,
@@ -16,6 +16,7 @@ export function actor(model, assets) {
   function part(parent, color, x, y, z, w, h, d) {
     if (!paints.has(color)) paints.set(color, new MeshStandardMaterial({ color, flatShading: true }))
     const mesh = new Mesh(ball, paints.get(color))
+    mesh.castShadow = mesh.receiveShadow = shadows
     mesh.position.set(x, y, z)
     mesh.scale.set(w, h, d)
     parent.add(mesh)
@@ -88,7 +89,7 @@ function solvers({ rig, root }) {
 
 export function cast(
   scene,
-  { mode, path, count, model, seed, shared = 0, reuse = false, lodFps = 0, lod = false },
+  { mode, path, count, model, seed, shadows = false, shared = 0, reuse = false, lodFps = 0, lod = false },
   aspect,
 ) {
   if (
@@ -109,7 +110,7 @@ export function cast(
     throw Error('Invalid animation LOD configuration')
   const cols = Math.min(count, Math.max(1, Math.round(Math.sqrt(count * aspect * 1.35))))
   const rows = Math.ceil(count / cols)
-  const template = actor(model)
+  const template = actor(model, undefined, shadows)
   const batch = path === 'batch' && Reflect.get(sdk, 'rigidBatch')?.(scene, [template.root], count)
   if (path === 'batch' && !batch) throw Error('Packed SDK does not support rigidBatch for this model')
   // Both paths use exactly the same authored motion groups. Only the candidate
@@ -120,7 +121,7 @@ export function cast(
   // Orthographic projection keeps the same screen coverage at either depth.
   const detail = lod ? batch.lod({ distance: 8, fps: lodFps }) : null
   const actors = Array.from({ length: count }, (_, i) => {
-    const puppet = batch || !i ? template : actor(model, template)
+    const puppet = batch || !i ? template : actor(model, template, shadows)
     if (!batch) scene.add(puppet.root)
     return {
       puppet,

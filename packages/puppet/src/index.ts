@@ -1,3 +1,5 @@
+export { budgetPixelRatio } from './render-budget.js'
+export { carveParts, type CarvingSurface, warmShaders, yieldForPaint } from './prepare.js'
 export { rigidBatch } from './batch.js'
 export { disposePuppet } from './dispose.js'
 export { effect, type EffectKind } from './effect.js'

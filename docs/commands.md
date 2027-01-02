@@ -64,6 +64,8 @@ Each command checks the exported joints and pivots against the saved puppet. Wit
 | `naiveit check` | Tests the project: joints, grip and reset. |
 | `naiveit character check <name>` | Runs the studio's checks on one puppet. |
 | `naiveit playtest` | Plays the game by itself in both browsers at phone sizes. |
+| `naiveit benchmark` | Measures live callback and Three.js render rates in the current build or at `--url`. See [game measurements](performance.md#measure-a-running-game) for selectors and options. |
+| `naiveit inspect` | Uses the same options and adds shadow counts, shader diagnostics and suggested checks. |
 | `naiveit critique` | Looks for parts cut off at the screen edge or hidden under buttons or your thumb. Add `--beat <id>` for one moment, or `--fail-on-findings` to fail when it finds one. |
 
 ## Share it

@@ -12,7 +12,11 @@ export class BrowserFailure extends Data.TaggedError('BrowserFailure')<{
 }
 
 // Keep the browser scoped even when page creation fails or a task is interrupted.
-export function withBrowser<A>(engine: BrowserType, task: (browser: Browser) => Promise<A>) {
+export function withBrowser<A>(
+  engine: BrowserType,
+  task: (browser: Browser) => Promise<A>,
+  options?: Parameters<BrowserType['launch']>[0],
+) {
   function step<T>(stage: BrowserFailure['stage'], run: () => Promise<T>) {
     return Effect.tryPromise({
       try: run,
@@ -20,7 +24,9 @@ export function withBrowser<A>(engine: BrowserType, task: (browser: Browser) => 
     })
   }
   return Effect.acquireUseRelease(
-    step('launch', () => engine.launch(engine === chromium ? { args: ['--enable-unsafe-swiftshader'] } : {})),
+    step('launch', () =>
+      engine.launch(options ?? (engine === chromium ? { args: ['--enable-unsafe-swiftshader'] } : {})),
+    ),
     (browser) => step('run', () => task(browser)),
     (browser) => step('close', () => browser.close()),
   )
