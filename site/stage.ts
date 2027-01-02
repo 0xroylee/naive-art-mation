@@ -14,6 +14,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { parts } from './look'
 import { createPlay } from './play'
 import { bindActing } from './acting'
 import { bindGestures } from './gestures'
@@ -24,14 +25,7 @@ import { paintCast } from '../examples/studio/src/paint'
 
 // loadBiped() carves only these parts for the theatre. The Studio's wardrobe
 // lists more, and posing with a part that is not loaded throws.
-const loaded = new Set([
-  'courier-face',
-  'attendant-face',
-  'side-part',
-  'swept-back',
-  'courier-coat',
-  'station-uniform',
-])
+const loaded = new Set(Object.values(parts).flatMap((slot) => Object.values(slot)))
 const carved = (options: Record<string, string>) =>
   Object.fromEntries(Object.entries(options).filter(([id]) => loaded.has(id)))
 

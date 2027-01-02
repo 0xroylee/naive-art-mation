@@ -2,6 +2,7 @@
 
 Use the existing performance preview in the character project. Inspect the selected actor before changing code.
 
+- For a terrier, try Rest, Walk, Sit, Beg and Sniff. Scrub Walk through 250 ms and 750 ms to check alternating paw contacts. Edit `terrierPose` in `src/quadruped-view.ts` for timing and use `src/quadruped.ts` for the rig.
 - Adjustable bipeds use `src/biped.ts`. Try rest, walk, bow, offer, toss, mishap or performance before adding motion. Ken uses `src/motion.ts`. Keep actions specific to the requested actor.
 - Start with a hold, lead with one pupil, brow or shoulder, then move the larger joint. Give the decisive pose time to read. Leave a physical consequence after a mishap.
 - Example for an embarrassed courier. His eyes drop to the parcel at 200 ms. One shoulder lifts at 350 ms. He squares the parcel at 650 ms. He freezes at 900 ms with one corner still tilted. Adapt timings to the requested gesture.

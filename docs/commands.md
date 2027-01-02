@@ -10,7 +10,7 @@ If the terminal can't find `naiveit`, see [Other ways to run naiveit](advanced.m
 
 | Command | What it does |
 | --- | --- |
-| `naiveit character create <name>` | Makes a new folder with an editable puppet and its studio. Add `--base clerk` or `--base attendant` to start from another body. The default is `courier`. |
+| `naiveit character create <name>` | Makes a new folder with an editable puppet and its studio. Add `--base clerk`, `--base attendant` or `--base terrier` to start from another body. The default is `courier`. |
 | `naiveit create <folder>` | Copies a whole starter game into a new, empty folder. The default is *The Handoff*. Add `--scene flair` for *The Flair Booth*, or `--2d` / `--3d` for *Chomp!*. See [Starter games](advanced.md#starter-games). |
 | `naiveit init` | Adds the AI helper skills to a folder you already have. |
 
@@ -49,7 +49,7 @@ Run the `character` commands inside the puppet's folder.
 
 | Command | What it does |
 | --- | --- |
-| `naiveit film` | Saves a 1080 × 1920 video. Add `--take <name>` to pick the performance, `--out <file.mp4>` to name the file, and `--audio <file>` to add sound. Needs [FFmpeg](https://ffmpeg.org/download.html). |
+| `naiveit film` | Saves a 1080 × 1920 video. Add `--take <name>` to pick the performance, `--out <file.mp4>` to name the file, and `--audio <file>` to add local audio. Film includes the story’s optional soundtrack and mixes both sources when present. Needs [FFmpeg](https://ffmpeg.org/download.html). |
 | `naiveit build` | Makes a `dist` folder you can put on any web host. |
 
 ## Work with files

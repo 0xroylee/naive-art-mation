@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { linkSync, lstatSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
+import { linkSync, lstatSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import type { Page } from 'playwright'
@@ -34,6 +34,43 @@ async function* capture(page: Page, take: string, count: number) {
   }
 }
 
+async function captureSoundtrack(page: Page, take: string, directory: string) {
+  const prefix = 'data:audio/wav;base64,'
+  const limit = 64 * 1024 * 1024
+  const invalid = `Take ${take} soundtrack must be a base64 WAV data URL (RIFF/WAVE, at most 64 MB).`
+  const encoded = await page.evaluate(
+    async ({ id, prefix: header, maxLength, invalid: message }) => {
+      const story = (window as unknown as { naiveitStory: Story }).naiveitStory
+      if (story.soundtrack === undefined) return ''
+      const url = await story.soundtrack(id)
+      if (url === '') return ''
+      if (
+        typeof url !== 'string' ||
+        !url.startsWith(header) ||
+        url.length <= header.length ||
+        url.length > maxLength
+      ) {
+        throw Error(message)
+      }
+      return url.slice(header.length)
+    },
+    { id: take, prefix, maxLength: prefix.length + 4 * Math.ceil(limit / 3), invalid },
+  )
+  if (!encoded) return
+  const wav = Buffer.from(encoded, 'base64')
+  if (
+    wav.length > limit ||
+    wav.toString('latin1', 0, 4) !== 'RIFF' ||
+    wav.toString('latin1', 8, 12) !== 'WAVE' ||
+    wav.toString('base64') !== encoded
+  ) {
+    throw Error(invalid)
+  }
+  const path = join(directory, 'soundtrack.wav')
+  writeFileSync(path, wav)
+  return path
+}
+
 async function encode(
   ffmpeg: string,
   path: string,
@@ -41,6 +78,7 @@ async function encode(
   take: string,
   frames: number,
   audio?: string,
+  soundtrack?: string,
 ) {
   const args = [
     '-nostdin',
@@ -58,8 +96,23 @@ async function encode(
     'pipe:0',
   ]
   if (audio) args.push('-protocol_whitelist', 'file', '-i', audio)
+  if (soundtrack) args.push('-protocol_whitelist', 'file', '-f', 'wav', '-i', soundtrack)
   args.push('-map', '0:v:0', '-c:v', 'libx264', '-preset', 'fast', '-pix_fmt', 'yuv420p')
-  if (audio) args.push('-map', '1:a:0', '-c:a', 'aac', '-af', 'apad', '-t', (frames / fps).toFixed(6))
+  if (audio || soundtrack) {
+    if (audio && soundtrack) {
+      args.push(
+        '-filter_complex',
+        '[1:a:0][2:a:0]amix=inputs=2:normalize=0,apad[mix]',
+        '-map',
+        '[mix]',
+        '-c:a',
+        'aac',
+      )
+    } else {
+      args.push('-map', '1:a:0', '-c:a', 'aac', '-af', 'apad')
+    }
+    args.push('-t', (frames / fps).toFixed(6))
+  }
   args.push('-movflags', '+faststart', path)
 
   const encoder = spawn(ffmpeg, args, { stdio: ['pipe', 'ignore', 'pipe'] })
@@ -129,9 +182,11 @@ export async function film(options: { take?: string; out?: string; audio?: strin
     checkOutput(path)
     mkdirSync(dirname(path), { recursive: true })
     const temporary = mkdtempSync(join(dirname(path), '.naiveit-film-'))
+    let soundtrack: string | undefined
     try {
+      soundtrack = await captureSoundtrack(page, take.id, temporary)
       const encoded = join(temporary, 'film.mp4')
-      await encode(ffmpeg, encoded, page, take.id, frames, audio)
+      await encode(ffmpeg, encoded, page, take.id, frames, audio, soundtrack)
       await assertHealthy()
       try {
         linkSync(encoded, path)
@@ -152,6 +207,7 @@ export async function film(options: { take?: string; out?: string; audio?: strin
       frames,
       durationMs: (frames * 1000) / fps,
       audio,
+      ...(soundtrack && { soundtrack: true }),
     }
   })
 }

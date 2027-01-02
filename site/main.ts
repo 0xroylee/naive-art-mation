@@ -2,10 +2,11 @@ import shake from '../examples/flair/src/shake.ts?raw'
 import hop from '../examples/meadow/src/hop.js?raw'
 import { bindCommentary } from './commentary'
 import { bindLight } from './light'
+import { decodeLook } from './look'
 import { mountScenery } from './scenery'
 import { bindScript } from './script'
 import { bindVerbs } from './verbs'
-import { bindWardrobe } from './wardrobe'
+import { bindWardrobe, shareLabel } from './wardrobe'
 const canvas = document.querySelector('canvas')!
 const cast = document.querySelector<HTMLElement>('#cast')!
 const controls = document.querySelector('fieldset')!
@@ -13,7 +14,7 @@ const announcement = document.querySelector<HTMLElement>('[role="status"]')!
 
 const tools = document.querySelector<HTMLElement>('#play-tools')!
 const scenery = mountScenery(document.querySelector<HTMLElement>('.scenery')!)
-bindScript(canvas, controls, copy)
+bindScript(canvas, controls, copySource)
 const choose = bindVerbs()
 const sky = bindLight({
   scenery,
@@ -42,7 +43,12 @@ import('./stage')
     cast.hidden = true
     controls.disabled = false
     sky.connect(stage.light)
-    bindWardrobe(document.getElementById('wardrobe')!, stage)
+    const look = decodeLook(new URL(location.href).searchParams.get('look'))
+    if (look) {
+      stage.dress(0, look[0])
+      stage.dress(1, look[1])
+    }
+    bindWardrobe(document.getElementById('wardrobe')!, stage, share)
     bindCommentary(canvas, controls)
     tools.hidden = false
     void import('./record')
@@ -93,17 +99,22 @@ for (const button of promptButtons) {
 }
 
 const timers = new Map<HTMLElement, number>()
-async function copy(source: HTMLElement, label: HTMLElement, initialText: string) {
-  const text = source.textContent!.trim()
+async function copy(
+  text: string,
+  label: HTMLElement,
+  initialText: string,
+  fallback: () => string,
+  success = 'Copied to clipboard',
+) {
   try {
     await navigator.clipboard.writeText(text)
   } catch {
-    const selection = window.getSelection()
-    selection?.selectAllChildren(source)
-    announcement.textContent = 'Copy unavailable. Copy the selected text manually.'
+    window.clearTimeout(timers.get(label))
+    label.textContent = initialText
+    announcement.textContent = fallback()
     return
   }
-  announcement.textContent = 'Copied to clipboard'
+  announcement.textContent = success
   window.clearTimeout(timers.get(label))
   label.textContent = 'Copied!'
   timers.set(
@@ -114,8 +125,32 @@ async function copy(source: HTMLElement, label: HTMLElement, initialText: string
   )
 }
 
+function copySource(source: HTMLElement, label: HTMLElement, initialText: string) {
+  return copy(source.textContent!.trim(), label, initialText, () => {
+    window.getSelection()?.selectAllChildren(source)
+    return 'Copy unavailable. Copy the selected text manually.'
+  })
+}
+
+function share(url: URL, label: HTMLElement) {
+  void copy(
+    url.href,
+    label,
+    shareLabel,
+    () => {
+      history.replaceState(history.state, '', url)
+      return 'Copy unavailable. The link is in the address bar.'
+    },
+    'Link copied',
+  )
+}
+
 copyButton.addEventListener('click', () => {
-  void copy(document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!, copyLabel, 'Copy prompt')
+  void copySource(
+    document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!,
+    copyLabel,
+    'Copy prompt',
+  )
 })
 
 // Each film keeps its own prompt, source and playback state.
@@ -133,7 +168,7 @@ for (const [id, source] of [
     const button = example.querySelector<HTMLButtonElement>(selector)!
     const label = button.querySelector('span')!
     const original = label.textContent!
-    button.addEventListener('click', () => void copy(target, label, original))
+    button.addEventListener('click', () => void copySource(target, label, original))
   }
   const film = example.querySelector('video')!
   let resume = true

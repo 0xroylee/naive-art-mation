@@ -1,4 +1,5 @@
 import './record.css'
+import { recordFoley } from './sound'
 
 const seconds = 12
 const fps = 24
@@ -253,16 +254,18 @@ export function bindRecording(
     host.hidden = true
     return
   }
-  const mimeType = ['video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find(
+  const aac = 'video/mp4;codecs=avc1.42E01F,mp4a.40.2'
+  const supportsAAC = MediaRecorder.isTypeSupported(aac)
+  const fallback = ['video/mp4;codecs=avc1.42E01F', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find(
     (type) => MediaRecorder.isTypeSupported(type),
   )
-  if (!mimeType) {
+  if (!fallback && !supportsAAC) {
     host.hidden = true
     return
   }
   const button = document.createElement('button')
   button.type = 'button'
-  button.title = 'Record up to 12 seconds of silent puppet theatre'
+  button.title = 'Record up to 12 seconds of puppet theatre, with sound'
   button.textContent = 'Record a clip'
   const notice = document.createElement('span')
   notice.setAttribute('role', 'status')
@@ -275,6 +278,7 @@ export function bindRecording(
     if (starting) return
     starting = true
     notice.hidden = true
+    let sound = recordFoley(canvas, supportsAAC)
     const backdrop = await painting().catch(() => undefined)
     starting = false
     const output = document.createElement('canvas')
@@ -292,6 +296,7 @@ export function bindRecording(
       events.abort()
       window.clearInterval(frame)
       window.clearTimeout(timeout)
+      sound?.stop()
       stream?.getTracks().forEach((track) => track.stop())
       button.textContent = 'Record a clip'
       button.disabled = false
@@ -308,6 +313,15 @@ export function bindRecording(
       if (!backdrop?.naturalWidth) throw Error('Stage image is not ready')
       draw = compose(output, backdrop, painting, canvas, castBounds)
       stream = output.captureStream(fps)
+      if (sound) {
+        try {
+          stream.addTrack(sound.track)
+        } catch {
+          sound.stop()
+          sound = undefined
+        }
+      }
+      const mimeType = sound && supportsAAC ? aac : fallback
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 4_000_000 })
       const chunks: Blob[] = []
       recorder.addEventListener('dataavailable', (event) => {

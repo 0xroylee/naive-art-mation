@@ -12,6 +12,7 @@ export type Story = {
     targets: (Rect & { id: string })[]
     masks: (Rect & { id: string; kind: 'ui' | 'thumb' })[]
   }
+  soundtrack?(take: string): string | Promise<string>
   render(take: string, timeMs: number): string | Promise<string>
 }
 

@@ -60,6 +60,25 @@ const reaction = performanceOf(actor, {
 
 Call `reaction.play(ms)` for live playback or `reaction.sample(ms)` for a silent seek or capture. The optional host function `playClink` runs once when live time crosses the cue, even if frames skip over it. Call `reaction.reset()` before replay. Release both controllers with `reaction.dispose()` and `lights.dispose()`. No audio files, timers or renderer setup are required.
 
+### Add Foley to a reaction and a film
+
+Use the same cue for live playback and for the story’s `soundtrack(take)` hook. Create or resume the audio context from a user gesture.
+
+```js
+import { foleyPlayer, soundtrackUrl } from '@naiveit/puppet'
+
+const player = foleyPlayer(context)
+const cue = { atMs: 830, kind: 'clink', gain: 0.7 }
+const playClink = () => player.play(cue.kind, cue.gain)
+const soundtrack = (take) => take === 'catch' ? soundtrackUrl([cue], 2000) : ''
+```
+
+Pass `playClink` as the `sound` callback above. The player skips hits while the context is suspended. Call `player.dispose()` when the scene closes. The film hook returns a WAV data URL for the full take or an empty string for silence.
+
+Choose `clack`, `thud`, `clink`, `spill` or `whoosh`. `renderFoley(kind)` returns repeatable mono samples at 48 kHz. `mixFoley(cues, durationMs)` skips cues outside the take and trims tails at its end. Gain defaults to 1 and must be finite and between 0 and 1 inclusive. `encodeWav(samples)` writes 16-bit PCM bytes.
+
+### Sample individual helpers
+
 You can also import each helper separately. Bind once, then call `.sample(ageMs)` with elapsed time since the event. Negative ages hide effects and restore the pose. Each controller has `.dispose()`.
 
 | Helper | Choices |
@@ -215,3 +234,17 @@ A newer request supersedes a pending one with AbortError. After a timeout or com
 ## Repository maintenance
 
 Run `bun packages/puppet/sync.ts` from the root after changing canonical SDK sources. It overwrites the mapped example files, so inspect local edits first. Run `bun test ./tests/rig-copies.test.mjs` to check parity. Run `bun run test:packages` to test packed installations outside the checkout.
+
+## Pose a terrier
+
+Bind a fresh model from `dog.glb` once. Head size, body length and leg length default to 1 and clamp to 0.8–1.2. Walk and wag count cycles. Sample the pose again at any time to scrub.
+
+```ts
+import { bindQuadruped, limbIK } from '@naiveit/puppet'
+
+const dog = bindQuadruped(model, { head: 1.05, legs: 0.95 })
+dog.pose({ sniff: 0, walk: 0.25, sit: 0, beg: 0, wag: 0.5, tilt: 0 })
+const foreleg = limbIK(dog.skeleton, 'frontL')
+```
+
+`quadrupedModules()` describes the torso, head, tail, iris controls, mouth socket and four chains (`frontL`, `frontR`, `hindL`, `hindR`). Attach a prop to `dog.mouth` to follow the muzzle.

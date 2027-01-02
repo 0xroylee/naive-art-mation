@@ -197,3 +197,89 @@ test('existing standalone story projects still build and expose critique beats',
   assert.equal(JSON.parse(run(dir, 'critique')).checkedBeats, 2)
   assert.equal(readFileSync(join(dir, 'package.json'), 'utf8'), manifest)
 })
+
+test('film keeps both hits when mixing a take with local audio and rejects invalid soundtracks', {
+  timeout: 180000,
+}, async (t) => {
+  const { encodeWav, mixFoley, soundtrackUrl } = await import('../packages/puppet/src/foley.ts')
+  const dir = temp(t)
+  mkdirSync(join(dir, 'dist'))
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ scripts: { build: 'cp index.html dist/' } }))
+  const audio = join(dir, 'second.wav')
+  writeFileSync(audio, encodeWav(mixFoley([{ kind: 'clack', atMs: 230 }], 320)))
+  const url = soundtrackUrl([{ kind: 'clack', atMs: 30 }], 150)
+  writeFileSync(
+    join(dir, 'index.html'),
+    `<script>
+    const canvas = document.createElement('canvas')
+    canvas.width = 1080
+    canvas.height = 1920
+    const png = canvas.toDataURL()
+    window.naiveitStory = {
+      takes: ['silent','hit','bad','huge'].map(id => ({id, durationMs:400})),
+      render: () => png,
+      async soundtrack(id) {
+        if (id === 'bad') return 'data:audio/wav;base64,' + btoa('RIFF0000FAKE')
+        if (id === 'huge') return 'data:audio/wav;base64,' + 'A'.repeat(90000000)
+        return id === 'hit' ? '${url}' : ''
+      }
+    }
+  </script>`,
+  )
+  for (const take of ['silent', 'hit']) {
+    for (const addFile of [false, true]) {
+      const path = join(dir, `${take}-${addFile}.mp4`)
+      const result = JSON.parse(
+        run(dir, 'film', '--take', take, '--out', path, ...(addFile ? ['--audio', audio] : [])),
+      )
+      assert.equal(result.soundtrack, take === 'hit' ? true : undefined)
+      assert.equal(result.audio, addFile ? audio : undefined)
+      const probe = spawnSync('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', path], {
+        encoding: 'utf8',
+      })
+      assert.equal(probe.status, 0, probe.stderr)
+      const streams = JSON.parse(probe.stdout).streams
+      const audible = take === 'hit' || addFile
+      assert.deepEqual(
+        streams.map((s) => s.codec_name),
+        audible ? ['h264', 'aac'] : ['h264'],
+      )
+      if (!audible) continue
+      assert.ok(Math.abs(streams[0].duration - streams[1].duration) <= 1 / 30)
+      const pcm = spawnSync('ffmpeg', [
+        '-v',
+        'error',
+        '-i',
+        path,
+        '-map',
+        '0:a',
+        '-f',
+        's16le',
+        '-ac',
+        '1',
+        '-ar',
+        '48000',
+        '-',
+      ])
+      assert.equal(pcm.status, 0, pcm.stderr.toString())
+      const hit = (ms) => {
+        for (let i = ms * 96; i < (ms + 60) * 96; i += 2)
+          if (Math.abs(pcm.stdout.readInt16LE(i)) > 4000) return true
+        return false
+      }
+      assert.equal(hit(30), take === 'hit')
+      assert.equal(hit(230), addFile)
+    }
+  }
+  for (const take of ['bad', 'huge']) {
+    const path = join(dir, take + '.mp4')
+    const failure = spawnSync(process.execPath, [bin, 'film', '--take', take, '--out', path], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    assert.equal(failure.status, 1)
+    assert.match(failure.stderr, new RegExp('Take ' + take + ' soundtrack.*WAV'))
+    assert.ok(!existsSync(path))
+  }
+  assert.ok(!readdirSync(dir).some((name) => name.startsWith('.naiveit-film-')))
+})

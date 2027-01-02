@@ -60,7 +60,7 @@ test('invalid character creation inputs leave existing files untouched', (t) => 
   assert.throws(() => run(cwd, 'character', 'create', '../escape', '--no-install'), /Character IDs/)
   assert.throws(
     () => run(cwd, 'character', 'create', 'unknown', '--base', 'constructor', '--no-install'),
-    /Unknown character base/,
+    /Unknown character base.*courier, clerk, attendant, terrier/,
   )
   assert.equal(readFileSync(file, 'utf8'), 'keep me')
   assert.ok(!existsSync(join(cwd, 'unknown')))
@@ -98,4 +98,31 @@ test('attendant is copy-owned with compatible wardrobe slots and an MIT notice',
   for (const key of ['head', 'hair', 'outfit']) delete recipe[key]
   writeFileSync(join(created.directory, created.recipe), JSON.stringify(recipe))
   assert.deepEqual(inspect().recipe, recipe)
+})
+
+test('a terrier keeps its four-legged recipe and rejects unsupported proportions and comparison', (t) => {
+  const cwd = temp(t)
+  const { directory, recipe } = JSON.parse(
+    run(cwd, 'character', 'create', 'rex', '--base', 'terrier', '--no-install'),
+  )
+  const path = join(directory, recipe)
+  const dog = json(path)
+  assert.equal(dog.defaultActor, 'quadruped')
+  assert.deepEqual(JSON.parse(run(directory, 'character', 'inspect', 'rex')).recipe, dog)
+  assert.throws(() => run(directory, 'character', 'compare', 'rex'), /reference lineup shows people/)
+  writeFileSync(path, JSON.stringify({ ...dog, bodyScale: 1.3 }))
+  assert.throws(() => run(directory, 'character', 'check', 'rex'), /bodyScale must be between 0.8 and 1.2/)
+})
+
+test('character inspect rejects ground instead of silently ignoring it for a terrier', (t) => {
+  const cwd = temp(t)
+  const { directory, recipe } = JSON.parse(
+    run(cwd, 'character', 'create', 'rex', '--base', 'terrier', '--no-install'),
+  )
+  const path = join(directory, recipe)
+  writeFileSync(path, JSON.stringify({ ...json(path), ground: 'meadow' }))
+  assert.throws(
+    () => run(directory, 'character', 'inspect', 'rex'),
+    /A terrier stands on the boards\. Remove ground from the recipe\./,
+  )
 })

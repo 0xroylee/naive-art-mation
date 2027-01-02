@@ -19,8 +19,7 @@ type Ground = 'boards' | 'meadow'
 type Recipe = typeof library.presets.courier & { finish?: PaintFinish; impact?: boolean; ground?: Ground }
 export function readRecipe(actor: string | null): Recipe {
   if (actor === 'attendant') return library.presets.attendant
-  const local: Omit<Recipe, Slot | 'finish' | 'ground'> &
-    Partial<Pick<Recipe, Slot>> & { finish?: string; ground?: string } = recipe
+  const local: Partial<Omit<Recipe, 'finish' | 'ground'>> & { finish?: string; ground?: string } = recipe
   const { finish = 'classic', ground = 'boards' } = local
   if (!isPaintFinish(finish)) throw Error('Unknown paint finish: ' + finish)
   if (ground !== 'boards' && ground !== 'meadow') throw Error('Unknown ground: ' + ground)

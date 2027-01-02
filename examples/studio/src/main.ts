@@ -1,3 +1,5 @@
+import localRecipe from './recipe.json'
+import { isQuadruped } from './dimensions'
 import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadBiped, extras, readRecipe, sizes, slots, wardrobe, type Action } from './character'
@@ -13,7 +15,6 @@ const actorName = (id: string) => id[0].toUpperCase() + id.slice(1)
 const canvas = document.querySelector('canvas')!
 const query = new URLSearchParams(location.search)
 const selectedActor = query.get('actor')
-const recipe = readRecipe(selectedActor)
 const tools = query.has('naiveit')
 const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
@@ -28,6 +29,15 @@ function trick() {
 }
 
 async function mount() {
+  if (isQuadruped(localRecipe)) {
+    if (query.has('sheet')) {
+      const { terrierSheet } = await import('./sheet')
+      return terrierSheet(localRecipe)
+    }
+    const { openQuadruped } = await import('./quadruped-view')
+    return openQuadruped(canvas, localRecipe)
+  }
+  const recipe = readRecipe(selectedActor)
   if (query.has('workshop')) {
     const { openWorkshop } = await import('./workshop-view')
     return openWorkshop(canvas)

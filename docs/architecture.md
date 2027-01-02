@@ -35,7 +35,7 @@ Stories own their story code. Built pages expose `window.naiveitStory` after ass
 
 `beats` lists named poses. `inspect(beat)` draws one pose and returns tagged target rectangles and UI or thumb rectangles in viewport CSS pixels. `naiveit critique` checks clipping and rectangle overlap on both phone profiles. It writes geometry and findings to JSON and marks the affected frames. Use `--fail-on-findings` when framing checks should fail a build. Check objects occluding each other and silhouette contrast in the rendered frame.
 
-`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `naiveit film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. An explicitly supplied local audio file can be muxed into the result. Both hooks share scene sampling with the playable examples.
+`takes` lists replay IDs and durations in milliseconds. `render(take, timeMs)` renders that instant and returns a clean 1080 × 1920 PNG data URL. `naiveit film` samples at 30 fps and streams the frames to FFmpeg for H.264 MP4. The optional `soundtrack(take)` hook returns a whole-take `data:audio/wav;base64,` URL (up to 64 MB decoded) or an empty string for silence, and the CLI mixes any supplied local audio with the story’s sound into one AAC stream. Both hooks share scene sampling with the playable examples.
 
 ## Character variations
 
