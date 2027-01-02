@@ -31,6 +31,10 @@ naiveit --help
 
 You can also invoke `/path/to/naiveit/bin/naiveit` directly without changing `PATH`. To use the skills in another workspace, run `naiveit init` there and restart the agent. This installs skill files under `.agents/skills/` and `.claude/skills/`. It leaves a differing existing skill intact.
 
+## Tunak tunak bus
+
+[Play Tunak tunak bus](https://tunak-tunak-bus.pages.dev/) or [run the example locally](horn-ok-please/README.md). Pick up riders on the beat, hold linked arrows and honk for animals. Every pickup speeds up the band. An empty roof ends the ride.
+
 ## Replace the rabbit
 
 In **chomp**, inspect the [fox](buddy.svg), import it, then restart the preview.
