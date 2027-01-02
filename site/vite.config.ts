@@ -14,6 +14,7 @@ export default defineConfig({
         '../examples/meadow/src',
         '../examples/studio/src',
         '../examples/studio/art',
+        '../packages/puppet/src',
       ],
     },
   },

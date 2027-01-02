@@ -38,7 +38,7 @@ Try the logo, the headline and the Make a puppet button as landing spots. A loos
 
 Drag the sun across the sky, or focus it and use the arrow keys. Drag it below the grass for the moon.
 
-Record a clip captures up to 12 seconds of silent 1080 by 720 video locally. Choose Stop to preview early. The browser chooses MP4 or WebM. Save the file or use Share where the browser offers file sharing. Recording needs WebGL, canvas capture and MediaRecorder. The clip includes the rendered cast, the painting with its house-rule sign where the page shows one and, when a puppet leaves it, the logo, name, headline and button.
+Record a clip captures up to 12 seconds of 1080 by 720 video locally. Pickups, tosses, catches and impacts add wooden sound effects to the recording. The stage stays silent. Choose Stop to preview early and unmute the preview to hear the clip. Browsers that cannot add audio still record video. The browser chooses MP4 or WebM. Save the file or use Share where the browser offers file sharing. Recording needs WebGL, canvas capture and MediaRecorder. The clip includes the rendered cast, the painting with its house-rule sign where the page shows one and, when a puppet leaves it, the logo, name, headline and button.
 
 Without WebGL the painting shows a still of the cast, and only Make is offered.
 

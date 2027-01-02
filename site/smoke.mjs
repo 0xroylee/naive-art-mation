@@ -192,6 +192,7 @@ try {
         const record = page.locator('#record button')
         await record.waitFor({ timeout: 4000 })
         await record.evaluate((button) => button.click())
+        await page.locator('#record button[data-active]').waitFor()
         await page.mouse.move(x, y)
         await page.mouse.down()
         await page.mouse.move(x, y - box.height * 0.54, { steps: 4 })
@@ -205,6 +206,14 @@ try {
         assert((await code()).startsWith('function release'))
         await page.waitForFunction(() => document.querySelectorAll('.puppet')[1].dataset.state !== 'held')
         await page.waitForTimeout(500)
+        if (engine === chromium) {
+          await ready()
+          await toss()
+          await apex()
+          await boss.press('Enter')
+          assert.equal(await catches(), '001')
+          await page.waitForTimeout(300)
+        }
         await record.click()
         const video = page.locator('dialog video')
         await video.waitFor()
@@ -212,6 +221,14 @@ try {
           timeout: 6000,
         })
         assert.deepEqual(await video.evaluate((v) => [v.videoWidth, v.videoHeight]), [1080, 720])
+        if (engine === chromium) {
+          assert(await video.evaluate((v) => v.muted && v.controls))
+          await page.waitForFunction(
+            () => document.querySelector('dialog video').webkitAudioDecodedByteCount > 0,
+            null,
+            { timeout: 6000 },
+          )
+        }
         await page.keyboard.press('Escape')
         await reset()
         assert.equal((await pose()) === rest, true)
@@ -344,6 +361,25 @@ try {
         )
         assert.deepEqual(errors, [])
         await page.setViewportSize({ width, height: width > 500 ? 850 : 640 })
+      }
+      if (engine === chromium) {
+        await page.addInitScript(() => Reflect.deleteProperty(window, 'AudioContext'))
+        await page.goto(base)
+        assert(await page.evaluate(() => !window.AudioContext))
+        await page.locator('#record button').click()
+        const stop = page.locator('#record button[data-active]')
+        await stop.waitFor()
+        await page.waitForTimeout(750)
+        await stop.click()
+        await page.waitForFunction(() => document.querySelector('dialog video')?.readyState >= 2)
+        const tracks = await page.locator('dialog video').evaluate((video) =>
+          video
+            .captureStream()
+            .getTracks()
+            .map((track) => track.kind),
+        )
+        assert.deepEqual(tracks, ['video'])
+        await page.keyboard.press('Escape')
       }
       await page.route('**/models/ken.glb', (route) => route.abort())
       await page.goto(base)

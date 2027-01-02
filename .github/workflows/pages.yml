@@ -13,6 +13,7 @@ on:
       - "DESIGN.md"
       - "examples/studio/src/**"
       - "examples/studio/art/**"
+      - "packages/puppet/src/foley.ts"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
