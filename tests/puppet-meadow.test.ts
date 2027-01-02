@@ -39,3 +39,22 @@ test('a meadow is lit and coloured like its ground, ends without a wall and rebu
   again.dispose()
   assert.equal(scene.children.length, 0)
 })
+
+test('a dense meadow keeps both faces of the grass past the 16-bit index limit', () => {
+  const field = meadow(new Group(), { tufts: 8000 })
+  const { geometry } = field.group.children[1] as Mesh
+  const vertices = geometry.attributes.position.count
+  assert(vertices > 65535)
+  const indices = geometry.index!.array
+  const seen = new Uint8Array(vertices)
+  for (let i = 0; i < indices.length / 2; i += 3) {
+    const [a, b, c] = [indices[i], indices[i + 1], indices[i + 2]]
+    assert(a !== b && a !== c && b !== c)
+    assert(a < vertices && b < vertices && c < vertices)
+    seen[a] = seen[b] = seen[c] = 1
+    const end = indices.length - 1 - i
+    assert(a === indices[end] && b === indices[end - 1] && c === indices[end - 2])
+  }
+  assert(seen.every(Boolean), 'late blades and flowers must be connected to the field')
+  field.dispose()
+})

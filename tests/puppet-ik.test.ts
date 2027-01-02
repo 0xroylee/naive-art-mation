@@ -113,3 +113,30 @@ test('spring tips lag a moving root, settle without stretch and reset on telepor
   spring.update(1 / 60)
   expect(world(joints[4]).x).toBeCloseTo(5)
 })
+
+test('a reparented chain uses the new host transform and keeps previous blended results intact', () => {
+  const joints = limb()
+  const root = joints[0]
+  const tip = joints[4]
+  const first = new Group()
+  first.add(root)
+  const chain = chainIK(joints)
+  const target = new Vector3(1, -3, 0)
+  const partial = chain.solve(target, 0.5)
+  expect(partial.reachable).toBe(true)
+  expect(partial.error).toBeGreaterThan(0)
+  expect(partial.error).toBeCloseTo(world(tip).distanceTo(target), 10)
+  const saved = { ...partial }
+
+  const next = new Group()
+  next.position.set(9, 3, 4)
+  next.rotation.y = 0.7
+  next.scale.setScalar(1.5)
+  next.add(root)
+  target.set(10, -2, 4)
+  const result = chain.solve(target)
+  expect(result.reachable).toBe(true)
+  expect(result.distance).toBeCloseTo(next.position.distanceTo(target), 10)
+  expect(world(tip).distanceTo(target)).toBeLessThan(1e-5)
+  expect(partial).toEqual(saved)
+})

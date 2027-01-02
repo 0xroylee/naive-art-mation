@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { meadow } from '@naiveit/puppet'
+import { meadow } from '../../../packages/puppet/src/index.ts'
 import { centre, fieldRadius, ground, radius, scenery, turf } from './globe.js'
 import { beats } from './timeline.js'
 

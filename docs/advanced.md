@@ -231,6 +231,31 @@ After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 .
 
 Instructions for AI helpers working on the toolkit: [toolkit instructions](../AGENTS.md) · [feature map](feature-map.md) · [component boundaries](components.md) · [game instructions](../packages/game/AGENTS.md) · [agent skill](../skills/web-game-lab/SKILL.md) · [architecture](architecture.md)
 
+### Measure sustained playback
+
+For SDK archives, actor capacity and device testing, see [Benchmark the packed SDK](performance.md). Run from the checkout root with the Playwright Chromium browser installed. The default run builds all three projects, then measures each for two minutes after warm-up. The 15-minute command limit includes setup and warm-up across all projects. Select a single project for longer playback.
+
+```sh
+bun run soak --check
+bun run soak --seconds 600 --check chomp
+bun run soak --cycles 100 --check editor
+```
+
+| Project | What runs continuously | Warm-up |
+| --- | --- | --- |
+| `chomp` | A fresh Chomp 3D export. Touch input dodges each strike and starts the next round. | 16 s |
+| `studio` | Watch replays Mishap with the courier at full build, impact on and Meadow selected. | 5 s |
+| `flock` | Zero to sheeeeep loops with all 67 sheep and the 1080 × 1920 canvas. | 31 s |
+
+The separate `editor` workload exercises Build, an outfit swap, cap carving, reset and motion on one page. It warms up three times, then checks collected memory, WebGL resources, listeners, workers and outstanding animation callbacks every ten cycles and at the end. A consistent rise over the last five checkpoints produces a warning. Use `--functional` on shared machines to enforce progress and resource checks while keeping frame times informational.
+
+Each project writes a JSON Lines file under `.scratch/soak/<run>/`. Compare runs on the same hardware with the same renderer. The first row identifies the GPU and the drawing buffer. A 390 × 844 touch viewport at device scale 2 emulates a phone on the host. Test on a physical phone separately.
+
+- Every five seconds the runner reports rendered frames per second, frame intervals in milliseconds, draw calls, JS heap and backing storage in bytes, DOM nodes and WebGL resources. It counts one frame per refresh when the Three.js frame counter advances. The runner also probes actor transforms and checks for repeated game, film and replay cues. A frozen scene fails even if the browser keeps scheduling callbacks. Loss, retry, pause and resume checks run after Chomp playback.
+- Read the last row for the full run. The 95th percentile frame interval shows how long 95% of frames took or less. Browser task time per frame includes input and measurement overhead. It excludes GPU execution time.
+- Garbage collection runs after warm-up and at the end. Compare those two readings for retained memory. Intermediate heap readings can rise until collection. Backing storage includes array buffers. Neither measure covers the whole process or GPU memory.
+- `--check` fails below 55 FPS across the full run or any two adjacent five-second samples, above 20 ms at the 95th percentile or when more than 1% of frames exceed 25 ms. It also checks a 16 MiB post-collection JS heap budget, growth of at most 1 MiB each in JS heap and backing storage, at most 50 additional DOM nodes, stable WebGL resources and at most 130 draw calls per flock frame. These are local 60 Hz targets. Omit `--check` to report budget misses without failing the command.
+
 ## Release the CLI
 
 [Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK has its own [versioned GitHub release](https://github.com/0xroylee/naiveit/releases/tag/sdk-v0.1.2) and [installation instructions](../packages/puppet/README.md).

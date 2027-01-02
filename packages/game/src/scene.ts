@@ -32,24 +32,28 @@ function batchParts(rig: T.Group, scene: T.Scene) {
     mesh.frustumCulled = false
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)
-    return mesh
+    const colors: T.Color[] = []
+    return { mesh, colors }
   }
   const round = batch(sphere, false)
   const tips = batch(cone, true)
   function submit(node: T.Object3D) {
     if (!(node instanceof Part)) return
-    const mesh = node.pointed ? tips : round
-    mesh.setColorAt(mesh.count, node.tint)
+    const { mesh, colors } = node.pointed ? tips : round
+    // Tints are fixed. Only a visibility change can put a different part in a slot.
+    if (colors[mesh.count] !== node.tint) {
+      colors[mesh.count] = node.tint
+      mesh.setColorAt(mesh.count, node.tint)
+      mesh.instanceColor!.needsUpdate = true
+    }
     mesh.setMatrixAt(mesh.count++, node.matrixWorld)
   }
   return () => {
-    round.count = tips.count = 0
+    round.mesh.count = tips.mesh.count = 0
     rig.updateMatrixWorld()
     rig.traverseVisible(submit)
-    for (const mesh of [round, tips]) {
-      mesh.instanceMatrix.needsUpdate = true
-      mesh.instanceColor!.needsUpdate = true
-    }
+    round.mesh.instanceMatrix.needsUpdate = true
+    tips.mesh.instanceMatrix.needsUpdate = true
   }
 }
 

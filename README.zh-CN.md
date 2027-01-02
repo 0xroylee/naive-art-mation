@@ -123,6 +123,16 @@ naiveit dev --lan
 
 在终端按 **Ctrl+C** 停止。
 
+## 性能基准测试
+
+[《Zero to sheeeeep》](examples/zero-to-sheep/) 每 31 秒循环一次，羊群从 1 只增加到 67 只。这次测试用的是 #28 引入球形地面之前的优化版。我们在 Apple M4 上用桌面版 Chromium 145 以 1080 × 1920 播放，平均帧率为 **60.00 FPS**，最慢的 10 秒平均为 **59.91 FPS**。
+
+![每 5 秒采样一次。从上到下依次为帧率、浏览器每帧耗时和 JavaScript 堆内存。黄色区域为预热阶段。](docs/performance/flock.svg)
+
+**15 分钟的总时限**包括环境准备、31 秒预热和 14 分 20 秒的正式采样。采样开始和结束时各做了一次垃圾回收，回收后的 JavaScript 堆内存分别为 **6.08 MiB** 和 **6.07 MiB**。
+
+[每 5 秒的采样数据（CSV）](docs/performance/flock.csv) · [复现测试（英文）](docs/performance.md#reproduce-the-flock-benchmark)
+
 <a name="文档"></a>
 <a name="开发"></a>
 

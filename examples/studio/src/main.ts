@@ -265,15 +265,17 @@ async function mount() {
   }
   function seek(ms: number) {
     clock = ms
-    timeline.value = String(ms)
-    document.querySelector('time')!.textContent =
-      (ms / 1000).toFixed(2) + ' / ' + (duration / 1000).toFixed(2)
-    get('moment').textContent =
-      modular && action.value !== 'performance' && !trick()
-        ? action.selectedOptions[0].textContent
-        : (Object.entries(currentCues())
-            .filter(([, at]) => at <= ms)
-            .at(-1)?.[0] ?? 'Ready')
+    if (!watch) {
+      timeline.value = String(ms)
+      document.querySelector('time')!.textContent =
+        (ms / 1000).toFixed(2) + ' / ' + (duration / 1000).toFixed(2)
+      get('moment').textContent =
+        modular && action.value !== 'performance' && !trick()
+          ? action.selectedOptions[0].textContent
+          : (Object.entries(currentCues())
+              .filter(([, at]) => at <= ms)
+              .at(-1)?.[0] ?? 'Ready')
+    }
     draw(ms)
   }
   function pause() {
