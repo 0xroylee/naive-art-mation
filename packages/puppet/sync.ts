@@ -12,6 +12,7 @@ export const copies = {
   'carve-worker.ts': ['studio'],
   'workshop.ts': ['studio'],
   'effect.ts': ['studio'],
+  'meadow.ts': ['studio'],
   'dispose.ts': ['studio'],
   'rig.ts': ['skit'],
   'socket.ts': ['skit', 'studio', 'elevator', 'flair'],

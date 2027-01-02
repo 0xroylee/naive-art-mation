@@ -15,13 +15,16 @@ export const wardrobe = {
 }
 export const slots = ['head', 'hair', 'outfit'] as const
 type Slot = (typeof slots)[number]
-type Recipe = typeof library.presets.courier & { finish?: PaintFinish; impact?: boolean }
+type Ground = 'boards' | 'meadow'
+type Recipe = typeof library.presets.courier & { finish?: PaintFinish; impact?: boolean; ground?: Ground }
 export function readRecipe(actor: string | null): Recipe {
   if (actor === 'attendant') return library.presets.attendant
-  const local: Omit<Recipe, Slot | 'finish'> & Partial<Pick<Recipe, Slot>> & { finish?: string } = recipe
-  const { finish = 'classic' } = local
+  const local: Omit<Recipe, Slot | 'finish' | 'ground'> &
+    Partial<Pick<Recipe, Slot>> & { finish?: string; ground?: string } = recipe
+  const { finish = 'classic', ground = 'boards' } = local
   if (!isPaintFinish(finish)) throw Error('Unknown paint finish: ' + finish)
-  return { ...library.presets.courier, ...local, finish }
+  if (ground !== 'boards' && ground !== 'meadow') throw Error('Unknown ground: ' + ground)
+  return { ...library.presets.courier, ...local, finish, ground }
 }
 
 export type { Action }

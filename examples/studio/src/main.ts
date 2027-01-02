@@ -80,7 +80,7 @@ async function mount() {
   scene.background = new Color('#d8b687')
   const renderer = new WebGLRenderer({ canvas, antialias: true })
   const camera = new PerspectiveCamera(36, 9 / 16, 0.04, 65)
-  const { setLight } = createEnvironment(scene, renderer)
+  const { setLight, setGround } = createEnvironment(scene, renderer)
   const biped = modular || tools ? await loadBiped({ propActions: true }) : null
   let impact: ReturnType<typeof effect> | undefined
   const guest = { ...readRecipe('attendant'), head: 'bartender-face', cap: true }
@@ -139,7 +139,9 @@ async function mount() {
     'grain',
     'finish',
     'impact',
+    'ground',
   ]
+  input('ground').value = recipe.ground ?? 'boards'
   if (watch) {
     for (const id of settings) {
       if (id === 'action' && !modular) continue
@@ -164,6 +166,7 @@ async function mount() {
     for (const id of extras) values[id] = input(id).checked
     values.finish = input('finish').value as PaintFinish
     values.impact = input('impact').checked
+    values.ground = input('ground').value as typeof recipe.ground
     return values
   }
   const carving = get('carve')
@@ -211,8 +214,9 @@ async function mount() {
         skeleton: !film && input('joints').checked,
         gaze: Number(input('gaze').value) / 100,
       })
-    if (useBiped && syncGuestFeet) syncGuestFeet()
-    else syncFeet()
+    const spots = setGround(input('ground').value, ms)
+    if (useBiped && syncGuestFeet) syncGuestFeet(spots)
+    else syncFeet(spots)
     const close = shot.value === 'close' || (shot.value === 'auto' && !useBiped && ms >= 930 && ms < 3450)
     const angle = (Number(input('angle').value) * Math.PI) / 180
     const detail = !carving.hidden && capMount
@@ -444,6 +448,7 @@ async function mount() {
     for (const menu of document.querySelectorAll('select')) if (menu !== actor) menu.selectedIndex = 0
     for (const id of slots) input(id).value = recipe[id]
     input('finish').value = recipe.finish ?? 'classic'
+    input('ground').value = recipe.ground ?? 'boards'
     setBeats()
     seek(0)
     pause()
