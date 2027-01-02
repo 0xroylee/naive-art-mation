@@ -1,6 +1,6 @@
 import shake from '../examples/flair/src/shake.ts?raw'
 import hop from '../examples/meadow/src/hop.js?raw'
-import { bindCatch } from './catch'
+import { bindCatch, pokeCaption } from './catch'
 import { bindLight } from './light'
 import { mountScenery } from './scenery'
 
@@ -31,7 +31,10 @@ function showStill() {
 canvas.addEventListener('webglcontextlost', showStill)
 import('./flock')
   .then(async ({ mountFlock }) => {
-    const flock = await mountFlock(canvas, updateCaption)
+    const flock = await mountFlock(canvas, () => {
+      if (canvas.dataset.sheep === 'walking') hint.textContent = 'Walking back. Still asleep.'
+      else updateCaption()
+    })
     if (canvas.hidden) return flock.dispose()
     canvas.addEventListener('webglcontextlost', flock.dispose, { once: true })
     sky.connect(flock.light)
@@ -41,7 +44,7 @@ import('./flock')
     poke.addEventListener(
       'click',
       () => {
-        if (flock.jump() && canvas.dataset.sheep === 'home') hint.textContent = 'They jumped. Still asleep.'
+        if (flock.jump()) hint.textContent = pokeCaption
       },
       { signal: flock.signal },
     )
