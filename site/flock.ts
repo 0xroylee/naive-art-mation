@@ -1,45 +1,21 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { actor, leap, populate, pose } from '../examples/zero-to-sheep/src/flock.js'
-import { scenery } from '../examples/zero-to-sheep/src/globe.js'
+import {
+  centre,
+  fieldRadius,
+  ground,
+  place,
+  radius,
+  scenery,
+  turf,
+} from '../examples/zero-to-sheep/src/globe.js'
 import { disposePuppet } from '../packages/puppet/src/dispose'
 import { meadow } from '../packages/puppet/src/meadow'
 import { liftSheep, type Point } from './flight'
 import { type Look, times } from './light'
 
-const radius = 7.8
-const centre = new T.Vector3(0, -radius, 0)
 const up = new T.Vector3(0, 1, 0)
-const cap = T.MathUtils.degToRad(62)
-
-function place(model: T.Object3D, sink = 0) {
-  const { x, z } = model.position
-  const distance = Math.hypot(x, z)
-  const angle = distance / radius
-  const k = distance ? Math.sin(angle) / distance : 0
-  const normal = new T.Vector3(x * k, Math.cos(angle), z * k)
-  const yaw = new T.Quaternion().setFromAxisAngle(up, model.rotation.y)
-  model.position.copy(centre).addScaledVector(normal, radius - sink)
-  model.quaternion.setFromUnitVectors(up, normal).multiply(yaw)
-  return normal
-}
-
-function turf() {
-  const ball = new T.SphereGeometry(radius, 160, 42, 0, 2 * Math.PI, 0, cap)
-  const { position } = ball.attributes
-  const paint = []
-  for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i)
-    const z = position.getZ(i)
-    const tone = 1.03 + 0.23 * Math.sin(1.3 * x + 0.43 * z) + 0.15 * Math.cos(2.6 * z - 1.3 * x)
-    paint.push(0.078 * tone, 0.315 * tone, 0.042 * tone)
-  }
-  ball.setAttribute('color', new T.Float32BufferAttribute(paint, 3))
-  const earth = new T.Mesh(ball, new T.MeshLambertMaterial({ vertexColors: true }))
-  earth.position.copy(centre)
-  earth.receiveShadow = true
-  return earth
-}
 
 export type Flock = {
   light(look: Look): void
@@ -81,10 +57,10 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   const earth = turf()
   globe.add(earth)
   const field = meadow(globe, {
-    radius: radius * Math.sin(cap),
+    radius: fieldRadius,
     tufts: wide ? 60900 : 28000,
     height: 0.1,
-    ground: (x, z) => Math.sqrt(Math.max(0, radius * radius - x * x - z * z)) - radius,
+    ground,
     spots: 4,
     loopMs: 8000,
     seed: 9717,
@@ -93,7 +69,6 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   const { items, sails } = scenery(globe, landscape)
   for (const { model, scale } of items) {
     model.scale.setScalar(scale)
-    place(model, 0.06)
   }
   globe.add(pip)
   pip.scale.setScalar(0.35)

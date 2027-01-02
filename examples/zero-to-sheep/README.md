@@ -1,6 +1,6 @@
 # Zero to sheeeeep
 
-Watch Pip grow from a skeleton into a painted wooden sheep. Sixty-six more sheep join him on a little earth. The grass grows, the sun rises and the flock jumps together before settling down under the moon. The portrait film lasts about 31 seconds.
+Watch Pip grow from a skeleton into a painted wooden sheep. Sixty-six more sheep join him on a little round earth. The whole green ball rises beneath the flock, and the sheep bounce into place on its curved surface. The grass grows, the sun rises and the flock jumps together before settling down under the moon. The portrait film lasts about 31 seconds.
 
 ## Play the film
 
