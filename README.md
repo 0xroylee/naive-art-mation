@@ -108,6 +108,8 @@ Next time, open your puppet's folder in your helper. Start your message with `/n
 
 ## Performance benchmark
 
+For your own game, [measure live frames and inspect stalls](docs/performance.md#measure-a-running-game) with the checkout CLI. Run `naiveit benchmark` and `naiveit inspect` separately on the same build and inputs.
+
 [Zero to sheeeeep](examples/zero-to-sheep/) builds a flock of 67 sheep every 31 seconds. We measured the optimized film before the round-earth update in #28. On an Apple M4, desktop Chromium 145 rendered that 1080 × 1920 version at **60.00 FPS** on average. The slowest 10 seconds averaged **59.91 FPS**.
 
 ![Five-second samples of frame rate, browser work per frame and JavaScript heap. Yellow marks warm-up.](docs/performance/flock.svg)

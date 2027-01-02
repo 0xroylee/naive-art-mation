@@ -70,6 +70,47 @@ Supply your own pose and ordinary rendering functions. Each `add` snapshots the 
 
 Use opaque Basic, Standard, Lambert or Phong meshes with positive scales. Three.js instancing can shade sheared transforms differently. Keep hierarchy, geometry, materials, layers, render order and shadow flags fixed. Rebuild after editing them. Unsupported templates such as skinned, morphed, transparent or custom shader meshes return `null` before anything is added. Dispose the batch before releasing your own templates, geometry, materials and textures. The helper frees only its instance buffers and removes its draws.
 
+### Limit crowd rendering under load
+
+The optional fourth argument to `rigidBatch` sets a shadow budget for that batch. Choose a limit from measurements of your scene. Keep nearby actors in a separate batch if they must always cast shadows.
+
+```js
+import { budgetPixelRatio, rigidBatch } from '@naiveit/puppet'
+
+const extras = rigidBatch(scene, [template], capacity, { shadowActorLimit: 120 })
+function finishFrame(width, height, busy, capture) {
+  // After begin() and all actor submissions on the supported batch path.
+  extras.end({ capture })
+  const normal = Math.min(devicePixelRatio, 2)
+  const ratio = busy
+    ? budgetPixelRatio({ width, height, pixelRatio: normal, maxPixels: 1500000, capture })
+    : normal
+  if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio)
+}
+```
+
+The limit counts submitted actors across ordinary, shared and held poses. Above it, the batch stops casting shadows while retaining authored shadow reception. Shrinking the crowd or setting `capture: true` restores original casting flags. Omitting the limit keeps the original behavior. Avoid overriding these flags in a per-frame scene traversal.
+
+Pass positive CSS dimensions and the requested pixel ratio. A lower ratio can soften the picture. The helper never increases the requested ratio and preserves at least one backing pixel per CSS pixel when the request permits, even if that exceeds the budget. Captures use the requested ratio. Restore normal resolution for UI exports and verify both directions on resize and restart.
+
+### Prepare repeated parts and shaders
+
+```js
+import { carveParts, warmShaders } from '@naiveit/puppet'
+
+const geometry = await carveParts(parts, readSurface, sculpt, { budgetMs: 8 })
+const controller = new AbortController()
+const ready = warmShaders(renderer, camera, scene, {
+  targets: [firstHitEffect, upperCrowd],
+  signal: controller.signal,
+})
+// Abort queued work on play or teardown. Handle errors from ready in your loader.
+```
+
+Supply a deterministic `sculpt(name, surface)` that returns new geometry and a `readSurface(part)` that describes every input as an immutable record of strings, numbers and number arrays. Include positions, indices, colors and material settings. Equal names and equal surfaces share one output in the returned array. Keep deformable parts separate. The caller owns the original inputs and must release each unique returned geometry once after all users finish. A failed operation releases partial outputs.
+
+The task budget applies between parts. A single large sculpt can still take longer. Use `await yieldForPaint()` between other preparation steps to yield even during a paused replay. Shader warmup uses the destination scene's lights. Call `controller.abort()` when play starts or the scene is removed. Submitted compiles finish normally. Test both immediate play and a pause at the title.
+
 ### Reuse a pose at different placements
 
 For actors at exactly the same point in a performance, capture the template once and reuse its part matrices. Keep the template at the origin if each placement supplies the entire actor transform. This example uses the batch above after checking for a supported template. Each placement is a Three.js `Matrix4`.

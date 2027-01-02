@@ -15,6 +15,26 @@ bun run bench mobile-test
 
 The smoke test runs short trials and checks that the puppets actually move. It compares matching poses at three times, verifies actor placement, triangle counts and draw reduction, then exercises teardown, IK and crowd playback. Diff captures are kept on disk. At most 0.1% of pixels may differ by more than 15 levels in any RGB channel. The mobile test exercises pause, resume, download and an intentionally frozen scene in Chromium and WebKit touch emulation.
 
+## Measure a running game
+
+Run from a built game with the checkout CLI or a version whose help lists both commands. The starter uses a Start button with the selector `#play`.
+
+```sh
+naiveit build
+naiveit benchmark --ready '#play:enabled' --start '#play' --seconds 15
+naiveit inspect --ready '#play:enabled' --start '#play' --seconds 15
+```
+
+For Chomp use `#start`. For another site add `--url "$GAME_URL"` and choose selectors from its actual page. Omit `--start` for autoplay. The CLI waits for a visible canvas or the supplied ready selector, clicks once if requested, then excludes the first second from the sample. Use a dedicated scenario for repeated inputs, touch gestures or seeking. Without a URL the CLI serves existing `dist` files through Playwright. Rebuild after each edit. Unlike the paused clock in `playtest`, these commands use real browser time.
+
+- Both commands accept `--seconds 15` (1–600), `--width 1440 --height 900 --dpr 1`, `--cpu 1` (try 4 for slowdown after readiness) and `--channel chromium` or `--channel chrome` for installed Chrome. Match browser, GPU, inputs and actual canvas dimensions. A phone-sized desktop window still uses the host GPU.
+- The browser session times out after 14 minutes. Each successful trial writes `raw.json`, `summary.json` and `end.jpg` in the printed folder under `.scratch`. Treat captures, selectors and browser errors as private. Confirm the scene changed and check for software rendering. A game can hold a pose on purpose.
+- `callbacks` measures animation intervals. `callbacksByPhase` groups intervals within the same `data-phase`. `transitions` records the wall gap between callbacks around each phase change, including startup. Compare gameplay and results separately. `readyMs` records when the CLI observed the ready selector, in milliseconds since navigation. Long tasks are grouped by whether they started before or during the sample.
+- `three` counts callbacks where the observed Three.js renderer advanced and reports the last render's calls and submitted triangles. It is null without a single observable renderer. Multiple passes, held poses and other engines can produce different render and callback rates. Neither rate measures physical display delivery.
+- `inspect` additionally observes WebGL 2 shader links and the Three.js shadow pass. Use its suggestions to choose an experiment. Shader link timings cover the synchronous call only. Repeat the comparison without the additional diagnostics with `benchmark` before claiming an improvement.
+
+For a regression, isolate the game trigger, check the shared SDK and CLI for the same failure, then add a check at the owning layer. Keep scene-specific quality limits in the game. Verify a second consumer before generalizing a change. Run `bun test --timeout 120000 ./tests/game-performance.e2e.mjs` locally from this repository to exercise both commands.
+
 ## Reproduce the flock benchmark
 
 The [README chart](../README.md#performance-benchmark) follows the entire [Zero to sheeeeep film](../examples/zero-to-sheep/SCRIPT.md) as it loops. The chart uses the optimized film before [the round-earth update](https://github.com/0xroylee/naiveit/pull/28). The current film has 60,900 grass tufts and different terrain, so a new run measures a different workload. The scene starts with one sheep, brings in 66 more, then adds the meadow and changes the light. The work varies within each loop.
@@ -73,6 +93,15 @@ The command fails on broken motion, lifecycle or resource checks. Add `--check` 
 | Browser task time per frame | 0.2 ms | 20% |
 | Mean draw calls | 0.5 | 0% |
 | Collected JS heap and backing storage, each | 1 MiB | 10% |
+
+## Measure shadow cost
+
+```sh
+bun run bench compare --shadows --count 64 --seconds 10 --pairs 3 --check
+bun run bench crowd --shadows --batch --count 64 --seconds 10
+```
+
+Add `--shadows` to a crowd run or crowd comparison to make every puppet cast and receive shadows from one directional light. Both sides use the same 1024 × 1024 shadow map. The harness checks that every actor submits its full geometry to both passes and that the poses still move. The report shows actual canvas dimensions, total draws, camera triangles and shadow triangles per frame. Batching can reduce draw calls while leaving the second pass just as expensive in triangles. Compare against a separate run without `--shadows` to isolate its cost.
 
 ## Compare independent poses and shared poses
 

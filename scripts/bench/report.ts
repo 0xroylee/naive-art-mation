@@ -9,10 +9,10 @@ export function report(dir: string) {
   const lines = [
     '# Packed Puppet SDK measurements',
     '',
-    'Each row uses a fresh browser page. Memory values are in MiB after collection. Browser task, pose and IK times are in milliseconds per frame. Pose time includes IK. See the JSON Lines files for per-window samples and the run manifest for build identities.',
+    'Each row uses a fresh browser page. Memory values are in MiB after collection. Browser task, pose and IK times are in milliseconds per frame. Pose time includes IK. Canvas dimensions are backing pixels. Draws include all passes. Triangle counts are per frame, split by camera and shadow map. See the JSON Lines files for per-window samples and the run manifest for build identities.',
     '',
-    '| Trial | Actors | FPS | Worst 10 s | p95 ms | Draws | Tasks | Pose | IK | JS heap | Backing | Heap change | Checks |',
-    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
+    '| Trial | Canvas | Actors | FPS | Worst 10 s | p95 ms | Draws | Camera triangles | Shadow triangles | Tasks | Pose | IK | JS heap | Backing | Heap change | Checks |',
+    '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |',
   ]
   const trials = []
   for (const file of readdirSync(dir)
@@ -26,7 +26,7 @@ export function report(dir: string) {
     const result: Result | undefined = rows.at(-1)?.result
     const label = '[' + file.slice(0, -6) + '](' + file + ')'
     if (!result) {
-      lines.push('| ' + label + ' | — | — | — | — | — | — | — | — | — | — | — | Incomplete |')
+      lines.push('| ' + label + ' | ' + '— | '.repeat(14) + 'Incomplete |')
       continue
     }
     trials.push({ file, config, result })
@@ -40,12 +40,14 @@ export function report(dir: string) {
               result.lowest10sFps,
               result.p95,
               result.meanCalls,
+              result.triangles - (result.shadowTriangles ?? 0),
+              result.shadowTriangles ?? 0,
               result.taskMsPerFrame ?? null,
               result.poseMs,
               result.ikMs,
             ].map(decimal),
           ]
-        : [result.cycles + ' cycles', '—', '—', '—', '—', '—', '—', '—']
+        : [result.cycles + ' cycles', ...Array(9).fill('—')]
     const checks = [...failures]
     if ('pacing' in result && !result.pacing) checks.push('frame pacing')
     if ('stoppedEarly' in result && result.stoppedEarly)
@@ -54,6 +56,7 @@ export function report(dir: string) {
       '| ' +
         [
           label,
+          result.device.width + ' × ' + result.device.height,
           ...values,
           mib(end.heap),
           mib(end.buffers),

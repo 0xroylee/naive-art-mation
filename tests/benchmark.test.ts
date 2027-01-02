@@ -1,4 +1,8 @@
 import { test, expect } from 'bun:test'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { report as benchmarkReport } from '../scripts/bench/report.ts'
 import { phoneReport } from '../scripts/bench/phone-report.ts'
 import { requireTime, supervise } from '../scripts/bench/budget.ts'
 import {
@@ -20,6 +24,7 @@ function windowSample(fps: number): Sample {
     calls: fps * 5 * 4,
     maxCalls: 4,
     triangles: 1000 * fps * 5,
+    shadowTriangles: 0,
     poseMs: 10,
     ikMs: 2,
   }
@@ -32,6 +37,31 @@ test('a slower renderer can legitimately refresh every distant pose and still mi
   const fast = windowSample(60)
   expect(missingLodReuse(fast, 15)).toBe(true)
   expect(missingLodReuse({ ...fast, heldPoses: 225 }, 15)).toBe(false)
+})
+
+test('shadow submissions stay separate from visible geometry when rebuilding a crowd report', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'shadow-report-'))
+  try {
+    const samples = [windowSample(60), windowSample(30)].map((s) => ({
+      ...s,
+      triangles: s.triangles * 2,
+      shadowTriangles: s.triangles,
+    }))
+    const result = {
+      ...summarize(samples, idle, idle, 128),
+      base: idle,
+      end: idle,
+      device: { width: 780, height: 1688 },
+    }
+    const rows = [{ config: { count: 8, shadows: true } }, { result }]
+    writeFileSync(join(dir, 'crowd.jsonl'), rows.map((row) => JSON.stringify(row)).join('\n'))
+    benchmarkReport(dir)
+    const output = readFileSync(join(dir, 'report.md'), 'utf8')
+    expect(output).toContain('780 × 1688')
+    expect(output).toContain('1000.00 | 1000.00')
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('two slow windows fail even if the entire 30 minute run averages above 59 FPS', () => {

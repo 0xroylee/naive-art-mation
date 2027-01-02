@@ -25,6 +25,11 @@ const help = `Naiveit • run naiveit inside your game after creation
   naiveit check                             Run project checks
   naiveit browsers                          Install Chromium and WebKit for Playwright
   naiveit playtest                          Test both browsers at phone sizes
+  naiveit benchmark [--url URL] [--ready selector] [--start selector] [--seconds 15]
+                                            Measure live frame pacing in dist or at a URL
+  naiveit inspect                           Same options, add shader diagnostics and recommendations
+                                            Both accept --width 1440 --height 900 --dpr 1 --cpu 1
+                                            and --channel chromium|chrome
   naiveit critique [--beat id] [--fail-on-findings]
                                             Check story framing at both phone sizes
   naiveit film [--take id] [--out file.mp4] [--audio file]
@@ -59,11 +64,21 @@ async function main() {
       'fail-on-findings': flag,
       take: arg,
       audio: arg,
+      url: arg,
+      ready: arg,
+      start: arg,
+      seconds: arg,
+      width: arg,
+      height: arg,
+      dpr: arg,
+      cpu: arg,
+      channel: arg,
     },
   })
   if (!verb || v.help) return console.log(help)
   const { create, installSkill, runBun, project } = await import('./project.ts')
   const file = args[0]
+  const measurement = ['url', 'ready', 'start', 'seconds', 'width', 'height', 'dpr', 'cpu', 'channel']
   const valid: Record<string, string[]> = {
     create: ['2d', '3d', 'scene', 'no-install'],
     character:
@@ -72,6 +87,8 @@ async function main() {
         : file === 'proof' || file === 'export'
           ? ['style', 'out', 'engine']
           : [],
+    benchmark: measurement,
+    inspect: measurement,
     dev: ['lan', 'port'],
     model: ['out'],
     sprites: ['frames', 'size', 'out'],
@@ -126,6 +143,8 @@ async function main() {
   }
   if (verb === 'model' && args.length === 1) return (await import('./assets.ts')).model(file, v.out)
   if (verb === 'sprites' && args.length === 1) return (await import('./assets.ts')).sprites(file, v)
+  if ((verb === 'benchmark' || verb === 'inspect') && !args.length)
+    return (await import('./performance.ts')).measureGame(verb, v)
   if (verb === 'critique' && !args.length)
     return (await import('./critique.ts')).critique({ beat: v.beat, failOnFindings: v['fail-on-findings'] })
   if (verb === 'film' && !args.length)

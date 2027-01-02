@@ -35,8 +35,11 @@ const {
     check: { type: 'boolean' },
     rig: { type: 'boolean' },
     batch: { type: 'boolean' },
+    shadows: { type: 'boolean' },
   },
 })
+if (v.shadows && (v.rig || !['crowd', 'compare'].includes(task)))
+  throw Error('Use --shadows with crowd or compare without --rig.')
 if (task === 'phone-report' && extra.length === 1) {
   const result = phoneReport(await Bun.file(extra[0]).json())
   console.log(JSON.stringify(result, null, 2))
@@ -104,6 +107,7 @@ const settings: Config = {
   seed: integer(v.seed, 9717),
   warmup: task === 'smoke' ? 2 : 5,
   shared,
+  shadows: !!v.shadows,
   lodFps,
   lod: task === 'crowd' && lodFps > 0,
   reuse: task === 'crowd' && shared > 0,
@@ -124,6 +128,9 @@ const sources = git(
   '-co',
   '--exclude-standard',
   '--',
+  'packages/cli/src/browser.ts',
+  'packages/cli/src/story-browser.ts',
+  'packages/cli/src/timing.ts',
   'packages/puppet/src',
   'packages/stage/src',
   'packages/puppet/package.json',

@@ -12,7 +12,7 @@ import {
   Texture,
   Vector3,
 } from 'three'
-import { rigidBatch } from '../packages/puppet/src/index.ts'
+import { budgetPixelRatio, rigidBatch } from '../packages/puppet/src/index.ts'
 
 const position = (mesh: InstancedMesh, index: number) => {
   const matrix = new Matrix4()
@@ -370,4 +370,56 @@ test('invalid or duplicate LOD ids fail before consuming a slot', () => {
   add(1)
   batch.end()
   batch.dispose()
+})
+
+test('a crowded batch still receives shadows and restores its original casters on export or shrink', () => {
+  const scene = new Group()
+  const actor = new Group()
+  const body = new Mesh(new BoxGeometry(), new MeshStandardMaterial())
+  body.castShadow = true
+  const prop = body.clone()
+  prop.castShadow = false
+  prop.receiveShadow = true
+  actor.add(body, body.clone(), prop)
+  assert.throws(() => rigidBatch(scene, [actor], 3, { shadowActorLimit: -1 }), RangeError)
+  const batch = rigidBatch(scene, [actor], 3, { shadowActorLimit: 2 })!
+  const [bodies, props] = scene.children as InstancedMesh[]
+  const pose = batch.capture(actor)
+  const lod = batch.lod({ distance: 2, fps: 10 })
+  function frame(ms: number, packed: boolean, capture = false) {
+    batch.begin()
+    batch.add(actor)
+    const updated = lod.add(0, actor, ms, 5, () => {})
+    if (packed) pose.add(new Matrix4().makeTranslation(2, 0, 0))
+    batch.end({ capture })
+    assert.equal(bodies.count, packed ? 6 : 4)
+    assert.equal(props.count, packed ? 3 : 2)
+    assert.equal(bodies.receiveShadow, false)
+    assert.equal(props.receiveShadow, true)
+    assert.equal(props.castShadow, false)
+    assert.equal(body.castShadow, true)
+    return updated
+  }
+  frame(0, false)
+  assert(bodies.castShadow)
+  assert.equal(frame(1, true), false)
+  assert(!bodies.castShadow)
+  frame(2, true, true)
+  assert(bodies.castShadow)
+  frame(3, true)
+  assert(!bodies.castShadow)
+  frame(4, false)
+  assert(bodies.castShadow)
+  batch.dispose()
+})
+
+test('a high-DPI budget preserves native detail on small screens and full resolution on export', () => {
+  const screen = { width: 1600, height: 900, pixelRatio: 2, maxPixels: 2400 * 1350 }
+  assert.equal(budgetPixelRatio(screen), 1.5)
+  assert.equal(budgetPixelRatio({ ...screen, capture: true }), 2)
+  assert.equal(budgetPixelRatio({ ...screen, width: 360, height: 800 }), 2)
+  assert.equal(budgetPixelRatio({ ...screen, width: 3840, height: 2160 }), 1)
+  assert.equal(budgetPixelRatio({ ...screen, pixelRatio: 0.75 }), 0.75)
+  assert.throws(() => budgetPixelRatio({ ...screen, maxPixels: 0 }), RangeError)
+  assert.throws(() => budgetPixelRatio({ ...screen, width: NaN }), RangeError)
 })
