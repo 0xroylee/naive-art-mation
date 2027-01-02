@@ -45,9 +45,18 @@ npm run dev
 
 ターミナルに表示されたリンクを開きます。**Cast** で服を着せ替え、**Carve** で帽子の形を整え、**Light** でライティングを調整できます。**Acting** で動きを選んで **Play** を押すと動き出します。終了するときは **Ctrl+C** を押してください。同じ Wi-Fi 上のスマホで読み取れる QR コードを表示するには、`npm run naiveit -- dev --lan` を実行します。
 
+**Cast** で **Proof saved recipe** を選ぶと、保存したレシピの仕上がりを確認できます。[Sculta](https://github.com/wrong-nebula/sculta) が WebAssembly を使ってブラウザ内でパーツを作り、Three.js が表面の質感を加えます。関節付きの GLB モデルや 3 方向から見た PNG 画像を書き出せます。Blender のインストールは不要です。
+
 <a name="run-from-this-checkout"></a>
 
-どのフォルダからでも `naiveit` を使えるようにするには、[CLI をグローバルにインストールする](docs/advanced.md#install-the-cli-globally)を参照してください。
+[Bun](https://bun.sh/) 1.4.4 以降をお使いなら、[npm](https://www.npmjs.com/package/naiveit) から `naiveit` をグローバルにインストールすると、どのフォルダからでも使えます。
+
+```sh
+npm install -g naiveit
+naiveit
+```
+
+`naiveit character create mypuppet` でスタジオのプロジェクトを作成できます。詳しくは[グローバルインストールの手順](docs/advanced.md#install-the-cli-globally)をご覧ください。
 
 <a name="start-with-a-prompt"></a>
 <a name="use-with-an-agent"></a>

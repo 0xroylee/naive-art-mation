@@ -45,9 +45,18 @@ npm run dev
 
 Open the link printed in the terminal. Change clothes in **Cast**, reshape the cap in **Carve** or set the scene in **Light**. Choose a move in **Acting** and press **Play**. Press **Ctrl+C** to stop. For a QR code to scan on the same Wi-Fi, run `npm run naiveit -- dev --lan`.
 
+In **Cast**, choose **Proof saved recipe** to see the finished puppet. [Sculta](https://github.com/wrong-nebula/sculta) builds the parts in your browser using WebAssembly. Three.js adds the surface detail and exports a jointed GLB or a three-view PNG. You can do this without installing Blender.
+
 <a name="run-from-this-checkout"></a>
 
-To use `naiveit` from any folder, see [Install the CLI globally](docs/advanced.md#install-the-cli-globally).
+Already have [Bun](https://bun.sh/) 1.4.4 or later? Install [`naiveit` from npm](https://www.npmjs.com/package/naiveit) to use the CLI in any folder.
+
+```sh
+npm install -g naiveit
+naiveit
+```
+
+Run `naiveit character create mypuppet` to create a Studio project. See [global installation](docs/advanced.md#install-the-cli-globally) for details.
 
 <a name="start-with-a-prompt"></a>
 <a name="use-with-an-agent"></a>

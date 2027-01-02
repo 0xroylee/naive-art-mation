@@ -18,7 +18,7 @@ cd naiveit
 推荐全局安装，这样在新建终端和无状态智能体 shell 中都能直接找到 `naiveit`。在**工具包根目录**运行以下命令，并确认 Bun 的全局可执行文件目录（`~/.bun/bin`）已加入 `PATH`：
 
 ```sh
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+bun run pack:cli && bun add -g ./naiveit-0.3.0.tgz
 naiveit --help
 ```
 

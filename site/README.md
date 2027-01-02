@@ -26,9 +26,11 @@ Without WebGL, or if a model fails to load, the painting shows a still of the fl
 
 ## Catch a sheep
 
-Hold for 140 ms to lift a sheep. Moving 7 px also lifts it, in any direction with a mouse or sideways with a finger. A press on a flying sheep catches it at once. Only one sheep can be away from home at a time.
+Hold for 140 ms to lift a sheep. Moving 7 px also lifts it, in any direction with a mouse or sideways with a finger. A press on a flying or walking sheep catches it at once. Several sheep can walk at once while one is held or flying.
 
-Release speed is limited to 8 scene units per second. The sheep drops without a throw if you press Escape, the page loses pointer capture or the window loses focus. After landing it hops home.
+Release speed is limited to 8 scene units per second. The sheep drops without a throw if you press Escape, the page loses pointer capture or the window loses focus.
+
+After landing it squats, turns and walks home along the shortest arc on the globe. It walks at 1.2 units per second, speeding up for long trips to finish walking in 3.4 seconds. Neighbours at home step aside as it passes and slide back into place. Two walking sheep do not avoid each other. At night it stands up for the walk and lies down again at home.
 
 ## Example code
 
@@ -38,7 +40,8 @@ Release speed is limited to 8 scene units per second. The sheep drops without a 
 
 - `main.ts` connects the painting and the flock, handles the fallback and runs the prompts and films.
 - `flock.ts` places the models on the sphere, finds the nearest sheep under the pointer and draws the scene.
-- `flight.ts` keeps the sheep above ground and computes the throw, bounce and hop home.
+- `flight.ts` keeps the sheep above ground and computes the throw, bounce and landing.
+- `walk.ts` turns the sheep, walks it home and moves its neighbours aside.
 - `catch.ts` handles pointer presses, drags, taps and cancellation.
 - `light.ts` connects the sun and time buttons to the sky and the lights on the flock.
 - `scenery.ts` draws the sky, stars, sun, moon, clouds and birds in SVG.
@@ -54,8 +57,8 @@ The renderer measures the mean frame interval over 30 frames after 10 warm-up fr
 | --- | --- |
 | `data-flock` | `awake`, `jumping`, `asleep` |
 | `data-quality` | `full`, `no-shadows`, `low`, `still` |
-| `data-sheep` | `home`, `held`, `flying`, `hopping` |
-| `data-sheep-at` | Body position `x,y` while a sheep is away. Absent at home. |
+| `data-sheep` | `home`, `held`, `flying`, `walking` |
+| `data-sheep-at` | Body position `x,y` of the held or flying sheep, otherwise the most recently landed walker. Absent at home. |
 | `data-pip` | Pip's home position `x,y`. |
 
 Both positions are fractions from 0 to 1, measured right and down from the top left of the canvas.
