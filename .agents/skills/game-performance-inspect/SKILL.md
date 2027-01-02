@@ -29,6 +29,12 @@ For **Tunak tunak bus**, use [the bus scenarios and regression checklist](refere
 4. Compare the same scenario, build settings, seed, device, viewport and duration. Alternate baseline and candidate order when time permits. Report each run or the median and range. Check the same screenshot, controls, score and restart for regressions. State any quality cost, unmeasured case or inconclusive comparison. Do not generalize a single spike or claim a root cause based only on a profile.
 5. Keep fixes and deployment within the user's scope. Report which changes were local experiments. For confirmed problems, record the trigger, prevention and regression check. Keep evidence local unless the user asks to share it. Screenshots, errors and profiles can contain private content or URLs.
 
+## Carry findings into the toolkit
+
+For a Naiveit game, check whether the installed CLI help lists both `naiveit benchmark` and `naiveit inspect`. When available, use the first for live frame pacing and the second for separate diagnostics. Compare callback rate with Three.js render activity and check phase transitions, actual backing pixels and shadow work. Use the collector above for game-specific input, seeking or CPU profiles.
+
+For each confirmed issue, identify the game trigger, inspect the shared SDK and CLI paths, and add a regression check where the behavior is owned. Verify shared fixes in a second consumer. Record what stays scene-specific and why, including shadow and resolution thresholds. Report remaining gaps in the benchmark or toolkit.
+
 ## Reading the evidence
 
 - `summary.json` gives FPS as intervals divided by elapsed time, nearest-rank intervals in ms, gap counts, and optional telemetry. The first second after starting is excluded. Inspect that first second in the raw frames. The 50 ms count allows 0.05 ms timestamp rounding. The fixed thresholds assume a 60 Hz target.
