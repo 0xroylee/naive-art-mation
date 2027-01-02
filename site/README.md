@@ -20,7 +20,7 @@ Sixty-seven carved sheep stand on a small round earth.
 - On a phone, a quick vertical swipe over a sheep scrolls the page. Once you hold a sheep, the page stays put.
 - At night the sheep lie down. You can still catch one. Taps do nothing.
 - With reduced motion the flock stays still, time changes are immediate and poking and catching are off.
-- Choose «Make yours» to open «Your first puppet». Copy the Install command for a local starter or paste the Agent prompt into Codex or Claude Code in an empty folder. The other two prompts start a character or add a hat.
+- Choose «Make yours» to open «Your first puppet». Copy the Install command for a local starter or paste the Agent prompt into Codex or Claude Code in an empty folder. The other two prompts start a character or add a hat. Copy also works where the browser refuses the Clipboard API, as in-app browsers and plain http pages do. If copying fails anyway, the text is selected and the button says which keys to press.
 
 Without WebGL, or if a model fails to load, the painting shows a still of the flock and the line «The live flock is unavailable. Reload in a browser with WebGL enabled.»
 
@@ -79,7 +79,7 @@ Check a design change with `bun run test` here, which includes `bun test ./desig
 
 ## Test and refresh artwork
 
-Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to check lighting and design, then build the site. Chromium and WebKit check the live flock, reduced motion, time controls, prompts, films, downloads, fallback and kit. Chromium also checks clipboard contents, the wave, a throw and a catch in the air. No physical phones are required.
+Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to check lighting and design, then build the site. Chromium and WebKit check the live flock, reduced motion, time controls, prompts, films, downloads, fallback and kit. Chromium also checks clipboard contents with and without clipboard permission, the wave, a throw and a catch in the air. No physical phones are required.
 
 After changing the flock, logo or scenery, run `bun run brand` with the system zip utility available. Chromium renders the flock at noon for `public/banner.png` and the transparent still `public/flock.webp`. The script rebuilds `public/brand-kit.zip`. Keep the still aligned with the live flock. The scenery is an SVG drawn in `scenery.ts`. Poses and shadows use Three.js.
 

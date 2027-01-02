@@ -146,6 +146,37 @@ async function checkWave(browser) {
   await page.close()
 }
 
+// A browser that refuses the Clipboard API (in-app browsers, plain http) still copies the prompt.
+async function checkRefusedClipboard(browser) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto(base)
+  const label = page.locator('#copy-prompt span')
+  await page.locator('[aria-controls=setup]').click()
+  await page.locator('#copy-prompt').click()
+  await page.waitForFunction(() => document.querySelector('#copy-prompt span').textContent === 'Copied!')
+  await context.grantPermissions(['clipboard-read'])
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    (await page.locator('#setup').textContent()).trim(),
+  )
+  // When the copy command fails too, the button says how to copy the selected text.
+  await page.evaluate(() => {
+    document.execCommand = () => false
+  })
+  await page.locator('[aria-controls=hat]').click()
+  await page.locator('#copy-prompt').click()
+  await page.waitForFunction(() =>
+    document.querySelector('#copy-prompt span').textContent.startsWith('Press'),
+  )
+  assert.equal(
+    await page.evaluate(() => String(getSelection()).trim()),
+    (await page.locator('#hat').textContent()).trim(),
+  )
+  assert.match(await label.textContent(), /^Press (⌘C|Ctrl\+C)$/)
+  await context.close()
+}
+
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 const base = server.resolvedUrls.local[0]
 try {
@@ -288,6 +319,7 @@ try {
       assert.deepEqual(errors, [])
       await checkKit(browser, width)
       if (engine === chromium) await checkWave(browser)
+      if (engine === chromium) await checkRefusedClipboard(browser)
       console.log(engine.name(), width, 'live and fallback', 'passed')
     } finally {
       await browser.close()
