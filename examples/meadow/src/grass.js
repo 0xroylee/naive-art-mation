@@ -12,7 +12,20 @@ export function ground(x, z) {
   )
 }
 
+function soil(x, z) {
+  return 0.97 + 0.23 * sin(x + 0.33 * z) + 0.15 * cos(2 * z - x)
+}
+function slope(x, z) {
+  const e = 0.05
+  return new T.Vector3(
+    ground(x - e, z) - ground(x + e, z),
+    2 * e,
+    ground(x, z - e) - ground(x, z + e),
+  ).normalize()
+}
+
 // All stems share a travelling front. Roots stay fixed while tips trail downwind.
+// Returns tread(spots): call it once with [x, z, size] per sheep, then write 1 (standing) to 0 (in the air) per sheep.
 export function meadow(scene, clock, lift) {
   const turf = new T.PlaneGeometry(60, 40, 240, 160)
   turf.rotateX(-Math.PI / 2)
@@ -24,9 +37,7 @@ export function meadow(scene, clock, lift) {
     const x = p.getX(i),
       z = p.getZ(i)
     p.setY(i, ground(x, z))
-    tint
-      .setRGB(0.078, 0.315, 0.042)
-      .multiplyScalar(0.97 + 0.23 * sin(x + 0.33 * z) + 0.15 * cos(2 * z - x) + 0.12 * rand())
+    tint.setRGB(0.078, 0.315, 0.042).multiplyScalar(soil(x, z) + 0.12 * rand())
     colors.push(tint.r, tint.g, tint.b)
   }
   turf.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
@@ -37,15 +48,23 @@ export function meadow(scene, clock, lift) {
   const vertices = [],
     pigment = [],
     bend = [],
-    indices = []
+    indices = [],
+    normals = [],
+    roots = []
+  let root = [0, 0],
+    up = slope(0, 0)
+  const earth = new T.Color()
   function point(x, y, z, c, b) {
     vertices.push(x, y, z)
     pigment.push(c.r, c.g, c.b)
     bend.push(b)
+    // Every blade is lit like the ground under its tuft, so the field shades as one surface.
+    normals.push(up.x, up.y, up.z)
+    roots.push(root)
   }
   function strip(x, y, z, h, w, dx, dz, c) {
     let i = bend.length
-    const bottom = c.clone().multiplyScalar(0.46)
+    const bottom = earth.setRGB(0.078, 0.315, 0.042).multiplyScalar(soil(x, z) + 0.06)
     const top = c.clone().multiplyScalar(1.46)
     for (const s of [-1, 1]) point(x + w * s, y, z, bottom, 0)
     for (const s of [-1, 1]) point(x + dx * 0.28 + w * 0.65 * s, y + h * 0.62, z + dz * 0.35, c, h * 0.28)
@@ -62,6 +81,8 @@ export function meadow(scene, clock, lift) {
       (0.14 + 0.24 * rand()) * (1 + 0.19 * sin(2 * x + z) + 0.2 * cos(1.4 * z - x)) * (z > 2 ? 1.36 : 1)
     const c = greens[Math.floor(rand() * greens.length)]
     const y = ground(x, z) - 0.025
+    root = [x, z]
+    up = slope(x, z)
     for (let j = 0; j < 3; j++) {
       strip(
         x + (j - 1) * 0.052,
@@ -109,16 +130,19 @@ export function meadow(scene, clock, lift) {
     ['position', vertices, 3],
     ['color', pigment, 3],
     ['flex', bend, 1],
+    ['normal', normals, 3],
   ])
     geo.setAttribute(attr, new T.Float32BufferAttribute(data, n))
   geo.setIndex(indices)
-  geo.computeVertexNormals()
+  const press = { value: new Float32Array(1).fill(1) }
   const mat = new T.MeshLambertMaterial({ vertexColors: true })
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.phase = clock
     shader.uniforms.lift = lift
+    shader.uniforms.press = press
     shader.vertexShader =
-      'uniform float lift; uniform float phase; attribute float flex;\n' +
+      `uniform float lift; uniform float phase; uniform float press[${press.value.length}];
+      attribute float flex; attribute vec3 tread;\n` +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `
@@ -128,6 +152,9 @@ export function meadow(scene, clock, lift) {
       float lean=.3+gust*.99+ripple;
       transformed.x+=flex*lean*.8;
       transformed.y-=flex*lean*lean*.17;
+      vec2 away=tread.xy/127.*press[int(tread.z)];
+      transformed.xz+=away*flex*.7;
+      transformed.y-=flex*(1.-sqrt(1.-.49*dot(away,away)));
       vColor.rgb*=.87+.41*gust+ripple*.28;
       vec2 under=position.xz*vec2(1.,.81);
       vColor.rgb*=1.-(.79-.48*lift)*exp(-1.3*dot(under,under));
@@ -137,4 +164,33 @@ export function meadow(scene, clock, lift) {
   const blades = new T.Mesh(geo, mat)
   blades.receiveShadow = true
   scene.add(blades)
+  // Grass leans away from each sheep that stands on it and springs back while the sheep is in the air.
+  return function tread(spots) {
+    const data = new Int8Array(roots.length * 3)
+    const near = spots.slice(0, 127)
+    let last, push
+    roots.forEach((at, v) => {
+      if (at !== last) {
+        last = at
+        push = [0, 0, 0]
+        let best = 1
+        near.forEach(([x, z, size], i) => {
+          // Pressed among the legs (0.6 of the model's size), upright again one size further out.
+          const dx = at[0] - x,
+            dz = at[1] - z,
+            reach = Math.hypot(dx, dz),
+            far = max(0, reach / size - 0.6)
+          if (far >= best) return
+          best = far
+          const lean = (127 * (1 - far * far * (3 - 2 * far))) / max(reach, 1e-4)
+          push = [dx * lean, dz * lean, i]
+        })
+      }
+      data.set(push, v * 3)
+    })
+    roots.length = 0
+    geo.setAttribute('tread', new T.Int8BufferAttribute(data, 3))
+    press.value = new Float32Array(max(1, near.length)).fill(1)
+    return press.value
+  }
 }
