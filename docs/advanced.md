@@ -32,17 +32,20 @@ The [one-command setup](../README.md#install) installs the CLI inside your new p
 
 ### Install the CLI globally
 
-To run `naiveit` from any directory, install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Git and Node.js](../README.md#what-you-need). If you already have the repository, start with `bun install --frozen-lockfile` in its root.
+Install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Node.js and npm](../README.md#what-you-need). Download `naiveit-0.3.0.tgz` from [the CLI release](https://github.com/0xroylee/naiveit/releases/tag/v0.3.0). Run these commands in the download folder.
 
 ```sh
-git clone https://github.com/0xroylee/naiveit.git
-cd naiveit
-bun install --frozen-lockfile
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
-naiveit --help
+npm install -g ./naiveit-0.3.0.tgz
+naiveit
 ```
 
-Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. To try a puppet, run `cd ..`, then `naiveit character create mypuppet`, `cd mypuppet` and `naiveit dev --lan`.
+The bare command prints help. To create and preview a puppet, run these commands where you keep your projects.
+
+```sh
+naiveit character create mypuppet
+cd mypuppet
+naiveit dev
+```
 
 To use a checkout directly, choose one of these options.
 
