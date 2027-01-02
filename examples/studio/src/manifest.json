@@ -34,11 +34,6 @@
       "id": "dog",
       "archetype": "quadruped",
       "source": "examples/elevator/art/dog.sculta"
-    },
-    {
-      "id": "inspector",
-      "archetype": "skinned-human",
-      "source": "examples/humanoid/public/models/inspector.glb"
     }
   ],
   "parts": [

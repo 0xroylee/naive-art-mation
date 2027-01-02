@@ -34,10 +34,7 @@ test('each time of day returns its own keyframe exactly', () => {
     shadow: '#39180c',
     shadowOpacity: 0.32,
   })
-  const [x, y, z] = lookAt(times.noon, false).from
-  expect(x).toBeCloseTo(-2.4, 6)
-  expect(y).toBeCloseTo(5, 6)
-  expect(z).toBe(3)
+  expect(lookAt(times.noon, false).from).toEqual([-2.4, 5, 3])
   expect(lookAt(times.sunset, false)).toMatchObject({
     sky: '#ff9e6b',
     back: '#c9a45e',
@@ -68,7 +65,8 @@ test('a time between two keyframes lies between them, and the ends hold', () => 
 
 test('the key light swings from the left in the morning to the right at sunset', () => {
   expect(keyAcross(times.morning)).toBeLessThan(0)
-  expect(keyAcross(times.noon)).toBeLessThan(0)
+  expect(keyAcross(0.56)).toBeLessThan(0)
+  expect(keyAcross(0.58)).toBeGreaterThan(0)
   expect(keyAcross(times.sunset)).toBeGreaterThan(0)
   // From the horizon to about 0.2 the key still moves a little further left.
   for (let t = 0.2; t < 0.95; t += 0.02) expect(keyAcross(t + 0.02)).toBeGreaterThan(keyAcross(t))
@@ -77,7 +75,10 @@ test('the key light swings from the left in the morning to the right at sunset',
 test('night has one set of colours whatever the time', () => {
   const early = lookAt(0.1, true)
   const late = lookAt(0.9, true)
-  for (const part of scenery) expect(early[part]).toBe(late[part])
+  expect(early.from[0]).toBeLessThan(0)
+  expect(late.from[0]).toBeGreaterThan(0)
+  expect(lookAt(times.moon, true).from).toEqual([2.2, 4.2, 2.6])
+  expect({ ...early, t: late.t, from: late.from }).toEqual(late)
   expect(early).toMatchObject({
     night: true,
     sky: '#1b2a63',
@@ -90,7 +91,6 @@ test('night has one set of colours whatever the time', () => {
     fillSky: '#9aa6ff',
     fillGround: '#3a4a78',
     ambient: 1.25,
-    from: [2.2, 4.2, 2.6],
     shadow: '#0a1029',
     shadowOpacity: 0.4,
   })

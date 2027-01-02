@@ -17,8 +17,6 @@ const scenes = [
   ['skit', 'The Handoff', ['clerk', 'cup']],
   ['studio', 'Character Studio', ['ken', ...library.parts.map(({ source }) => basename(source, '.sculta'))]],
   ['elevator', 'The Last Elevator', ['rider', 'dog', 'ken', 'guard', 'clerk']],
-  ['episode', 'The Last Lantern', ['mika', 'cat', 'lantern']],
-  ['show', 'Borrowed Light', ['keeper', 'star']],
   ['flair', 'The Flair Booth', ['bartender', 'props']],
 ] as const
 
@@ -26,8 +24,6 @@ function checkAssets(folder: string, models: readonly string[]) {
   const required = ['index.html', ...models.map((id) => 'models/' + id + '.glb')]
   const studio = basename(folder) === 'studio'
   if (studio) required.push('LICENSE.sculta-3d.txt')
-  if (basename(folder) === 'episode') required.push('fonts/ja.woff2', 'fonts/zh-Hant.woff2', 'fonts/OFL.txt')
-  if (basename(folder) === 'show') required.push('audio/borrowed-light.mp3')
   // Check Vite's hashed entry points, lazy chunks and Studio's reference image.
   for (const file of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
     const path = join(folder, file)

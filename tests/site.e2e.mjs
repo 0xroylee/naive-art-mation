@@ -238,9 +238,9 @@ for (const [engine, width, height, prefix] of [
         .locator('#editor')
         .evaluate((el) => el.contains(document.activeElement) && el.scrollWidth <= el.clientWidth),
     )
-    assert.equal(requests.filter((url) => /\/(studio|elevator|episode|show|flair)\//.test(url)).length, 0)
+    assert.equal(requests.filter((url) => /\/(studio|elevator|flair)\//.test(url)).length, 0)
     const links = await page.locator('#arcade a').evaluateAll((anchors) => anchors.map((a) => a.href))
-    const routes = ['studio', 'elevator', 'episode', 'show', 'flair']
+    const routes = ['studio', 'elevator', 'flair']
     assert.deepEqual(
       links,
       routes.map((id) => base + id + '/'),

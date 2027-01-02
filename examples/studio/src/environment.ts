@@ -329,9 +329,13 @@ export function createEnvironment(scene: Scene, renderer: WebGLRenderer) {
   floor.paint.translate(0, 512)
   floorboards(floor.paint)
   floor.mesh.rotation.x = -Math.PI / 2
-  const shadow = new Mesh(new PlaneGeometry(4, 4), new ShadowMaterial({ opacity: 0.4, color: 0x271628 }))
+  const shadow = new Mesh(
+    new PlaneGeometry(4, 4),
+    new ShadowMaterial({ opacity: 0.4, color: 0x271628, depthWrite: false }),
+  )
   shadow.rotation.x = -Math.PI / 2
   shadow.position.y = 0.0005
+  shadow.renderOrder = 1
   shadow.receiveShadow = true
   scene.add(shadow)
   const sun = paintedPlane(scene, 1.36, 1.36, 400, 400)
@@ -424,6 +428,7 @@ export function bindFootContacts(scene: Scene, model: Object3D) {
   halo(bodyShadow.paint, 64, 64, 64, '#190d17d0')
   bodyShadow.mesh.material.transparent = true
   bodyShadow.mesh.material.depthWrite = false
+  bodyShadow.mesh.renderOrder = 2
   bodyShadow.mesh.rotation.x = -Math.PI / 2
   const feet = ['L', 'R'].map((side) => {
     const sole = model.getObjectByName('tread' + side) ?? model.getObjectByName('sole' + side)
@@ -432,6 +437,7 @@ export function bindFootContacts(scene: Scene, model: Object3D) {
     halo(patch.paint, 64, 64, 64, '#190d17df')
     patch.mesh.material.transparent = true
     patch.mesh.material.depthWrite = false
+    patch.mesh.renderOrder = 3
     patch.mesh.rotation.x = -Math.PI / 2
     return { sole, mesh: patch.mesh }
   })

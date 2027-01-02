@@ -108,22 +108,22 @@ function mix(a: Palette, b: Palette, k: number) {
 
 export function lookAt(t: number, night: boolean): Look {
   const at = onArc(t)
-  // The moon keeps one colour and one direction wherever it is painted.
-  if (night) return { t: at, night, ...moonlight, from: [2.2, 4.2, 2.6] }
+  const offset = at - times.noon
+  if (night) {
+    const side = Math.max(-1, Math.min(1, offset / (times.moon - times.noon)))
+    return { t: at, night, ...moonlight, from: [2.2 * side, 4.2, 2.6] }
+  }
   const [earlier, later] = at < times.noon ? (['morning', 'noon'] as const) : (['noon', 'sunset'] as const)
   const progress = (at - times[earlier]) / (times[later] - times[earlier])
   const palettes = { morning, noon, sunset }
+  // Ease out the original left-hand face light soon after noon.
+  const fade = Math.max(0, Math.min(1, offset / 0.12))
+  const left = 2.4 * Math.sin(Math.PI * at) * (1 - fade * fade * (3 - 2 * fade))
   return {
     t: at,
     night,
     ...mix(palettes[earlier], palettes[later], Math.max(0, Math.min(1, progress))),
-    // At noon the key sits where the theatre has always had it, up and to the left.
-    // The sun swings it from there.
-    from: [
-      -3.4 * Math.cos(Math.PI * at) - 2.4 * Math.sin(Math.PI * at),
-      1.6 + 3.4 * Math.sin(Math.PI * at),
-      3,
-    ],
+    from: [3.4 * Math.sin(Math.PI * offset) - left, 1.6 + 3.4 * Math.sin(Math.PI * at), 3],
   }
 }
 
