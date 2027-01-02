@@ -21,6 +21,8 @@ Use `--base attendant` for the night station uniform. In the studio, try `?actor
 
 The new directory owns the editable Sculta files, TypeScript, instructions, and recipe. Use `naiveit cast list` for examples and `naiveit parts list` for compatible parts. The `courier` and `clerk` presets use the same adjustable body. The clerk preset lengthens the limbs and removes the postal kit. The dedicated elevator clerk is a separate sculpt.
 
+In **Cast**, move **Build** from 0% to 100% to make a stout version of the same figure. **Save recipe** stores the slider as `build` from 0 through 1. If you leave it out, the figure keeps its original build of 0. Ken and the terrier have no Build slider.
+
 Edit `src/recipe.json` for permanent choices. The four biped scales range from 0.9 to 1.1. The cap, satchel and parcel are optional. The sliders and checkboxes preview variations. Save recipe downloads a JSON file you can put in `src/recipe.json`. Watch story carries the preview settings in its URL. The CLI renders the saved recipe. The catalog in `src/manifest.json` maps the body and accessories to their source files. Keep the pivot names when editing.
 
 Review the contact sheet under `.scratch/characters/` before changing timed motion. Compare the hat tilt, stride, knees and hand contact to the supplied reference. Test the smallest arms with the widest shoulders. Check the silhouette at 320 px. The original reference PNG is provided for local art direction.

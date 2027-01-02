@@ -27,6 +27,7 @@ type Recipe =
       shoulderScale: number
       armScale: number
       legScale: number
+      build?: number
       cap: boolean
       satchel: boolean
       parcel: boolean
@@ -126,6 +127,7 @@ async function recipeMeasurements(recipe: Recipe, directory: string) {
   }
   const { measurements, quadrupedMeasurements } = await import(join(studio, 'src', 'dimensions.ts'))
   if (recipe.defaultActor === 'quadruped') {
+    if ('build' in recipe) throw Error('Build only applies to bipeds. Remove build from the terrier recipe.')
     if ('ground' in recipe) throw Error('A terrier stands on the boards. Remove ground from the recipe.')
     return quadrupedMeasurements(recipe)
   }

@@ -35,3 +35,4 @@ export {
   type QuadrupedPose,
   type QuadrupedProportions,
 } from './quadruped.js'
+export { assertBuild, bindBuild, buildLengths, type BuildSizes, type BuildValues } from './build.js'

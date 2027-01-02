@@ -248,3 +248,17 @@ const foreleg = limbIK(dog.skeleton, 'frontL')
 ```
 
 `quadrupedModules()` describes the torso, head, tail, iris controls, mouth socket and four chains (`frontL`, `frontR`, `hindL`, `hindR`). Attach a prop to `dog.mouth` to follow the muzzle.
+
+## Adjust a biped's build
+
+Call `bindBuild(model)` once on the assembled courier before posing it. Pass the build and the four size settings to `apply`. Use the returned factors and offsets when posing the joints and placing the parcel.
+
+```ts
+import { bindBuild } from '@naiveit/puppet'
+
+const body = bindBuild(model)
+const sizes = { headScale: 1, shoulderScale: 1, armScale: 1, legScale: 1 }
+const poseValues = body.apply(0.6, sizes)
+```
+
+Build ranges from 0 to 1. At 1 the same figure is stout. Calling `body.apply(0, sizes)` restores the exact original geometry and transforms changed by the binding. Call `body.dispose()` before replacing the model or outfit. It restores those originals and frees the reshaped geometry.

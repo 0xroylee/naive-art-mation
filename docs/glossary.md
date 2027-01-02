@@ -11,6 +11,7 @@ This page explains each name in Naiveit in plain words. The groups follow the or
 | **AI helper** | Claude Code or Codex. A program that reads and writes files on your computer when you ask it in a chat. |
 | **Puppet**, **character**, **actor** | All three mean one wooden figure you make. |
 | **Base** | The body a new puppet starts from: `courier` (the default), `clerk` or `attendant`. |
+| **Build** | A slider in Cast that changes the shape of a biped. In the recipe, `build` runs from 0 for the original figure to 1 for a stout version of the same figure. |
 | **Cast** | The puppets that already come with Naiveit. See them with `naiveit cast list`. |
 | **Parts** | Heads, hair, outfits and accessories you can swap. See them with `naiveit parts list`. |
 | **Recipe** | The file `src/recipe.json` in your puppet's folder. It remembers your choices: base, sizes, head, cap and so on. |
