@@ -102,7 +102,7 @@ for (const [x, z, w, h, c] of [
   hill.scale.set(w, h, 8)
   scene.add(hill)
 }
-meadow(scene, phase, lift)
+const tread = meadow(scene, phase, lift)
 
 // Change just the blue-green painted wool hats on the distant carvings.
 const variants = [flock]
@@ -163,6 +163,7 @@ for (let row = 0; row < 10; row++) {
     add(x, z + rand() * 0.68 - 0.34, 0.52 + 0.19 * rand(), (rand() - 0.5) * 2.64)
   }
 }
+const press = tread(sheep.map(({ model }) => [model.position.x, model.position.z, model.scale.x]))
 const petals = []
 const petalGeo = new T.SphereGeometry(1, 7, 5)
 for (let i = 0; i < 96; i++) {
@@ -192,6 +193,7 @@ function draw(ms) {
     )
     obj.rotation.set(4 * a + f * 40, 2 * a + f * 17, 3 * a + f * 30)
   }
+  let n = 0
   for (const { model, hero, body, head, pom, ears, legs, offset, peak, height, y } of sheep) {
     const local = ((t - peak + 12) % 8) - 4
     const { u, jump } = hop(local, height)
@@ -199,6 +201,7 @@ function draw(ms) {
     const breath = sin(a * 2 + offset)
     const wind = exp(-((local * 1.36) ** 2))
     if (hero) lift.value = jump
+    press[n++] = 1 - jump
     model.position.y = y + height * jump
     body.position.y = 0.75 + 0.026 * breath - 0.165 * squat
     body.scale.y = 1 + 0.02 * breath - 0.105 * squat
