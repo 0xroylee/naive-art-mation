@@ -31,7 +31,7 @@ Run `bun scripts/context.mjs acting.remix` or `bun scripts/context.mjs capture.s
 
 Run `bun run check` for socket, prop, continuity and reverse-seek checks. With Web Game Lab on your PATH, run `naiveit playtest` to exercise both endings and replay at 390 × 844 in touch Chromium and 320 × 568 in pointer WebKit. Captures go in `.scratch/playtest/`. Run `naiveit critique --fail-on-findings` to check the named beats against the controls and thumb area.
 
-With FFmpeg installed, export silent 1080 × 1920 takes to unused paths.
+With FFmpeg installed, export 1080 × 1920 takes with sound to unused paths. The game stays silent during live play. Edit `soundtrack(take)` in [main.ts](src/main.ts) for the pour, catch and spill or [shaker.ts](src/shaker.ts) for the ice hitting the tin. Both use [foley.ts](src/foley.ts) to mix the take. Add `--audio <file>` to mix in local audio.
 
 ```sh
 naiveit film --take serve --out .scratch/serve.mp4

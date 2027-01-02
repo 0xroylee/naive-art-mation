@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 
 // Standalone projects carry editable files and never import the workspace.
 export const copies = {
+  'foley.ts': ['flair'],
   'courier.ts': ['studio'],
   'ik.ts': ['studio'],
   'two-bone.ts': ['studio', 'elevator', 'flair'],

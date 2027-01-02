@@ -49,7 +49,7 @@ Run the `character` commands inside the puppet's folder.
 
 | Command | What it does |
 | --- | --- |
-| `naiveit film` | Saves a 1080 × 1920 video. Add `--take <name>` to pick the performance, `--out <file.mp4>` to name the file, and `--audio <file>` to add sound. Needs [FFmpeg](https://ffmpeg.org/download.html). |
+| `naiveit film` | Saves a 1080 × 1920 video. Add `--take <name>` to pick the performance, `--out <file.mp4>` to name the file, and `--audio <file>` to add local audio. Film includes the story’s optional soundtrack and mixes both sources when present. Needs [FFmpeg](https://ffmpeg.org/download.html). |
 | `naiveit build` | Makes a `dist` folder you can put on any web host. |
 
 ## Work with files

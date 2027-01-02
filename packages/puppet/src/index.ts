@@ -1,5 +1,6 @@
 export { disposePuppet } from './dispose.js'
 export { effect, type EffectKind } from './effect.js'
+export * from './foley.js'
 export { lighting, type LightingPreset } from './lighting.js'
 export { meadow, type MeadowOptions } from './meadow.js'
 export {

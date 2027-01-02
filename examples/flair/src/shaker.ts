@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { paintCast } from './paint'
 import { dressCounter } from './counter'
 import { bind } from './stage'
+import { soundtrackUrl, type FoleyCue } from './foley'
 import { shake } from './shake'
 
 const canvas = document.querySelector('canvas')!
@@ -26,6 +27,7 @@ const rests = eyes.map(({ pupil, spark }) => [pupil.position.clone(), spark.posi
 const hair = head.getObjectByName('lock')!
 const tie = body.getObjectByName('tie_clean')!
 const durationMs = 6000
+const strokes = [0.8, 3.53]
 const { sin, cos, PI } = Math
 const smooth = MathUtils.smoothstep
 const axis = new Vector3()
@@ -35,7 +37,7 @@ function draw(ms: number) {
   const second = smooth(t, 2.99, 3.57) - smooth(t, 5.11, 5.69)
   const side = first - second
   const lift = first + second
-  const stroke = shake(t - 0.8) + shake(t - 3.53)
+  const stroke = shake(t - strokes[0]) + shake(t - strokes[1])
   const attention = smooth(t, 0.06, 0.6) - 2 * smooth(t, 2.28, 3.25) + smooth(t, 5.06, 5.68)
   const lean = 0.088 * side + 0.022 * stroke
   body.rotation.z = -lean
@@ -108,6 +110,23 @@ Object.assign(window, {
         ],
         masks: [],
       }
+    },
+    soundtrack(id: string) {
+      if (id !== 'shake') throw Error('Unknown take ' + id)
+      const cues: FoleyCue[] = []
+      for (const start of strokes) {
+        cues.push({ atMs: start * 1000 - 420, kind: 'whoosh', gain: 0.35 })
+        // Five cycles in 1.6 seconds. The ice hits at each reversal.
+        for (let i = 0; i < 10; i++) {
+          const offset = 80 + 160 * i
+          cues.push({
+            atMs: start * 1000 + offset,
+            kind: i % 2 ? 'clack' : 'clink',
+            gain: 0.42 * Math.abs(shake(offset / 1000)),
+          })
+        }
+      }
+      return soundtrackUrl(cues, durationMs)
     },
     render(_id: string, ms: number) {
       draw(ms)
