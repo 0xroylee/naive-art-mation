@@ -26,6 +26,12 @@ export interface CastFrame {
 export async function loadRiders(load: Load, ordinary = false) {
   const finish = wood()
   const actors = await loadPuppets(load, finish)
+  // Clones and rigid batches inherit both flags. Upper tiers own their shadow budget.
+  for (const actor of actors) {
+    actor.model.traverse((part) => {
+      if ('isMesh' in part) part.castShadow = part.receiveShadow = true
+    })
+  }
   const group = new Group()
   let upper: ReturnType<typeof crowd>
   function initUpper(source: Mesh[]) {
@@ -173,5 +179,14 @@ export async function loadRiders(load: Load, ordinary = false) {
       disposePuppet(actor.model)
     }
   }
-  return { group, seek, dispose, counts, falling, initUpper, driver: () => actors[0].model.clone() }
+  return {
+    group,
+    seek,
+    dispose,
+    counts,
+    falling,
+    initUpper,
+    prepareUpper: () => upper.prepare(),
+    driver: () => actors[0].model.clone(),
+  }
 }

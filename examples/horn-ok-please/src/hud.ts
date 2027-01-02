@@ -1,6 +1,6 @@
+import type { State } from './rules'
 import { shareResults } from './share'
 import type { Cue } from './world/markers'
-import type { State } from './rules'
 export type Phase = 'start' | 'playing' | 'fall' | 'result'
 const key = 'horn-ok.endless.records.1'
 const metres = (d: number) => Math.floor(d).toLocaleString('en-US') + ' m'
@@ -62,7 +62,7 @@ export function hud(root: HTMLElement) {
     watch = el('watch') as HTMLButtonElement,
     take = el('take')
   const restart = el('restart') as HTMLButtonElement
-  const { prepare, picture } = shareResults(
+  const { prepare, picture, clearCard } = shareResults(
     el('share') as HTMLButtonElement,
     el('shareStatus'),
     el('copyScore') as HTMLTextAreaElement,
@@ -208,5 +208,5 @@ export function hud(root: HTMLElement) {
     }
     pads.dataset.hit = recent && v.grade !== 'miss' && ms - v.atMs < 145 ? v.lane : ''
   }
-  return { start, watch, take, restart, draw, picture }
+  return { start, watch, take, restart, draw, picture, clearCard }
 }

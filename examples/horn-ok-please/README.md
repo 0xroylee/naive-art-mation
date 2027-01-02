@@ -19,12 +19,13 @@ After [toolkit setup](../../README.md#install), run these commands from the repo
 
 ```sh
 (cd site && bun install --frozen-lockfile)
+(cd examples/studio && bun install --frozen-lockfile)
 cd examples/horn-ok-please
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
-The directory keeps its original name so existing links keep working. Studio’s browser worker compiles the [Sculta sources](art/world/) and character parts in memory. The cabin and first 24 roof riders use articulated bodies. The [upper tiers](src/cast/crowd.ts) grow with the crowd using instanced carvings. Rendering cost still grows with the crowd.
+The directory keeps its original name so existing links keep working. Studio’s browser worker compiles the [Sculta sources](art/world/) and character parts in memory. The cabin and first 24 roof riders use articulated bodies. The [upper tiers](src/cast/crowd.ts) grow with the crowd using instanced carvings. Rendering cost still grows with the crowd. See the [performance checks](PERFORMANCE.md) for shadow and high-DPI limits, startup and scorecard regressions.
 
 The [rhythm chart](src/songs/ride.ts) shares a clock with the [live band](src/music/README.md). Try [brass](https://tunak-tunak-bus.pages.dev/?band=brass) or [drums](https://tunak-tunak-bus.pages.dev/?band=drums) in place of the default offbeat bass.
 

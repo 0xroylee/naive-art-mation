@@ -89,7 +89,7 @@ function installDrivingPoses() {
     }
   }
 }
-function sunlight(scene: T.Scene, bus: T.Object3D, cast: T.Group, renderer: T.WebGLRenderer) {
+function sunlight(scene: T.Scene, bus: T.Object3D, renderer: T.WebGLRenderer) {
   if (!renderer.shadowMap.enabled) {
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = T.PCFShadowMap
@@ -112,9 +112,6 @@ function sunlight(scene: T.Scene, bus: T.Object3D, cast: T.Group, renderer: T.We
       .filter((n) => n instanceof T.Mesh && !(n instanceof T.InstancedMesh))
       .forEach((n) => (n.receiveShadow = true))
   }
-  cast.traverse((n) => {
-    if (n instanceof T.Mesh) n.castShadow = n.receiveShadow = true
-  })
 }
 
 let shakyFrom = Infinity,
@@ -275,7 +272,14 @@ async function main() {
   let phase: Phase = 'start',
     run = route(song),
     now = 0
+  // Cap high-DPI work on very full roofs to the measured 1440 × 900 budget.
+  // Keep at least one pixel per CSS pixel and leave small canvases and exports alone.
+  let normalRatio = 1
+  let packedRatio = 1
   function draw(screen: Phase, state: State, ms: number, inspect = false) {
+    const packed = screen === 'playing' && state.riders > 2048 && mode !== 'film' && mode !== 'critique'
+    const ratio = packed ? packedRatio : normalRatio
+    if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio)
     const arriving = phase !== screen
     phase = screen
     now = ms
@@ -329,8 +333,8 @@ async function main() {
     )
     const kmh = state.overAt === null ? Math.round(speed * 3.6) : 0
     view.draw(phase, state, ms, distance, kmh, demo, cues[0], held, run.holding(), playback.speed)
-    sparks(ms, effects, bus.matrix, cast.falling)
-    sunlight(scene, bus, cast.group, renderer)
+    sparks.draw(ms, effects, bus.matrix, cast.falling)
+    sunlight(scene, bus, renderer)
     village(scene, path, bumpDistance)
     if (screen === 'result') {
       if (!workshop) workshop = repairScene(bus, cast.driver())
@@ -415,7 +419,8 @@ async function main() {
       innerWidth,
       innerHeight,
     )
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6))
+    normalRatio = Math.min(devicePixelRatio, 1.6)
+    packedRatio = Math.min(normalRatio, Math.max(1, Math.sqrt((1440 * 900) / (innerWidth * innerHeight))))
     renderer.setSize(innerWidth, innerHeight, false)
     draw(phase, run.state, now)
   }
@@ -426,6 +431,8 @@ async function main() {
     silentStart = 0
   const manual = mode === 'playtest'
   function stop() {
+    cancelWarmup?.()
+    cancelWarmup = undefined
     cancelAnimationFrame(frame)
     music?.dispose()
     music = undefined
@@ -479,11 +486,38 @@ async function main() {
     Object.assign(window, { naiveitStory: { ...hooks, counts: cast.counts, info: renderer.info.render } })
     return
   }
+  // Prepare only while the title is idle. Starting immediately keeps the lazy path.
+  let cancelWarmup: (() => void) | undefined
+  function warmup() {
+    cancelWarmup = undefined
+    // First hit effects and the first instanced roof tier are absent from the title render.
+    for (const object of [sparks.group, ...cast.prepareUpper()]) {
+      void renderer.compileAsync(object, camera, scene)
+    }
+    workshop = repairScene(bus, cast.driver())
+    workshop.frame(innerWidth, innerHeight)
+    try {
+      // The extra light changes the shader variants used by the entire scene.
+      void renderer.compileAsync(scene, workshop.camera)
+    } finally {
+      workshop.hide()
+    }
+  }
+  if (!manual) {
+    if (typeof requestIdleCallback === 'function') {
+      const idle = requestIdleCallback(warmup)
+      cancelWarmup = () => cancelIdleCallback(idle)
+    } else {
+      const timer = setTimeout(warmup, 100)
+      cancelWarmup = () => clearTimeout(timer)
+    }
+  }
   for (const action of [view.restart, view.start, view.take])
     action.addEventListener('click', () => begin(false))
   view.watch.addEventListener('click', () => begin(true))
   async function begin(auto: boolean) {
     stop()
+    view.clearCard()
     controls.clear()
     sustain = honking = previousFrame = 0
     demo = auto
@@ -520,6 +554,7 @@ async function main() {
   window.addEventListener('pagehide', (event) => {
     if (event.persisted) return
     stop()
+    view.clearCard()
     cast.dispose()
     world.dispose()
     renderer.dispose()

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Performance Inspector"
+  short_description: "Benchmark browser games and isolate frame stalls"
+  default_prompt: "Use $game-performance-inspect to benchmark this browser game, investigate frame stalls and compare a fix against the same workload."
