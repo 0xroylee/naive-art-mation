@@ -1,110 +1,80 @@
 import shake from '../examples/flair/src/shake.ts?raw'
 import hop from '../examples/meadow/src/hop.js?raw'
-import { bindCommentary } from './commentary'
+import { bindCatch } from './catch'
 import { bindLight } from './light'
 import { mountScenery } from './scenery'
-import { bindScript } from './script'
-import { bindVerbs } from './verbs'
-import { bindWardrobe } from './wardrobe'
+
 const canvas = document.querySelector('canvas')!
 const cast = document.querySelector<HTMLElement>('#cast')!
-const controls = document.querySelector('fieldset')!
+const poke = document.querySelector<HTMLButtonElement>('.poke')!
+const hint = document.querySelector<HTMLElement>('#play-hint')!
+const day = hint.textContent
 const announcement = document.querySelector<HTMLElement>('[role="status"]')!
-
-const tools = document.querySelector<HTMLElement>('#play-tools')!
-const scenery = mountScenery(document.querySelector<HTMLElement>('.scenery')!)
-bindScript(canvas, controls, copy)
-const choose = bindVerbs()
 const sky = bindLight({
-  scenery,
+  scenery: mountScenery(document.querySelector<HTMLElement>('.scenery')!),
   buttons: document.querySelectorAll<HTMLButtonElement>('[data-time]'),
-  touch: () => choose('light'),
+  touch: () => {},
 })
+function updateCaption() {
+  if (canvas.dataset.sheep && canvas.dataset.sheep !== 'home') return
+  const caption = document.body.classList.contains('night') ? 'Night shift. Everyone is lying down.' : day
+  if (hint.textContent !== caption) hint.textContent = caption
+}
+document.addEventListener('light', updateCaption)
 
 function showStill() {
-  document.querySelector<HTMLButtonElement>('#toss')!.disabled = true
-  tools.hidden = true
-  // Without a stage only the Make panel has something to offer.
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-verb]'))
-    button.disabled = button.dataset.verb !== 'make'
-  choose('make')
-  canvas.closest('.scene')?.classList.remove('live')
   cast.hidden = false
-  canvas.hidden = controls.hidden = true
+  canvas.hidden = poke.hidden = hint.hidden = true
   document.querySelector<HTMLElement>('#stage-error')!.hidden = false
 }
 
 canvas.addEventListener('webglcontextlost', showStill)
-import('./stage')
-  .then(async ({ mountStage }) => {
-    const stage = await mountStage(canvas)
-    if (canvas.hidden) return
+import('./flock')
+  .then(async ({ mountFlock }) => {
+    const flock = await mountFlock(canvas, updateCaption)
+    if (canvas.hidden) return flock.dispose()
+    canvas.addEventListener('webglcontextlost', flock.dispose, { once: true })
+    sky.connect(flock.light)
     cast.hidden = true
-    controls.disabled = false
-    sky.connect(stage.light)
-    bindWardrobe(document.getElementById('wardrobe')!, stage)
-    bindCommentary(canvas, controls)
-    tools.hidden = false
-    void import('./record')
-      .then(({ bindRecording }) =>
-        bindRecording(canvas, document.getElementById('record')!, scenery.image, stage.castBounds),
-      )
-      .catch(() => {
-        announcement.textContent = 'Clip recording is unavailable.'
-      })
-    canvas.addEventListener('pickup', () => {
-      controls.querySelector('.playing')?.classList.remove('playing')
-      window.clearTimeout(timer)
-    })
-    let timer: number
-    for (const button of controls.querySelectorAll('button')) {
-      button.addEventListener('click', () => {
-        const action = button.dataset.action
-        if (action === 'reset') stage.reset()
-        else if (action === 'walk' || action === 'bow' || action === 'offer' || action === 'performance') {
-          stage.perform(action)
-        }
-        controls.querySelector('.playing')?.classList.remove('playing')
-        window.clearTimeout(timer)
-        announcement.textContent = 'Puppets: ' + button.textContent!.trim()
-        if (action === 'reset') return
-        button.classList.add('playing')
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        timer = window.setTimeout(
-          () => button.classList.remove('playing'),
-          action === 'performance' ? 6900 : 3300,
-        )
-      })
-    }
+    poke.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!poke.hidden) bindCatch(canvas, flock, hint)
+    poke.addEventListener(
+      'click',
+      () => {
+        if (flock.jump() && canvas.dataset.sheep === 'home') hint.textContent = 'They jumped. Still asleep.'
+      },
+      { signal: flock.signal },
+    )
   })
   .catch(showStill)
 
 const promptButtons = document.querySelectorAll<HTMLButtonElement>('.switcher button')
 const copyButton = document.querySelector<HTMLButtonElement>('#copy-prompt')!
 const copyLabel = copyButton.querySelector('span')!
+const copyAction = () => (document.getElementById('terminal')!.hidden ? 'Copy prompt' : 'Copy command')
 for (const button of promptButtons) {
   button.addEventListener('click', () => {
     for (const option of promptButtons) {
       option.setAttribute('aria-pressed', String(option === button))
       document.getElementById(option.getAttribute('aria-controls')!)!.hidden = option !== button
     }
-    copyLabel.textContent = 'Copy prompt'
+    window.clearTimeout(timers.get(copyLabel))
+    copyLabel.textContent = copyAction()
   })
 }
 
 const timers = new Map<HTMLElement, number>()
-async function copy(source: HTMLElement, label: HTMLElement, initialText: string) {
-  const text = source.textContent!.trim()
+async function copySource(source: HTMLElement, label: HTMLElement, initialText: string) {
+  window.clearTimeout(timers.get(label))
   try {
-    await navigator.clipboard.writeText(text)
+    await navigator.clipboard.writeText(source.textContent!.trim())
   } catch {
-    const selection = window.getSelection()
-    selection?.selectAllChildren(source)
+    label.textContent = initialText
+    window.getSelection()?.selectAllChildren(source)
     announcement.textContent = 'Copy unavailable. Copy the selected text manually.'
     return
   }
   announcement.textContent = 'Copied to clipboard'
-  window.clearTimeout(timers.get(label))
   label.textContent = 'Copied!'
   timers.set(
     label,
@@ -115,7 +85,11 @@ async function copy(source: HTMLElement, label: HTMLElement, initialText: string
 }
 
 copyButton.addEventListener('click', () => {
-  void copy(document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!, copyLabel, 'Copy prompt')
+  void copySource(
+    document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!,
+    copyLabel,
+    copyAction(),
+  )
 })
 
 // Each film keeps its own prompt, source and playback state.
@@ -133,7 +107,7 @@ for (const [id, source] of [
     const button = example.querySelector<HTMLButtonElement>(selector)!
     const label = button.querySelector('span')!
     const original = label.textContent!
-    button.addEventListener('click', () => void copy(target, label, original))
+    button.addEventListener('click', () => void copySource(target, label, original))
   }
   const film = example.querySelector('video')!
   let resume = true
@@ -141,7 +115,11 @@ for (const [id, source] of [
     if (!entry.isIntersecting) {
       if (film.played.length) resume = !film.paused
       if (!film.paused) film.pause()
-    } else if (resume && film.muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+    // preload="none" defers the movie but browsers still fetch a poster immediately.
+    if (!film.poster) film.poster = film.dataset.poster!
+    if (resume && film.muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void film.play().catch(() => {
         /* Native controls remain available. */
       })

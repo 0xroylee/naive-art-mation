@@ -9,7 +9,7 @@ const help = `Naiveit • run naiveit inside your game after creation
   naiveit asset import <file>               Set the active character
   naiveit cast list                         List the character library
   naiveit parts list                        List construction parts
-  naiveit character create <id> [--base courier|clerk|attendant] [--no-install]
+  naiveit character create <id> [--base courier|clerk|attendant|terrier] [--no-install]
                                             Copy the studio with an editable character
   naiveit character inspect <id>            Read the character recipe and proportions
   naiveit character check <id>              Run the studio's character checks

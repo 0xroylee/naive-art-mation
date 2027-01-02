@@ -1,6 +1,7 @@
 import './style.css'
 import { createStage } from './stage'
-import { beatsFor, finish, pass, takesFor } from './script'
+import { soundtrackUrl, type FoleyCue } from './foley'
+import { beatsFor, finish, landing, launch, pass, takesFor } from './script'
 import { decodeRecipe, defaultRecipe, encodeRecipe, type Recipe } from './recipe'
 
 const root = document.querySelector('main')!
@@ -198,6 +199,26 @@ Object.assign(window, {
         height: innerHeight * 0.2,
       })
       return { targets: stage.inspect(), masks }
+    },
+    soundtrack(id: string) {
+      const take = takes.find((t) => t.id === id)
+      if (!take) throw Error('Unknown take ' + id)
+      const throwAt = Math.max(take.input, beats.tell)
+      const cues: FoleyCue[] = [
+        { atMs: beats.pour - 250, kind: 'spill', gain: 0.55 },
+        { atMs: beats.cap, kind: 'clack' },
+        { atMs: throwAt + launch, kind: 'whoosh', gain: 0.65 },
+        { atMs: throwAt + landing, kind: 'thud', gain: 0.7 },
+      ]
+      if (id === 'serve') {
+        cues.push({ atMs: beats.catch + 620, kind: 'clink', gain: 0.65 })
+      } else {
+        cues.push(
+          { atMs: beats.spill - 100, kind: 'spill' },
+          { atMs: beats.spill + 90, kind: 'clack', gain: 0.7 },
+        )
+      }
+      return soundtrackUrl(cues, take.durationMs)
     },
     render(id: string, time: number) {
       const take = takes.find((t) => t.id === id)

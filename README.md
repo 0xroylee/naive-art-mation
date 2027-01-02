@@ -2,9 +2,9 @@
 
 *naive it* (verb): to carve it, paint it bright, and throw it across the room.
 
-[![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
+[![Naiveit: a flock of sheep on a small round earth](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-**Try it first.** Open [the puppet theatre](https://0xroylee.github.io/naiveit/) in your browser. Change a puppet's face and coat, pick one up and throw it, or drag the sun across the sky. There is nothing to install.
+**Try it first.** Open [the flock](https://0xroylee.github.io/naiveit/) in your browser. Pick up a sheep and throw it, poke one to start a wave, or drag the sun across the sky. There is nothing to install.
 
 [简体中文](README.zh-CN.md)
 
@@ -18,31 +18,44 @@ You don't need to draw or model anything. You describe the puppet, look at it, a
 
 Naiveit is free. Your AI helper's normal usage limits and charges still apply.
 
+<a name="install"></a>
+<a name="quick-start"></a>
+<a name="make-one-by-hand"></a>
+
 ## What you need
 
-Install these first.
+Install [Git](https://git-scm.com/downloads) and [Node.js](https://nodejs.org/) 22.18 or later with npm and npx. For help editing your puppet, use [Codex](https://github.com/openai/codex) or [Claude Code](https://claude.com/claude-code).
 
-| What | Why |
-| --- | --- |
-| [Git](https://git-scm.com/downloads) | Downloads Naiveit |
-| [Bun](https://bun.sh/docs/installation) 1.4.4 or newer | Runs Naiveit |
-| [Node.js](https://nodejs.org/) 22.18 or newer, or 24 LTS | Runs the preview page |
-| [Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex) | The AI helper that makes your puppet |
+## Start with one command
 
-Install these later, only if you need them.
+Run this command in the folder where you keep your projects.
 
-| What | When |
-| --- | --- |
-| Test browsers | Making pictures and videos of your puppet, and checking it at phone sizes. Your AI helper installs them when it needs them. If you work by hand, run `naiveit browsers` once. |
-| [FFmpeg](https://ffmpeg.org/download.html) | Saving your puppet as a video |
+```sh
+npx github:0xroylee/naiveit
+```
 
-Bigger projects use a few more tools. [Advanced](docs/advanced.md#extra-tools) lists them.
+This creates a new `mypuppet` folder with a courier puppet and its studio. It installs Bun, the Naiveit CLI and AI helper skills inside that project. Setup stops if the folder already exists. To choose another name, try `npx github:0xroylee/naiveit pip`.
 
-<a name="quick-start"></a>
+Open `mypuppet` in Codex or Claude Code and ask “Give the courier a blue coat and keep the cap.” Or preview it yourself.
+
+```sh
+cd mypuppet
+npm run dev
+```
+
+Open the link printed in the terminal. Change clothes in **Cast**, reshape the cap in **Carve** or set the scene in **Light**. Choose a move in **Acting** and press **Play**. Press **Ctrl+C** to stop. For a QR code to scan on the same Wi-Fi, run `npm run naiveit -- dev --lan`.
+
+<a name="run-from-this-checkout"></a>
+
+To use `naiveit` from any folder, see [Install the CLI globally](docs/advanced.md#install-the-cli-globally).
+
 <a name="start-with-a-prompt"></a>
 <a name="use-with-an-agent"></a>
+<a name="make-your-first-puppet"></a>
 
-## Make your first puppet
+## Start with an AI helper
+
+Already have `mypuppet`? [Keep going](#keep-going) in that folder. To have your helper set up a checkout from scratch instead, install [Bun](https://bun.sh/docs/installation) 1.4.4 or newer first.
 
 ### 1. Open an empty folder
 
@@ -56,7 +69,7 @@ Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.
 ```
 
-The helper downloads Naiveit into the folder and sets it up. It may ask before it runs a command. Say yes.
+The helper downloads Naiveit into the folder and sets it up. It may ask before it runs a command.
 
 ### 3. Answer its questions
 
@@ -83,45 +96,15 @@ Stay in the same chat and say what you want.
 
 Next time, open your puppet's folder in your helper. Start your message with `/naiveit` in Claude Code or `$naiveit` in Codex.
 
-<a name="install"></a>
-<a name="run-from-this-checkout"></a>
+## Performance benchmark
 
-## Make one by hand
+[Zero to sheeeeep](examples/zero-to-sheep/) builds a flock of 67 sheep every 31 seconds. We measured the optimized film before the round-earth update in #28. On an Apple M4, desktop Chromium 145 rendered that 1080 × 1920 version at **60.00 FPS** on average. The slowest 10 seconds averaged **59.91 FPS**.
 
-You can also make a puppet without an AI helper.
+![Five-second samples of frame rate, browser work per frame and JavaScript heap. Yellow marks warm-up.](docs/performance/flock.svg)
 
-### 1. Install Naiveit once
+The **15-minute limit** included setup, 31 seconds of warm-up and 14 minutes 20 seconds of measurements. After garbage collection, the JavaScript heap measured **6.08 MiB** at the start and **6.07 MiB** at the end.
 
-Open a terminal and run:
-
-```sh
-git clone https://github.com/0xroylee/naiveit.git
-cd naiveit
-bun install --frozen-lockfile
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
-naiveit --help
-```
-
-If the last line says `command not found`, read [The terminal can't find naiveit](examples/README.md#if-the-terminal-cannot-find-naiveit).
-
-### 2. Make a puppet
-
-Step out of the `naiveit` folder, then make the puppet beside it:
-
-```sh
-cd ..
-naiveit character create mypuppet
-cd mypuppet
-naiveit dev --lan
-```
-
-You can replace `mypuppet` with another name. Use lowercase letters and numbers, with single hyphens between words and no spaces.
-
-### 3. Play with it
-
-Scan the QR code in your terminal with a phone on the same Wi-Fi, or open the printed link on this computer. The page is your puppet's studio. **Cast** changes the body and clothes, **Carve** reshapes the cap, **Light** changes the light and the ground, and **Acting** picks a move. Press **Play** to watch it.
-
-Press **Ctrl+C** in the terminal to stop.
+[Five-second samples (CSV)](docs/performance/flock.csv) · [Run the benchmark](docs/performance.md#reproduce-the-flock-benchmark)
 
 <a name="docs"></a>
 <a name="development"></a>

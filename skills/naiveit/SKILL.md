@@ -10,11 +10,13 @@ description: Set up Naiveit or create, revise or animate an editable carved wood
 Accept plain English such as "Set this up", "Make a character" or "Give Edwin a nervous bow". Use prior messages, attached references and the active project first. For a concept request, return a design without editing files.
 
 - Setup alone needs no character brief. Verify setup and finish with one example prompt.
-- When the subject is missing, ask "Who should I make? A person, an animal or a talking object? You can also say surprise me." If a role alone leaves the design open, ask "What should stand out about them? A look, a personality or something they carry is enough."
+- When the subject is missing, ask "Who should I make? A job, a look or a habit is enough. You can also say surprise me." Offer only the starting bodies in [the workshop guide](references/workshop.md#pick-a-starting-body). When a request needs a body that none of them covers, such as a bird or a talking teapot, say so in one sentence and offer the closest starting body or a concept design without files. If a role alone leaves the design open, ask "What should stand out about them? A look, a personality or something they carry is enough."
 - For changes, ask which actor only if the target is ambiguous. For motion without a gesture or intent, ask "What should they do, and how should they feel?" If a requested likeness depends on a missing reference, ask for the picture or a description.
 - Ask only for missing details that change the result. Combine at most two short questions in one turn and wait before creating the actor. Offer examples. Skip questions when the user delegates choices or gives enough direction. "A sleepy baker with a floury apron" is enough. Default to one editable figure and a contact sheet. Never require technical settings.
 
 ## Set up the workspace
+
+In a starter with `node_modules/naiveit/bin/naiveit`, use `npm run --silent naiveit -- <command>` from that project for the commands below. Use `npm run dev` for preview. The project includes Bun and the skills. Work on the character in `src/recipe.json` unless the user asks for a separate one. Skip the checkout setup below.
 
 Resolve the toolkit once and keep its absolute path when changing directories. Prefer this checkout's `bin/naiveit`, then an installed `naiveit`. Follow symlinks to locate the toolkit root. If neither exists, use an accessible checkout the user supplied. For an installation request with no checkout, clone `https://github.com/0xroylee/naiveit.git` into a new folder. If access fails, ask for an accessible checkout. Leave existing directories intact.
 

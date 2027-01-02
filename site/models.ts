@@ -1,23 +1,29 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { NodeIO, VertexLayout } from '@gltf-transform/core'
+import { KHRMeshQuantization } from '@gltf-transform/extensions'
+import { prune, quantize, textureCompress } from '@gltf-transform/functions'
 import { zipSync } from 'fflate'
-import { exportMesh } from 'sculta-3d'
 
+// Pip shares the flock's lighter rig at landing-page scale. Keep the original
+// high-detail model in the download and clear stale copies from previous builds.
 await mkdir('public/models', { recursive: true })
-for (const name of [
-  'ken',
-  'courier',
-  'cap',
-  'satchel',
-  'parcel',
-  'attendant-face',
-  'swept-back',
-  'station-uniform',
-]) {
-  const source = await readFile('../examples/studio/art/' + name + '.sculta', 'utf8')
-  await writeFile(
-    'public/models/' + name + '.glb',
-    await exportMesh(source, 'glb', { scene: true, strict: true }),
+await rm('public/models/pip.glb', { force: true })
+const io = new NodeIO().registerExtensions([KHRMeshQuantization]).setVertexLayout(VertexLayout.SEPARATE)
+for (const name of ['flock', 'meadow']) {
+  const model = await io.read('../examples/meadow/public/' + name + '.glb')
+  // The globe uses only the windmill and trees. Leave its repeating grain UVs
+  // unquantized, since they extend beyond the unit square.
+  model
+    .getRoot()
+    .listNodes()
+    .find((node) => node.getName() === 'cloud')
+    ?.dispose()
+  await model.transform(
+    prune(),
+    textureCompress({ resize: [64, 64] }),
+    quantize({ pattern: /^(POSITION|NORMAL|COLOR_0)$/, quantizeNormal: 8 }),
   )
+  await io.write('public/models/' + name + '.glb', model)
 }
 
 // Bundle only the runnable project, excluding local dependencies and build output.
@@ -48,6 +54,7 @@ for (const file of [
   'art/props.sculta',
   'src/choreo.ts',
   'src/counter.ts',
+  'src/foley.ts',
   'src/hands.ts',
   'src/paint.ts',
   'src/recipe.ts',

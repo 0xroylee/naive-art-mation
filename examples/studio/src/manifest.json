@@ -120,6 +120,13 @@
       "source": "art/hands.sculta",
       "archetype": "biped",
       "finish": "painted-wood"
+    },
+    {
+      "id": "dog",
+      "slot": "body",
+      "source": "art/dog.sculta",
+      "archetype": "quadruped",
+      "finish": "painted-wood"
     }
   ],
   "presets": {
@@ -164,6 +171,13 @@
       "head": "attendant-face",
       "hair": "swept-back",
       "outfit": "station-uniform"
+    },
+    "terrier": {
+      "id": "terrier",
+      "defaultActor": "quadruped",
+      "headScale": 1,
+      "bodyScale": 1,
+      "legScale": 1
     }
   }
 }

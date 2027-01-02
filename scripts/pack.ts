@@ -24,6 +24,7 @@ try {
     [
       // The meadow is a standalone website download, never a CLI template or cast source.
       'examples/meadow',
+      'examples/zero-to-sheep', // This demo film is never a CLI template.
       'examples/skit/public/models',
       'examples/flair/public/models',
       'examples/studio/public/models',
@@ -48,7 +49,8 @@ try {
         !/^\.env(?:\.|$)/.test(basename(file)),
     })
   }
-  const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', process.cwd()], {
+  const destination = process.argv[2] ?? process.cwd()
+  const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', destination], {
     cwd: stage,
     stdout: 'inherit',
     stderr: 'inherit',

@@ -61,6 +61,11 @@ async function load() {
 
 test('reject invalid dimensions before posing or reporting measurements', async () => {
   const { pose } = await load()
+  for (const build of [1.01, -0.01, NaN]) {
+    const sizes = { ...normal, build }
+    expect(() => measurements(sizes)).toThrow('build')
+    expect(() => pose(0, { ...sizes, action: 'rest', skeleton: false, gaze: 0 })).toThrow('build')
+  }
   for (const name of controls) {
     for (const value of [0.899, 1.101, Number.NaN, Infinity]) {
       const sizes: Proportions = { ...normal, [name]: value }
@@ -316,3 +321,42 @@ test('the bartender tracks the glance, blinks and recoils without cloning on see
     for (const spy of spies) spy.mockRestore()
   }
 })
+
+test('every build keeps measured links, foot plants and held contacts at all size corners', async () => {
+  const { pose, point, node, checkLinks } = await load()
+  for (const build of [0, 0.5, 1])
+    for (const sizes of costumes()) {
+      const options = { ...sizes, build, gaze: 0, skeleton: false }
+      const mm = measurements(options)
+      for (const action of ['rest', 'walk', 'bow', 'offer', 'performance', 'toss', 'mishap'] as const) {
+        const trick = action === 'toss' || action === 'mishap'
+        const frames = trick ? 108 : action === 'performance' ? 180 : action === 'walk' ? 36 : 90
+        const planted = new Map<string, Vector3>()
+        for (let frame = 0; frame <= frames; frame++) {
+          const ms = (frame * 1000) / 30
+          pose(ms, { ...options, action })
+          checkLinks(mm, !trick)
+          expect(Math.abs(Math.min(point('soleL').y, point('soleR').y))).toBeLessThan(0.002)
+          for (const side of ['L', 'R']) {
+            const sole = point('sole' + side)
+            if (action !== 'walk' && sole.y <= 1e-6) {
+              const ground = planted.get(side)
+              if (ground) expect(ground.distanceTo(sole)).toBeLessThan(0.002)
+              else planted.set(side, sole)
+            } else planted.delete(side)
+            if (!trick) continue
+            const holding =
+              side === 'L'
+                ? ms <= (action === 'toss' ? 900 : 560) || ms >= 3260
+                : ms >= (action === 'toss' ? 1700 : 1180) && ms < 3260
+            if (!holding) continue
+            const hand = node('hand' + side)
+            const name = ['CloseHand', 'OfferHand'].find((key) => hand.getObjectByName(key)!.visible)
+            expect(name).toBeDefined()
+            const target = hand.getObjectByName(name + 'Target')!.getWorldPosition(new Vector3())
+            expect(target.distanceTo(point('contact' + side))).toBeLessThan(0.003)
+          }
+        }
+      }
+    }
+}, 30000)

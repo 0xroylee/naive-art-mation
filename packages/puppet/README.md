@@ -46,6 +46,73 @@ paintCast(actor, {
 })
 ```
 
+## Draw a rigid crowd
+
+The checkout SDK includes an opt-in helper for playback. Register detached puppet roots once. Keep the editable hero in the ordinary scene. The flock in `examples/zero-to-sheep/src/sheep.js` uses one template per hat colour.
+
+```js
+import { rigidBatch } from '@naiveit/puppet'
+
+const crowd = rigidBatch(scene, [sheep], 66)
+function drawFlock(actors, time) {
+  if (!crowd) return drawOrdinaryFlock(actors, time)
+  crowd.begin()
+  for (const actor of actors) {
+    poseSheep(sheep, actor, time)
+    crowd.add(sheep)
+  }
+  crowd.end()
+}
+function unmount() { crowd?.dispose() }
+```
+
+Supply your own pose and ordinary rendering functions. Each `add` snapshots the current pose and nested visibility in scene-local coordinates, including attached props. Capacity counts all actors across templates per frame. An empty frame hides the crowd. Call `end` before rendering, including after a seek.
+
+Use opaque Basic, Standard, Lambert or Phong meshes with positive scales. Three.js instancing can shade sheared transforms differently. Keep hierarchy, geometry, materials, layers, render order and shadow flags fixed. Rebuild after editing them. Unsupported templates such as skinned, morphed, transparent or custom shader meshes return `null` before anything is added. Dispose the batch before releasing your own templates, geometry, materials and textures. The helper frees only its instance buffers and removes its draws.
+
+### Reuse a pose at different placements
+
+For actors at exactly the same point in a performance, capture the template once and reuse its part matrices. Keep the template at the origin if each placement supplies the entire actor transform. This example uses the batch above after checking for a supported template. Each placement is a Three.js `Matrix4`.
+
+```js
+const chorus = crowd.capture(sheep)
+function drawChorus(time, placements) {
+  poseChorus(sheep, time)
+  chorus.refresh()
+  crowd.begin()
+  for (const placement of placements) chorus.add(placement)
+  crowd.end()
+}
+```
+
+A capture stores the current visible parts and their transforms. Call `refresh()` after changing the template, including after a seek. It reuses the capture's storage. `add(placement)` applies the placement in batch-parent space before the stored transform. Each addition consumes one actor slot. Captures and ordinary `crowd.add` calls can be interleaved. Use separate captures for distinct synchronized groups and ordinary additions for independent actors. Discard captures when disposing the batch.
+
+### Animation level of detail
+
+Keep the hero and gameplay logic at full speed. For distant extras that stay in place, `crowd.lod` can reuse the previous frame's part transforms between pose updates. All actors are still drawn every frame. This trades some smoothness for less CPU work and a small amount of extra memory. Ordinary `crowd.add` stays at full detail.
+
+Create the controller once after checking that `rigidBatch` succeeded. Give each actor a stable integer ID from zero to one less than capacity. In this example the camera and actors use the same coordinate space.
+
+```js
+const extras = crowd.lod({ distance: 8, fps: 15 })
+function drawExtras(actors, camera, timeMs, seeking) {
+  if (seeking) extras.reset()
+  crowd.begin()
+  for (const actor of actors) {
+    sheep.position.copy(actor.position)
+    const distance = camera.position.distanceTo(actor.position)
+    extras.add(actor.id, sheep, timeMs, distance, t => poseSheep(sheep, actor, t))
+  }
+  crowd.end()
+}
+```
+
+Set placement before calling `extras.add`. Pass elapsed playback milliseconds and the distance in scene units. The callback must set the entire pose from absolute time. It may be skipped, so keep physics, events and stateful solvers outside it. The return value tells you whether the callback ran.
+
+Nearby actors update on every submission. Distant actors stagger their updates. Moving a root, changing templates, skipping a frame or reordering draw slots forces a fresh pose. Use `reset()` before the next frame after seeking, changing a prop's visibility or reassigning IDs. Use ordinary additions for exact captures. Release the controller with its batch.
+
+See the [live sheep example](../../examples/zero-to-sheep/README.md#try-animation-level-of-detail) and [benchmark](../../docs/performance.md#compare-animation-level-of-detail).
+
 ## Compose a reaction
 
 ```js
@@ -59,6 +126,25 @@ const reaction = performanceOf(actor, {
 ```
 
 Call `reaction.play(ms)` for live playback or `reaction.sample(ms)` for a silent seek or capture. The optional host function `playClink` runs once when live time crosses the cue, even if frames skip over it. Call `reaction.reset()` before replay. Release both controllers with `reaction.dispose()` and `lights.dispose()`. No audio files, timers or renderer setup are required.
+
+### Add Foley to a reaction and a film
+
+Use the same cue for live playback and for the story’s `soundtrack(take)` hook. Create or resume the audio context from a user gesture.
+
+```js
+import { foleyPlayer, soundtrackUrl } from '@naiveit/puppet'
+
+const player = foleyPlayer(context)
+const cue = { atMs: 830, kind: 'clink', gain: 0.7 }
+const playClink = () => player.play(cue.kind, cue.gain)
+const soundtrack = (take) => take === 'catch' ? soundtrackUrl([cue], 2000) : ''
+```
+
+Pass `playClink` as the `sound` callback above. The player skips hits while the context is suspended. Call `player.dispose()` when the scene closes. The film hook returns a WAV data URL for the full take or an empty string for silence.
+
+Choose `clack`, `thud`, `clink`, `spill` or `whoosh`. `renderFoley(kind)` returns repeatable mono samples at 48 kHz. `mixFoley(cues, durationMs)` skips cues outside the take and trims tails at its end. Gain defaults to 1 and must be finite and between 0 and 1 inclusive. `encodeWav(samples)` writes 16-bit PCM bytes.
+
+### Sample individual helpers
 
 You can also import each helper separately. Bind once, then call `.sample(ageMs)` with elapsed time since the event. Negative ages hide effects and restore the pose. Each controller has `.dispose()`.
 
@@ -215,3 +301,31 @@ A newer request supersedes a pending one with AbortError. After a timeout or com
 ## Repository maintenance
 
 Run `bun packages/puppet/sync.ts` from the root after changing canonical SDK sources. It overwrites the mapped example files, so inspect local edits first. Run `bun test ./tests/rig-copies.test.mjs` to check parity. Run `bun run test:packages` to test packed installations outside the checkout.
+
+## Pose a terrier
+
+Bind a fresh model from `dog.glb` once. Head size, body length and leg length default to 1 and clamp to 0.8–1.2. Walk and wag count cycles. Sample the pose again at any time to scrub.
+
+```ts
+import { bindQuadruped, limbIK } from '@naiveit/puppet'
+
+const dog = bindQuadruped(model, { head: 1.05, legs: 0.95 })
+dog.pose({ sniff: 0, walk: 0.25, sit: 0, beg: 0, wag: 0.5, tilt: 0 })
+const foreleg = limbIK(dog.skeleton, 'frontL')
+```
+
+`quadrupedModules()` describes the torso, head, tail, iris controls, mouth socket and four chains (`frontL`, `frontR`, `hindL`, `hindR`). Attach a prop to `dog.mouth` to follow the muzzle.
+
+## Adjust a biped's build
+
+Call `bindBuild(model)` once on the assembled courier before posing it. Pass the build and the four size settings to `apply`. Use the returned factors and offsets when posing the joints and placing the parcel.
+
+```ts
+import { bindBuild } from '@naiveit/puppet'
+
+const body = bindBuild(model)
+const sizes = { headScale: 1, shoulderScale: 1, armScale: 1, legScale: 1 }
+const poseValues = body.apply(0.6, sizes)
+```
+
+Build ranges from 0 to 1. At 1 the same figure is stout. Calling `body.apply(0, sizes)` restores the exact original geometry and transforms changed by the binding. Call `body.dispose()` before replacing the model or outfit. It restores those originals and frees the reshaped geometry.

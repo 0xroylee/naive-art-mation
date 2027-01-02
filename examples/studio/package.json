@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "bun art/build.ts && vite",
     "build": "bun art/build.ts && tsc --noEmit && vite build --base ./",
-    "check": "bun art/build.ts && bun test ./tests/motion-check.ts ./tests/biped-check.ts ./tests/rig-check.ts"
+    "check": "bun art/build.ts && bun tests/check.ts"
   },
   "dependencies": {
     "three": "0.188.0"

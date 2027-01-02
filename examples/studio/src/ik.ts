@@ -24,11 +24,19 @@ function chain(joints: readonly Object3D[]) {
     return next.position.clone().normalize()
   })
   const fk = links.map((joint) => joint.quaternion.clone())
-  const points = joints.map((joint) => joint.getWorldPosition(new Vector3()))
   const tip = joints[joints.length - 1]
+  const points = joints.map(() => new Vector3())
+  const position = new Vector3()
+  const scale = new Vector3()
   const rotation = new Quaternion()
   const direction = new Vector3()
+  readPose()
 
+  function readPose() {
+    // One walk from the tip refreshes every link and the host's current parents.
+    tip.updateWorldMatrix(true, false)
+    for (let i = 0; i < joints.length; i++) points[i].setFromMatrixPosition(joints[i].matrixWorld)
+  }
   function reset() {
     links.forEach((joint, i) => joint.quaternion.copy(fk[i]))
   }
@@ -45,24 +53,30 @@ function chain(joints: readonly Object3D[]) {
       throw Error('Invalid IK input')
     validatePose(joints)
     reset()
-    joints.forEach((joint, i) => joint.getWorldPosition(points[i]))
+    readPose()
   }
   function aim(i: number, world: Vector3) {
     const joint = links[i]
-    joint.getWorldQuaternion(rotation).invert()
+    joint.matrixWorld.decompose(position, rotation, scale)
+    rotation.invert()
     direction.copy(world).normalize().applyQuaternion(rotation)
     joint.quaternion.multiply(rotation.setFromUnitVectors(axes[i], direction))
+    // Solvers aim from root to tip. Only this joint and the next need refreshing.
+    joint.updateWorldMatrix(false, false, true)
+    joints[i + 1].updateWorldMatrix(false, false, true)
   }
   function finish(target: Vector3, weight: number, tolerance = 1e-6) {
     const distance = points[0].distanceTo(target)
-    const error = () => tip.getWorldPosition(direction).distanceTo(target)
-    const reachable = error() <= tolerance
+    let error = direction.setFromMatrixPosition(tip.matrixWorld).distanceTo(target)
+    const reachable = error <= tolerance
     const t = MathUtils.clamp(weight, 0, 1)
-    if (t < 1)
+    if (t < 1) {
       links.forEach((joint, i) =>
         joint.quaternion.slerpQuaternions(fk[i], rotation.copy(joint.quaternion), t),
       )
-    return { distance, reachable, error: error() }
+      error = tip.getWorldPosition(direction).distanceTo(target)
+    }
+    return { distance, reachable, error }
   }
   return { reset, captureFK, points, sample, aim, finish }
 }

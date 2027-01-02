@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puppet SDK · Playback test</title>
+<style>
+body { margin: 0; background: #fff6e0; color: #1e2b4f; font: bold 16px system-ui }
+canvas { display: block; width: 100vw; height: 100dvh }
+nav { position: fixed; bottom: max(18px, env(safe-area-inset-bottom)); width: 100%; text-align: center }
+button, output { border: 3px solid; color: inherit; background: #ffc62e; font: inherit; padding: 10px; border-radius: 15px; box-shadow: 4px 5px 0; margin: 4px }
+output { background: #fff6e0 }
+</style>
+<canvas></canvas>
+<nav hidden>
+<output>Ready</output>
+<button type="button" id="toggle">Pause</button>
+<button type="button" id="export">Export</button>
+</nav>
+<script type="module" src="./main.js"></script>
+</html>

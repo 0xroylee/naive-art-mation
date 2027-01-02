@@ -1,3 +1,4 @@
+import { assertBuild } from './build'
 import { Group, Mesh, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { bindBiped, type Action } from './biped'
@@ -16,12 +17,17 @@ export const wardrobe = {
 export const slots = ['head', 'hair', 'outfit'] as const
 type Slot = (typeof slots)[number]
 type Ground = 'boards' | 'meadow'
-type Recipe = typeof library.presets.courier & { finish?: PaintFinish; impact?: boolean; ground?: Ground }
+type Recipe = typeof library.presets.courier & {
+  build?: number
+  finish?: PaintFinish
+  impact?: boolean
+  ground?: Ground
+}
 export function readRecipe(actor: string | null): Recipe {
   if (actor === 'attendant') return library.presets.attendant
-  const local: Omit<Recipe, Slot | 'finish' | 'ground'> &
-    Partial<Pick<Recipe, Slot>> & { finish?: string; ground?: string } = recipe
-  const { finish = 'classic', ground = 'boards' } = local
+  const local: Partial<Omit<Recipe, 'finish' | 'ground'>> & { finish?: string; ground?: string } = recipe
+  const { finish = 'classic', ground = 'boards', build = 0 } = local
+  assertBuild(build)
   if (!isPaintFinish(finish)) throw Error('Unknown paint finish: ' + finish)
   if (ground !== 'boards' && ground !== 'meadow') throw Error('Unknown ground: ' + ground)
   return { ...library.presets.courier, ...local, finish, ground }
@@ -144,13 +150,23 @@ export async function loadBiped({ propActions = false } = {}) {
     ? fitHead(rig.head, portrait.getObjectByName('head')!, [], { accessory: 'moustache', pupilScale: 0.9 })
     : undefined
   const selected: Partial<Record<Slot, string>> = {}
+  const stationCoat = alternatives.outfit.meshes.find((mesh) => mesh.name === 'coat')!
+  const courierUpper = model.getObjectByName('upperL')!
+  const stationUpper = alternatives.outfit.meshes.find((mesh) => mesh.name === 'upperL')!
+  let currentCoat = originalCoat
+  let reshaped = false
   function pose(time: number, action: Action, settings: Recipe, gaze = 0, skeleton = false, grain = true) {
-    for (const finish of finishes) {
-      finish.setFinish(settings.finish ?? 'classic')
-      finish(grain)
+    const coatMesh = settings.outfit === alternatives.outfit.id ? stationCoat : originalCoat
+    const reshape = (settings.build ?? 0) > 0
+    // Paint snapshots belong to one geometry. Switch copies with both in their classic finish.
+    if (reshaped !== reshape || currentCoat !== coatMesh) {
+      for (const finish of finishes) finish.setFinish('classic')
+      reshaped = reshape
+      if (currentCoat !== coatMesh) {
+        currentCoat = coatMesh
+        rig.changeOutfit(coatMesh, coatMesh === stationCoat ? stationUpper : courierUpper)
+      }
     }
-    previewFinish?.setFinish(settings.finish ?? 'classic')
-    previewFinish?.(grain)
     const active = settings.head === 'bartender-face'
     if (active && !retarget) throw Error('Load the bartender portrait before selecting this head')
     for (const slot of slots) {
@@ -165,7 +181,22 @@ export async function loadBiped({ propActions = false } = {}) {
     props.parcel.visible ||= action === 'toss' || action === 'mishap'
     props.cap.visible ||= action === 'mishap'
     const { rebound, tilt } = rig.pose(time, { ...settings, action, gaze, skeleton })
+    for (const finish of finishes) {
+      finish.setFinish(settings.finish ?? 'classic')
+      finish(grain)
+    }
+    previewFinish?.setFinish(settings.finish ?? 'classic')
+    previewFinish?.(grain)
     retarget?.(active, rebound, tilt)
   }
-  return { model, pose, setCap, cap: holder, skeleton: rig.skeleton, head: rig.head, hand: rig.hand }
+  return {
+    model,
+    pose,
+    dispose: rig.dispose,
+    setCap,
+    cap: holder,
+    skeleton: rig.skeleton,
+    head: rig.head,
+    hand: rig.hand,
+  }
 }

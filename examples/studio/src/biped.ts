@@ -5,6 +5,7 @@ import { poses } from './hands'
 import { arc, handoffSpace, parabolicFlight, recoil } from './choreo'
 import { debugRig } from './motion'
 import { courierSkeleton } from './skeleton'
+import { bindBuild } from './build'
 
 export type Action = 'rest' | 'walk' | 'bow' | 'offer' | 'performance' | 'toss' | 'mishap'
 
@@ -14,6 +15,7 @@ type Controls = Proportions & {
   skeleton: boolean
   gaze: number
   action: Action
+  build?: number
 }
 
 type Props = { cap: Object3D; satchel: Object3D; parcel: Object3D; hands?: Object3D }
@@ -84,6 +86,12 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     }
   })
   const skeleton = courierSkeleton(model)
+  let shape = bindBuild(model, sides[0].arm.length, coat.getObjectByName('courierCoat') ?? coat)
+  function changeOutfit(mesh: Object3D, upper: Object3D) {
+    shape.dispose()
+    shape = bindBuild(model, sides[0].arm.length, mesh, upper)
+  }
+  const grasp = new Vector3()
   const edges = skeleton.links.flatMap(({ from, to }) => [from, to])
   const debug = debugRig(model, edges, 'Courier skeleton')
   const chest = sides[0].shoulderRest.clone().lerp(sides[1].shoulderRest, 0.5)
@@ -100,7 +108,12 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
   const crooked = new Quaternion().setFromAxisAngle(forward, 0.34)
   function pose(ms: number, options: Controls) {
     assertProportions(options)
-    const { action, armScale, legScale, shoulderScale, headScale, gaze } = options
+    const { action, shoulderScale, gaze } = options
+    const { build = 0 } = options
+    const body = shape.apply(build, options)
+    const armScale = options.armScale * body.armLength
+    const legScale = options.legScale * body.legLength
+    const headScale = options.headScale * body.head
     const cue = cues(ms, action)
     const { march, progress, bow, offer } = cue
     const miss = action === 'mishap'
@@ -143,8 +156,8 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     head.rotation.set(0.16 * bow - 0.08 * offer, 0.11 * swing + 0.37 * turn, 0.055 * offer - 0.05 * turn)
 
     parcel.position.copy(chest)
-    parcel.position.y -= arm * (0.43 - 0.34 * offer)
-    parcel.position.z += arm * (0.48 + 0.38 * offer)
+    parcel.position.y -= arm * (0.43 - 0.34 * offer - body.carryLift * (1 - offer))
+    parcel.position.z += arm * (0.48 + 0.38 * offer) + body.carryExtra * (1 - offer) + body.offerExtra * offer
     const mount = miss ? torso : capMount
     if (cap.parent !== mount) mount.add(cap)
     cap.scale.setScalar(miss ? headScale : 1)
@@ -154,11 +167,14 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     const windup = step(release - 320, release - 170) - step(release - 170, release)
     const launchLift = step(release - 170, release) - step(release, release + 350)
     const recover = step(3260, 3540)
+    const wide = 0.15 + body.trickSpread
+    const centred = (x: number) => body.trickExtra * Math.sqrt(Math.max(0, 1 - (x / wide) ** 2))
     if (trick) {
       head.rotation.x += 0.13 * Math.abs(glance) - 0.27 * arc(flight) - 0.1 * startled
       head.rotation.z -= 0.13 * startled
-      launch.set(0.15, -0.02, 0.58 * arm).add(chest)
-      landing.set(miss ? -0.045 : -0.15, miss ? -0.135 : -0.08, 0.58 * arm).add(chest)
+      const hold = 0.58 * arm
+      launch.set(wide, -0.02 + body.trickLift, hold).add(chest)
+      landing.set(miss ? -0.045 : -wide, (miss ? -0.135 : -0.08) + body.trickLift, hold).add(chest)
       parabolicFlight(launch, landing, flight, miss ? 0.49 : 0.66, parcel.position)
       if (t <= release) parcel.position.y -= 0.1 * (1 - launchLift) + 0.055 * windup
       if (t >= caught) {
@@ -167,12 +183,12 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
         parcel.position.x += 0.09 * present
         // Bring both hands together, then let the left take the weight again.
         parcel.position.x = parcel.position.x * (1 - reset) + 0.15 * recover
-        parcel.position.y = MathUtils.lerp(parcel.position.y, chest.y - 0.12, reset)
+        parcel.position.y = MathUtils.lerp(parcel.position.y, chest.y - 0.12 + body.trickLift, reset)
       }
       if (miss) {
         // Knock the cap free, then settle it crooked on the crown.
         const knock = (t - capImpactMs) / 410
-        parcel.position.z -= arc(flight) * (0.58 * arm - 0.12 * headScale)
+        parcel.position.z -= arc(flight) * (hold - 0.12 * headScale)
         parcel.rotation.z = -0.57 * arc(flight)
         capLift.copy(head.position)
         capLift.y += headScale * capMount.position.y + 0.09 * arc(knock)
@@ -181,6 +197,7 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
         const free = step(capImpactMs, 950) - step(970, 1240)
         handoffSpace(cap, capLift, level, capMount, capRest, capRoll, 1 - free)
       }
+      parcel.position.z += centred(parcel.position.x) * (1 - arc(flight))
     }
     for (const side of sides) {
       const { sign, shoulder, shoulderRest, grip, contact, pupil, iris, eye, brow, browY } = side
@@ -190,13 +207,17 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
           ? Math.max(0, sign * march) ** 2
           : Math.sin(Math.PI * phase * (sign > 0 ? 1 : 2)) ** 2
       goal.copy(side.ankle).sub(pelvis.position)
+      goal.x += sign * body.stanceShift
       goal.z += action === 'walk' ? leg * (0.44 * lift - 0.22) : stride * (phase - 1)
       goal.y += leg * 0.11 * lift
       side.leg.solve(legScale, goal, forward, level)
       shoulder.position.copy(shoulderRest)
       shoulder.position.x *= shoulderScale
       side.oldPalm.visible = side.thumb.visible = !trick
-      if (side.carved) side.carved.visible = trick
+      if (side.carved) {
+        side.carved.visible = trick
+        side.carved.scale.set(sign * body.hand, body.hand, body.hand)
+      }
       if (trick) {
         if (!side.select) throw Error('Load the carved hands before posing a prop action')
         const isLeft = sign > 0
@@ -205,10 +226,16 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
         const { socket, target } = side.select(name)
         const hold = isLeft ? 1 - step(release, release + 350) + reset : step(caught - 380, caught) - recover
         // Both wrists stay in torso space, independent of the airborne prop.
-        goal.set(sign * 0.245, -0.17, arm * 0.56).add(chest)
+        goal.set(sign * (0.245 + body.trickSpread), -0.17, arm * 0.56).add(chest)
         offset.copy(isLeft ? launch : landing)
         if (flight <= 0 || flight >= 1) offset.copy(parcel.position)
-        offset.add(contact.position).sub(target).add(socket)
+        else offset.z += centred(offset.x)
+        if (build === 0) offset.add(contact.position).sub(target).add(socket)
+        else {
+          grasp.copy(target).sub(socket).multiplyScalar(body.hand)
+          grasp.y -= body.gripInset
+          offset.add(contact.position).sub(grasp)
+        }
         goal.lerp(offset, hold)
         palm.identity()
       } else {
@@ -216,13 +243,21 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
         const swingAngle = 0.08 - 0.32 * sign * swing + 0.5 * bow
         palm.setFromAxisAngle(axisX, MathUtils.lerp(-0.21 - swingAngle, -Math.PI / 2, carry))
         goal
-          .set(sign * 0.115, -Math.cos(swingAngle), Math.sin(swingAngle))
+          .set(sign * body.splay, -Math.cos(swingAngle), Math.sin(swingAngle))
           .setLength(0.955 * arm)
           .add(shoulder.position)
         offset.copy(grip.position).applyQuaternion(palm).negate().add(parcel.position).add(contact.position)
         goal.lerp(offset, carry)
+        const around = body.offerArc * 4 * carry * (1 - carry)
+        goal.x += sign * around
+        goal.z += around
       }
-      pole.set(sign * arm * 0.65, shoulder.position.z - goal.z, goal.y - shoulder.position.y)
+      const reach = trick ? 1 : parcel.visible ? 1 : offer
+      pole.set(
+        sign * arm * (0.65 + body.elbowOut * reach),
+        shoulder.position.z - goal.z,
+        goal.y - shoulder.position.y,
+      )
       side.arm.solve(armScale, goal, pole, palm)
       const dx = 0.01 * MathUtils.clamp(gaze + glance, -1, 1)
       pupil.position.copy(iris)
@@ -238,5 +273,5 @@ export function bindBiped(model: Object3D, { cap, satchel, parcel, hands }: Prop
     debug(options.skeleton)
     return { rebound, tilt: -0.25 * startled }
   }
-  return { pose, head, hand: sides[1].hand, skeleton }
+  return { pose, changeOutfit, dispose: () => shape.dispose(), head, hand: sides[1].hand, skeleton }
 }

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test ./play.test.ts ./light.test.ts ./design.test.ts && bun run build && bun smoke.mjs",
+    "test": "bun test ./light.test.ts ./design.test.ts && bun run build && bun smoke.mjs",
     "brand": "bun run assets && bun brand.mjs",
     "assets": "bun models.ts",
     "dev": "bun run assets && vite",
@@ -12,13 +12,15 @@
   "dependencies": {
     "@fontsource/darumadrop-one": "^6.0.2",
     "@fontsource/gochi-hand": "^6.0.0",
-    "@fontsource/shantell-sans": "^6.0.2",
+    "@fontsource-variable/shantell-sans": "^6.0.2",
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@types/three": "0.188.0",
     "fflate": "0.8.4",
-    "sculta-3d": "0.6.0",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }

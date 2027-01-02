@@ -1,3 +1,5 @@
+import localRecipe from './recipe.json'
+import { isQuadruped } from './dimensions'
 import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer, type Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadBiped, extras, readRecipe, sizes, slots, wardrobe, type Action } from './character'
@@ -13,7 +15,6 @@ const actorName = (id: string) => id[0].toUpperCase() + id.slice(1)
 const canvas = document.querySelector('canvas')!
 const query = new URLSearchParams(location.search)
 const selectedActor = query.get('actor')
-const recipe = readRecipe(selectedActor)
 const tools = query.has('naiveit')
 const watch = query.has('watch') || tools
 document.body.classList.toggle('watch', watch)
@@ -28,6 +29,15 @@ function trick() {
 }
 
 async function mount() {
+  if (isQuadruped(localRecipe)) {
+    if (query.has('sheet')) {
+      const { terrierSheet } = await import('./sheet')
+      return terrierSheet(localRecipe)
+    }
+    const { openQuadruped } = await import('./quadruped-view')
+    return openQuadruped(canvas, localRecipe)
+  }
+  const recipe = readRecipe(selectedActor)
   if (query.has('workshop')) {
     const { openWorkshop } = await import('./workshop-view')
     return openWorkshop(canvas)
@@ -68,6 +78,7 @@ async function mount() {
         : 'Watch the hands as the parcel moves forward.'
     canvas.setAttribute('aria-label', recipe.id + ' character preview')
     for (const id of sizes) input(id).defaultValue = String(Math.round(recipe[id] * 100))
+    input('build').defaultValue = String(Math.round((recipe.build ?? 0) * 100))
     for (const id of extras) input(id).defaultChecked = recipe[id]
     input('finish').value = recipe.finish ?? 'classic'
     input('impact').defaultChecked = recipe.impact ?? false
@@ -128,6 +139,7 @@ async function mount() {
     'actor',
     ...slots,
     ...sizes,
+    'build',
     ...extras,
     'action',
     'elevation',
@@ -163,6 +175,7 @@ async function mount() {
     const values = { ...recipe, defaultActor: 'biped' }
     for (const id of slots) values[id] = input(id).value
     for (const id of sizes) values[id] = Number(input(id).value) / 100
+    values.build = Number(input('build').value) / 100
     for (const id of extras) values[id] = input(id).checked
     values.finish = input('finish').value as PaintFinish
     values.impact = input('impact').checked
@@ -252,15 +265,17 @@ async function mount() {
   }
   function seek(ms: number) {
     clock = ms
-    timeline.value = String(ms)
-    document.querySelector('time')!.textContent =
-      (ms / 1000).toFixed(2) + ' / ' + (duration / 1000).toFixed(2)
-    get('moment').textContent =
-      modular && action.value !== 'performance' && !trick()
-        ? action.selectedOptions[0].textContent
-        : (Object.entries(currentCues())
-            .filter(([, at]) => at <= ms)
-            .at(-1)?.[0] ?? 'Ready')
+    if (!watch) {
+      timeline.value = String(ms)
+      document.querySelector('time')!.textContent =
+        (ms / 1000).toFixed(2) + ' / ' + (duration / 1000).toFixed(2)
+      get('moment').textContent =
+        modular && action.value !== 'performance' && !trick()
+          ? action.selectedOptions[0].textContent
+          : (Object.entries(currentCues())
+              .filter(([, at]) => at <= ms)
+              .at(-1)?.[0] ?? 'Ready')
+    }
     draw(ms)
   }
   function pause() {

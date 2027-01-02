@@ -12,12 +12,12 @@ To reshape a postal cap, open Carve in Studio. Check Bow, save Sculta to `art/ca
 | Parcel courier | courier | Keep the satchel and check the hand against the parcel |
 | Station attendant | attendant | Preserve the uniform and change the cap angle for personality |
 
-These are adjustable bipeds. Other catalog entries such as the dog have their own rigs. Use their actual project sources when available. Do not pass their names as creation presets.
+For a wire fox terrier, run `naiveit character create rex --base terrier`. In `rex/src/recipe.json`, keep `defaultActor` set to `quadruped`. The terrier stands on the boards, so its recipe has no `ground`. A terrier recipe has no `build`. Set `headScale`, `bodyScale` and `legScale` from 0.8 to 1.2 and optionally choose a finish. Edit `art/dog.sculta` for carving changes. Run `naiveit character sheet rex` inside the project and review the muzzle, tail and paw contacts. The comparison lineup shows people.
 
-## Shape and finish
+## Shape and finish for bipeds
 
-1. Save permanent choices in `src/recipe.json`. Keep the ID and default actor intact. The head, shoulder, arm and leg scale fields each accept 0.9 through 1.1. Use existing head, hair and outfit IDs and the cap, satchel and parcel flags. Set `ground` to `meadow` to stand the character on grass, or `boards` for the painted floor. Keep invented traits in the brief until modeled.
-2. Run `naiveit character inspect ID`. Judge head size, shoulder span, wrist reach and leg length together. For a lean figure, adjust shoulder spacing and leg length first. A uniform stretch also distorts the face and props.
+1. Save permanent choices in `src/recipe.json`. Keep the ID and default actor intact. The head, shoulder, arm and leg scale fields each accept 0.9 through 1.1. The optional `build` field accepts 0 through 1 and defaults to 0. Use existing head, hair and outfit IDs and the cap, satchel and parcel flags. Set `ground` to `meadow` to stand the character on grass, or `boards` for the painted floor. Keep invented traits in the brief until modeled.
+2. Run `naiveit character inspect ID`. Judge head size, shoulder span, wrist reach and leg length together. For a lean figure, adjust shoulder spacing and leg length first. For a stout version of the same figure, raise `build`. Check the hands against the parcel afterwards. A uniform stretch also distorts the face and props.
 3. For a missing detail, edit the matching Sculta source in the project. Keep named pivots, socket names and attachment points. Follow the existing contours for a tapered coat, rounded cheeks and raised brows. Reserve relief for details visible in silhouette. Rebuild through the project's art script.
 4. Preserve the painted grain in `src/paint.ts`. Start with muted teal #497C76, ivory #DECBA5, charcoal #252729, ochre #B18A43 and sparing oxide red #8B3930. Keep highlights broad on matte wood. Check the same figure under neutral lighting before changing pigment.
 
@@ -31,6 +31,6 @@ The default pairs use `eyeL`, `eyeR`, `pupilL`, `pupilR`, `browL` and `browR`. F
 
 Pose the hidden driver first on every seek. Call the returned function with `(active, rebound, tilt)` to apply the expression and move the accessory from rest. A unit rebound lifts the accessory 3 mm and adds 0.18 radians to its tilt. Check the blink, sideways glance and moustache settling after a catch.
 
-## Review one sheet
+## Review a biped sheet
 
 Run `naiveit character sheet ID` and open the returned PNG beside the lineup. Use `naiveit character compare ID` when a side-by-side comparison helps. Check the profile, limb lengths, cuffs, grip, feet and expression. Fix the most visible mismatch first. Regenerate after a correction. Honor an explicit request for user approval before proceeding to motion.

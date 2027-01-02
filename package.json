@@ -1,6 +1,22 @@
 {
   "name": "naiveit",
   "private": true,
+  "bin": {
+    "naiveit": "scripts/setup.mjs"
+  },
+  "files": [
+    "scripts/setup.mjs",
+    "scripts/setup.ts",
+    "scripts/pack.ts",
+    "bin",
+    "packages/cli",
+    "packages/game",
+    "skills",
+    "examples",
+    "!examples/meadow",
+    "!examples/zero-to-sheep",
+    "ASSETS.md"
+  ],
   "license": "MIT",
   "packageManager": "bun@1.4.4",
   "type": "module",
@@ -13,6 +29,8 @@
     "build": "bun run typecheck && bun run --filter escape-game build",
     "test": "bun test",
     "test:develop": "bash scripts/smoke.sh",
+    "bench": "bun scripts/bench/budget.ts bench",
+    "soak": "bun scripts/bench/budget.ts soak",
     "test:e2e": "bun run test:naiveit",
     "lint": "oxlint --deny-warnings .",
     "format": "biome format --write .",

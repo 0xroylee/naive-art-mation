@@ -6,6 +6,7 @@ This page holds everything beyond your first puppet. Each section stands on its 
 
 - [Extra tools](#extra-tools)
 - [Other ways to run naiveit](#other-ways-to-run-naiveit)
+- [Install the CLI globally](#install-the-cli-globally)
 - [Starter games](#starter-games)
 - [Characters in depth](#characters-in-depth)
 - [Working with an AI helper](#working-with-an-ai-helper)
@@ -27,9 +28,23 @@ The [README](../README.md#what-you-need) lists what every puppet needs. These ar
 
 ## Other ways to run naiveit
 
-The [README](../README.md#install) installs `naiveit` globally, so it works in new terminals and in AI helpers, which run each command in a fresh shell. Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. `naiveit --help` should list `naiveit init` and `naiveit create` first.
+The [one-command setup](../README.md#install) installs the CLI inside your new puppet folder. There, replace `naiveit` in any command with `npm run naiveit --`. For example, `npm run naiveit -- dev --lan` shares the preview on your Wi-Fi.
 
-Without a global install you can:
+### Install the CLI globally
+
+To run `naiveit` from any directory, install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Git and Node.js](../README.md#what-you-need). If you already have the repository, start with `bun install --frozen-lockfile` in its root.
+
+```sh
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
+bun install --frozen-lockfile
+bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+naiveit --help
+```
+
+Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. To try a puppet, run `cd ..`, then `naiveit character create mypuppet`, `cd mypuppet` and `naiveit dev --lan`.
+
+To use a checkout directly, choose one of these options.
 
 - run `export PATH="$PWD/bin:$PATH"` from the toolkit root, for one interactive shell only
 - call `/path/to/naiveit/bin/naiveit` directly
@@ -41,7 +56,7 @@ Under the hood, Naiveit is a Bun toolkit. It scaffolds standalone Three.js proje
 
 ## Starter games
 
-`naiveit create` copies a whole playable game into a new, empty folder. Run it from the toolkit root after [installing](../README.md#install).
+`naiveit create` copies a whole playable game into a new, empty folder. Run it from the toolkit root after [installing the CLI](#install-the-cli-globally).
 
 | Game | Command |
 | --- | --- |
@@ -148,7 +163,7 @@ Open the browser preview so I can watch it.
 
 `naiveit create` and `naiveit character create` install [naiveit](../skills/naiveit/SKILL.md), [web-game-lab](../skills/web-game-lab/SKILL.md) and [character-direction](../skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naiveit init` in an existing project to add them. With the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and pick the skills you need. If a shortcut is missing, ask the helper to read `skills/naiveit/SKILL.md` from the toolkit checkout.
 
-The [character skill](../skills/naiveit/SKILL.md) guides the helper through an editable Studio project, a contact sheet and a local preview. The helper can edit Sculta models and TypeScript to add details and gestures. The skills contain instructions only and need the local CLI, so install `naiveit` globally or give the helper the absolute path `/path/to/naiveit/bin/naiveit`.
+The [character skill](../skills/naiveit/SKILL.md) guides the helper through an editable Studio project, a contact sheet and a local preview. The helper can edit Sculta models and TypeScript to add details and gestures. The [one-command setup](../README.md#install) includes the CLI and skills. For a separate checkout, install `naiveit` globally or give the helper the absolute path `/path/to/naiveit/bin/naiveit`.
 
 To change a skit, stop the preview and stay in its folder. Start `codex` or `claude` there and begin with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code:
 
@@ -178,7 +193,7 @@ Each example is a copyable Three.js project:
 
 ## Build the arcade
 
-The arcade is one static site with four scenes. Run this from the repository root after [installing](../README.md#install). You need Python 3 for the local server. Visitors only need a browser.
+The arcade is one static site with four scenes. Run this from the repository root after `bun install --frozen-lockfile`. You need Python 3 for the local server. Visitors only need a browser.
 
 ```sh
 (
@@ -218,7 +233,7 @@ Use `develop` for testing. Relevant pushes run `bun run test:develop`, which cre
 
 Add end-to-end coverage for user workflows and focused checks for real edge cases. Avoid duplicating a working check or asserting implementation details.
 
-After [installing](../README.md#install), run these from the repository root with Playwright browsers installed and an active network interface.
+After `bun install --frozen-lockfile`, run these from the repository root with Playwright browsers installed and an active network interface.
 
 ```sh
 bun run check
@@ -230,6 +245,31 @@ The first command checks formatting, lint, types, the Chomp build and unit tests
 After [building the arcade](#build-the-arcade), run `bun test --timeout 180000 ./tests/site.e2e.mjs` to check the assembled site and compare the cast.
 
 Instructions for AI helpers working on the toolkit: [toolkit instructions](../AGENTS.md) · [feature map](feature-map.md) · [component boundaries](components.md) · [game instructions](../packages/game/AGENTS.md) · [agent skill](../skills/web-game-lab/SKILL.md) · [architecture](architecture.md)
+
+### Measure sustained playback
+
+For SDK archives, actor capacity and device testing, see [Benchmark the packed SDK](performance.md). Run from the checkout root with the Playwright Chromium browser installed. The default run builds all three projects, then measures each for two minutes after warm-up. The 15-minute command limit includes setup and warm-up across all projects. Select a single project for longer playback.
+
+```sh
+bun run soak --check
+bun run soak --seconds 600 --check chomp
+bun run soak --cycles 100 --check editor
+```
+
+| Project | What runs continuously | Warm-up |
+| --- | --- | --- |
+| `chomp` | A fresh Chomp 3D export. Touch input dodges each strike and starts the next round. | 16 s |
+| `studio` | Watch replays Mishap with the courier at full build, impact on and Meadow selected. | 5 s |
+| `flock` | Zero to sheeeeep loops with all 67 sheep and the 1080 × 1920 canvas. | 31 s |
+
+The separate `editor` workload exercises Build, an outfit swap, cap carving, reset and motion on one page. It warms up three times, then checks collected memory, WebGL resources, listeners, workers and outstanding animation callbacks every ten cycles and at the end. A consistent rise over the last five checkpoints produces a warning. Use `--functional` on shared machines to enforce progress and resource checks while keeping frame times informational.
+
+Each project writes a JSON Lines file under `.scratch/soak/<run>/`. Compare runs on the same hardware with the same renderer. The first row identifies the GPU and the drawing buffer. A 390 × 844 touch viewport at device scale 2 emulates a phone on the host. Test on a physical phone separately.
+
+- Every five seconds the runner reports rendered frames per second, frame intervals in milliseconds, draw calls, JS heap and backing storage in bytes, DOM nodes and WebGL resources. It counts one frame per refresh when the Three.js frame counter advances. The runner also probes actor transforms and checks for repeated game, film and replay cues. A frozen scene fails even if the browser keeps scheduling callbacks. Loss, retry, pause and resume checks run after Chomp playback.
+- Read the last row for the full run. The 95th percentile frame interval shows how long 95% of frames took or less. Browser task time per frame includes input and measurement overhead. It excludes GPU execution time.
+- Garbage collection runs after warm-up and at the end. Compare those two readings for retained memory. Intermediate heap readings can rise until collection. Backing storage includes array buffers. Neither measure covers the whole process or GPU memory.
+- `--check` fails below 55 FPS across the full run or any two adjacent five-second samples, above 20 ms at the 95th percentile or when more than 1% of frames exceed 25 ms. It also checks a 16 MiB post-collection JS heap budget, growth of at most 1 MiB each in JS heap and backing storage, at most 50 additional DOM nodes, stable WebGL resources and at most 130 draw calls per flock frame. These are local 60 Hz targets. Omit `--check` to report budget misses without failing the command.
 
 ## Release the CLI
 

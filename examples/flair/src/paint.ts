@@ -260,7 +260,8 @@ export function paintCast(model: Object3D, options: PaintOptions = {}) {
     parts.get(material)!.meshes.push(mesh)
   })
   const toggle = paintClassic(model)
-  const surfaces = new Map<BufferGeometry, ReturnType<typeof surface>>()
+  // A wardrobe change can dispose a build geometry while its painted mesh stays live.
+  const surfaces = new WeakMap<BufferGeometry, ReturnType<typeof surface>>()
   const painters = Array.from(parts, ([material, { color, roughness, meshes }]) => {
     const classic = material.color.clone()
     return (finish: PaintFinish) => {
