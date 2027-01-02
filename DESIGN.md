@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Naiveit
-description: A sunny naive painting around a live stage of carved wooden puppets. Flat poster paint, thick ink lines, wonky corners, hard shadows and hand lettering.
+description: A sunny naive painting around a live flock of carved sheep on a small round earth. Flat poster paint, thick ink lines, wonky corners, hard shadows and hand lettering.
 colors:
   primary: "#FFC62E"
   on-primary: "#1E2B4F"
@@ -426,7 +426,7 @@ The tokens above are the values. `site/tokens.css` holds the same colours as CSS
 
 ## Overview
 
-Naiveit is a toolkit for carving small wooden puppets with words. Its page is a naive painting: the kind a self-taught Sunday painter makes, where the sun has a face, the hills are flat green shapes, and every tulip gets the same care as the people. The puppets stand in that painting as real 3D objects.
+Naiveit is a toolkit for carving small wooden puppets with words. Its page is a naive painting: the kind a self-taught Sunday painter makes, where the sun has a face and birds are two strokes of ink. The flock and its small round earth stand in that painting as real 3D objects.
 
 Five habits make the look. Keep all five.
 
@@ -436,7 +436,7 @@ Five habits make the look. Keep all five.
 4. **Nothing quite straight.** Corners are uneven and small parts sit a degree or two off level.
 5. **Hand lettering.** Chunky brush capitals for titles, a marker hand for everything you read.
 
-The painting is naive. The puppets are not repainted to match: they keep their own warm stage light and painted-wood finish. The page frames them; it never restyles them.
+The painting is naive. The sheep keep their own paint and finish. Their light follows the time of day in the painting. The page frames them; it never restyles them.
 
 The mood is deadpan. The page is bright and the staff are unimpressed.
 
@@ -449,7 +449,7 @@ Poster paint on milk paper. There are few colours and each has a job.
 - **Sun (#FFC62E)** is the primary colour: the main action on a screen, and the first verb.
 - **Poppy (#E8432A)** is the loud red: one headline word, the painting's frame, the «it» of the wordmark. **Poppy ink (#C4301A)** replaces it for red text under 24 px, because poppy on paper is only 3.7 to 1.
 - **Leaf (#2F8F5B)** is the second headline word and the painted trees.
-- **Pink, sky, coral, grass and lilac** are fills. With sun they colour the six verbs, in that order: Animate sun, Dress pink, Move sky, Throw coral, Light grass, Make lilac. A verb keeps its colour wherever it appears.
+- **Pink, sky, coral, grass and lilac** are fills. With sun they colour the six verb tiles, in that order: Animate sun, Dress pink, Move sky, Throw coral, Light grass, Make lilac. A verb keeps its colour wherever it appears.
 - **Cream (#FFF1CF)** is the sign and the counters by day, and all text and lines at night. **Note (#FFF9EA)** is the slip of paper inside a step card. **Morning (#FFDFA6)** is the morning sky and its button. **Wood (#B9793F)** is the signpost.
 - **Focus (#2777AC)** is the keyboard focus ring and nothing else.
 
@@ -472,7 +472,7 @@ Three faces with one job each, all OFL, loaded from Fontsource.
 
 - **Darumadrop One** is the brush. Headline, titles, buttons, the wordmark and the sign. One weight. It is wide and loud, so keep it to a few words.
 - **Shantell Sans** is the marker hand, and the working face. Body copy at 400, labels and links at 600, tiny numbers at 800. Anything a person must read to use the page is set in it.
-- **Gochi Hand** is the scribble. It is for a voice: the kicker, the caption under the painting, a quote in a step card, the note on the blackboard. It also writes the short notes that name a group («Six things to try», and the row names «who», «wears» and «coat»). Words in it are never under 16 px, and it is never used for a button, a link, a chip or a tab. At 14 px it turns «GitHub» into «Gittub». The one exception is the single digit in a panel's number, which is 14 px on a phone.
+- **Gochi Hand** is the scribble. It is for a voice: the kicker, the caption under the painting, a quote in a step card, the note on the blackboard. In the kit it also writes the short notes that name a group («Six things to try», and the row names «who», «wears» and «coat»). Words in it are never under 16 px, and it is never used for a button, a link, a chip or a tab. At 14 px it turns «GitHub» into «Gittub». The one exception is the single digit in a panel's number, which is 14 px on a phone.
 - Code is the system monospace at 13.5 px, on the blackboard only.
 
 Sizes are fluid. Each is a `clamp()` in `site/kit.css`; the tokens give the result at 1440 px (`lg`) and 390 px (`sm`). The headline runs from 41 px on a phone to 73 px on a laptop, body from 16 to 17 px.
@@ -485,8 +485,9 @@ Specimens: `@site/kit.html#type`, `@site/kit.html#headline`, `@site/kit.html#kic
 
 One column of content, at most 1320 px wide, with 4 % of the screen free on each side.
 
-- **Above 860 px** the hero is two columns: words on the left, the painting on the right, 49 px apart. The six verbs sit under the words in three columns and two rows.
-- **At 860 px and below** everything is one column in this order: words, painting, caption, verbs, panel. The sign and the cue strip are hidden.
+- **Above 860 px** the hero is two columns: words on the left, the painting on the right, 49 px apart. The words are centred against the painting, its caption and the time buttons.
+- **At 860 px and below** everything is one column in this order: words, painting, caption, time buttons, then the Make panel.
+- The landing page shows no verb tiles, chips, gesture cards, counters, sign, cue strip, blackboard or dialog today. The kit keeps those parts for later pages.
 - Panels, the blackboard and the step cards span the full column.
 - A panel is two columns (the sentence, then the toys) above 860 px and one below, with 29 px of padding on a laptop and 16 px on a phone.
 - Every control is at least 44 px high and 44 px wide (`tap`). Buttons are 46 px high.
@@ -494,7 +495,7 @@ One column of content, at most 1320 px wide, with 4 % of the screen free on each
 
 The page is checked at 1440, 1024, 900, 390, 372 and 342 px.
 
-**The painting has fixed geometry.** `.scene` is 3 to 2, and the stage maps its world onto that box: 4.29 units across, the floor at 77.8 % of its height. So `.scene` and its ancestors are never rotated, scaled or clipped. The frame is drawn outside it. Decoration goes in the scenery layer, which clips itself.
+**The painting has fixed geometry.** `.scene` is 3 to 2. In `site/flock.ts` the earth has radius 7.8 and its top is at the origin. The 36° camera at `(0, 1.25, 8.2)` looks at `(0, 0.15, 0)`. To lift a sheep, the page maps the pointer position to that box. So `.scene` and its ancestors are never rotated, scaled or clipped. The frame is drawn outside it. Decoration goes in the scenery layer, which clips itself.
 
 ## Elevation & Depth
 
@@ -512,7 +513,7 @@ Pressing a thing pushes it into its shadow: it moves 3 px right and 4 px down an
 
 Never use a blurred shadow, a gradient or a translucent layer to show depth. Pills are flat: a line and no shadow. A chip is flat until it is on, when it gets a small shadow of 2 px and 3 px.
 
-The paper grain is a noise layer over the page at 10 % that multiplies. It sits under the stage canvas, so the puppets keep their own paint.
+The paper grain is a noise layer over the page at 10 % that multiplies. It sits under the stage canvas, so the sheep keep their own paint.
 
 Samples: `@site/kit.html#shapes`.
 
@@ -544,24 +545,24 @@ Things move the way a cut-out moves: quickly, and in steps.
 - **Strike** (300 ms): the line through «don't» on the sign draws from left to right.
 - **Day and night** (500 ms): page and text colours cross-fade when the sun goes under the grass.
 - **The sun's rays** turn once in 6 seconds in 12 steps. The sun and the clouds «boil»: their outline switches between three drawings every 420 ms, only while the painting is on screen.
-- The puppets are moved by the stage, not by CSS.
+- The 3D scene moves the flock. Keep that motion out of CSS.
 
 Nothing else loops. No parallax, no scroll-triggered entrances, no easing curves that show off.
 
-With `prefers-reduced-motion`, every transition and animation is off and the boil stops. The page must work the same.
+With `prefers-reduced-motion`, every transition and animation is off and the boil stops. Time changes are immediate. Poking and catching are off, and the films wait for a press.
 
 Samples: `@site/kit.html#motion`.
 
 ## Voice & Content Strategy
 
-- **Tone:** deadpan, short and a little put-upon. The puppets are staff and the captions are their complaints: «The staff await instructions.», «Overtime. Again.», «A very sensible decision.» No exclamation marks, no «awesome», no emoji.
+- **Tone:** deadpan, short and a little put-upon. The sheep are staff. Their captions include «Sixty-seven staff. All asleep on the job.», «Got one. Still asleep.» and «Night shift. Everyone is lying down.» No exclamation marks, no «awesome», no emoji.
 - **The page talks to the visitor in plain words.** One idea per sentence. Say what the thing does: «Drag it across the sky, or pick a time.»
 - **Capitalisation:** sentence case everywhere. The name is one word, **Naiveit**; in the wordmark «it» takes the second colour so it reads «naive it». Never NaiveIT or Naive IT.
-- **The six verbs** are one word each, in this order, and always the same words: Animate, Dress, Move, Throw, Light, Make. A new capability joins as a seventh verb only if a visitor can try it on the page.
-- **Buttons** name what happens: «Make a puppet →», «Throw the boss for me», «Copy prompt». A link that leaves the page ends in ↗, one that scrolls down ends in ↓.
+- **The six verbs** on the tiles are one word each, in this order, and always the same words: Animate, Dress, Move, Throw, Light, Make. A new capability joins as a seventh verb only if a visitor can try it on the page.
+- **Buttons** name what happens: «Make a puppet →», «Copy prompt». A link that leaves the page ends in ↗, one that scrolls down ends in ↓.
 - **Captions** appear in curly quotes, added by the stylesheet. Write the line without them.
 - **Numbers:** counters are three digits with leading zeros (`001`). Weights and seconds are written as the code has them (`0.78`, `6.9 s`).
-- **When something is missing,** say what and what to do: «Live puppets are unavailable. Reload in a browser with WebGL enabled to play.»
+- **When something is missing,** say what and what to do: «The live flock is unavailable. Reload in a browser with WebGL enabled.»
 - **Prompts** for agents are shown whole, in the ticket, and can be copied with one button.
 - **Code** on the blackboard is real source, cut from the repository at build time. Never paste a simplified version.
 
@@ -569,7 +570,7 @@ Samples: `@site/kit.html#motion`.
 
 Every part lives in the kit with all its states and its markup. Copy the markup; the classes come from `site/kit.css`. The site has no framework, so a part is HTML plus those classes.
 
-- **Wordmark** → `@site/kit.html#wordmark` — the stage keeper's head and the name. The image comes first; a puppet can hang from it.
+- **Wordmark** → `@site/kit.html#wordmark` — the stage keeper's head and the name. The image comes first.
 - **Kicker** → `@site/kit.html#kicker` — one scribbled line above a headline, tilted 2 degrees, in poppy ink.
 - **Headline** → `@site/kit.html#headline` — two lines, two coloured words.
 - **Button** → `@site/kit.html#button` — sun by default; another fill through `--c`. `.big` for the one main action, `.ghost` for the way out (Reset). A toggle uses `aria-pressed` and stays pressed.
@@ -584,8 +585,8 @@ Every part lives in the kit with all its states and its markup. Copy the markup;
 - **Step card** → `@site/kit.html#step-card` — a numbered step with a quote on a slip of note paper. Three in a row, each a different fill and tilt.
 - **Pill** → `@site/kit.html#pill` — an outlined link to something elsewhere.
 - **Caption** → `@site/kit.html#caption` — the line the staff say, under the painting.
-- **Sign** → `@site/kit.html#sign` — the house rule, planted in the painting. It belongs to the painting and keeps its colours at night.
-- **Painting** → `@site/kit.html#painting` — poppy frame with dots, scenery drawn by `site/scenery.ts`, and the puppets on top. The scenery takes its colours from `lookAt(t, night)` in `site/light.ts`; the painted sun and the stage light are the same number.
+- **Sign** → `@site/kit.html#sign` — the house rule. A sign placed in a painting keeps its colours at night.
+- **Painting** → `@site/kit.html#painting` — poppy frame with dots, scenery drawn by `site/scenery.ts`, and the flock on its earth. The same `lookAt(t, night)` value in `site/light.ts` paints the sky, sets the key and fill lights on the flock and tints the grass.
 - **Dialog** → `@site/kit.html#dialog` — a card over a dimmed page, for the recorded clip.
 - **Squiggle** → `@site/kit.html#squiggle` — the wavy divider.
 - **Focus** → `@site/kit.html#focus` — a 3 px focus-blue outline, 4 px away from the part, on every control.
@@ -610,8 +611,8 @@ Link `tokens.css` and `kit.css`, set `body.night` for the night page, and write 
 - Do keep one sun button as the main action of a screen. Don't line up two big buttons.
 - Do let neighbours tilt different ways by a degree or so. Don't tilt text blocks, panels, or anything that holds the painting.
 - Do set instructions in Shantell Sans. Don't use Gochi Hand under 16 px or for anything a person must operate.
-- Do keep the puppets' own light and finish. Don't recolour, outline or relight them to match the page; the stage light at noon is the original one.
-- Do keep the paper grain under the stage canvas. Don't lay textures or filters over the puppets.
+- Do keep the models' own paint and finish. Don't recolour or outline them. Let the light follow the time of day.
+- Do keep the paper grain under the stage canvas. Don't lay textures or filters over the models.
 - Do draw scenery as flat SVG shapes with ink lines. Don't use generated or photographic backdrops.
 - Do keep the painting's box untransformed and unclipped. Don't rotate or scale `.scene` or its ancestors.
 - Do show real source on the blackboard. Don't write sample code by hand.

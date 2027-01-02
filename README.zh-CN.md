@@ -2,9 +2,9 @@
 
 *naive it*（动词）：把它雕出来，涂上鲜亮的颜色，再扔到房间另一头。
 
-[![Naiveit 木偶剧场](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
+[![Naiveit：小小圆地球上的一群羊](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-**先玩一下。** 在浏览器里打开[木偶剧场](https://0xroylee.github.io/naiveit/)。给木偶换脸、换外套，把它拎起来扔出去，或者拖着太阳在天上走。什么都不用装。
+**先玩一下。** 在浏览器里打开[羊群](https://0xroylee.github.io/naiveit/)。把一只羊拎起来扔出去，戳一下让整群羊跳起来，或者拖着太阳在天上走。什么都不用装。
 
 [English](README.md)
 
