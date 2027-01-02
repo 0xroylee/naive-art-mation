@@ -15,6 +15,8 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+    <link rel="preload" href="./models/flock.glb" as="fetch" crossorigin />
+    <link rel="preload" href="./models/meadow.glb" as="fetch" crossorigin />
     <link rel="stylesheet" href="./style.css" />
     <script type="module" src="./main.ts"></script>
   </head>
@@ -26,7 +28,7 @@
       <a class="wordmark" href="#top"><img src="./logo.svg" width="52" height="52" alt="" /><span>Naive<span class="it">it</span></span></a>
       <nav aria-label="Main">
         <a class="wide" href="#made">How it's made</a>
-        <a href="#examples">Example code</a>
+        <a href="#examples">Examples</a>
         <a href="https://github.com/0xroylee/naiveit"><svg class="icon" aria-hidden="true"><use href="#i-gh"/></svg>GitHub</a>
       </nav>
     </header>
@@ -34,12 +36,16 @@
     <main>
       <section class="hero" id="play" aria-labelledby="title">
         <div class="intro">
-          <span class="kicker">hand-painted 3D puppets, made with words</span>
+          <span class="kicker">hand-painted 3D puppets</span>
           <h1 id="title">Make a <span class="w1">puppet.</span><br>Then <span class="w2">bother</span> it.</h1>
-          <p class="lede">Describe a little wooden person to <b>Codex</b> or <b>Claude Code</b>. It carves one you can pose, dress, light, throw and film.</p>
+          <p class="lede">Describe a character to Codex or Claude&nbsp;Code. Naiveit carves a wooden puppet you can dress and direct.</p>
           <div class="actions">
-            <a class="btn big cta" href="#make">Make a puppet →</a>
-            <span class="note">or poke a sheep first</span>
+            <div class="try-flock">
+              <button type="button" class="btn big cta poke" hidden>Poke the flock</button>
+              <span class="note sun-hint">Drag the sun</span>
+              <span class="note moon-hint">Drag the moon</span>
+            </div>
+            <a class="peek" href="#make">Make yours ↓</a>
           </div>
         </div>
         <section id="playground" aria-label="The flock on its earth">
@@ -48,7 +54,6 @@
               <div class="scenery"></div>
               <img id="cast" src="./flock.webp" alt="Sixty-seven carved sheep in wool hats on a small round earth with a windmill" fetchpriority="high" />
               <canvas role="img" aria-label="A small round earth with a flock of sheep in wool hats"></canvas>
-              <button type="button" class="puppet poke" aria-label="Poke the flock" hidden></button>
             </div>
           </div>
           <p id="play-hint" aria-live="polite">Sixty-seven staff. All asleep on the job.</p>
@@ -66,17 +71,19 @@
         <div id="get-started">
           <section class="panel" id="make" aria-labelledby="make-title">
             <div>
-              <h2 id="make-title">Make</h2>
-              <p class="say">Each puppet is a text file your agent writes and you can edit. Open an empty folder in Codex or Claude Code and paste a prompt.</p>
-              <a class="peek" href="https://github.com/0xroylee/naiveit#install">Manual installation ↗</a>
+              <h2 id="make-title">Your first puppet</h2>
+              <p class="say">With Git and Node.js 22.18+ installed, run this command in a terminal. Open the new <b>mypuppet</b> folder in Codex or Claude&nbsp;Code.</p>
+              <a class="peek" href="https://github.com/0xroylee/naiveit#install">Setup and preview guide ↗</a>
             </div>
             <div class="ticket">
-              <div class="switcher" role="group" aria-label="Choose a prompt">
-                <button type="button" aria-pressed="true" aria-controls="setup">Set up</button>
-                <button type="button" aria-pressed="false" aria-controls="character">New character</button>
-                <button type="button" aria-pressed="false" aria-controls="hat">New hat</button>
+              <div class="switcher" role="group" aria-label="Choose a command or prompt">
+                <button type="button" aria-pressed="true" aria-controls="terminal">Install</button>
+                <button type="button" aria-pressed="false" aria-controls="setup">Agent</button>
+                <button type="button" aria-pressed="false" aria-controls="character">Puppet</button>
+                <button type="button" aria-pressed="false" aria-controls="hat">Hat</button>
               </div>
-              <p id="setup">Install https://github.com/0xroylee/naiveit in this workspace.
+              <p id="terminal"><code>npx github:0xroylee/naiveit</code></p>
+              <p id="setup" hidden>Install https://github.com/0xroylee/naiveit in this workspace.
 Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.</p>
               <p id="character" hidden>Use Naiveit to make a night porter who has just heard a noise in an empty hotel. Give him a brass key and one raised eyebrow.
@@ -84,8 +91,7 @@ Show me the character from several angles before adding animation.</p>
               <p id="hat" hidden>Use Naiveit to carve a straw boater for the courier. Keep the cap's pivot so it fits every head.
 Show me a contact sheet before swapping it in.</p>
               <div class="stub">
-                <span class="note">paste into Codex or Claude Code</span>
-                <button type="button" class="btn" id="copy-prompt"><span>Copy prompt</span></button>
+                <button type="button" class="btn" id="copy-prompt"><span>Copy command</span></button>
               </div>
             </div>
           </section>
@@ -95,8 +101,8 @@ Show me a contact sheet before swapping it in.</p>
       <section id="made" aria-labelledby="made-title">
         <h2 id="made-title">How a puppet gets made</h2>
         <div class="steps">
-          <div class="step"><h3>1. Say who</h3><q>Make Edwin, a tall, serious station attendant with narrow shoulders.</q><p>The agent asks what should stand out, then carves him in Sculta.</p></div>
-          <div class="step"><h3>2. Look him over</h3><q>Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.</q><p>You get a contact sheet from several angles before anything moves.</p></div>
+          <div class="step"><h3>1. Say who</h3><q>Make Edwin, a tall, serious station attendant with narrow shoulders.</q><p>Your AI helper carves Edwin and saves him in a folder you keep.</p></div>
+          <div class="step"><h3>2. Look him over</h3><q>Keep Edwin's face and uniform. Make his arms slightly longer and check his cuffs.</q><p>See Edwin from several angles before he moves.</p></div>
           <div class="step"><h3>3. Direct him</h3><q>Animate Edwin looking down at his shoes, then making a very formal bow.</q><p>Watch it in the browser, on your phone, or export a short film.</p></div>
         </div>
       </section>
@@ -105,7 +111,7 @@ Show me a contact sheet before swapping it in.</p>
         <h2 id="examples-title">Example code</h2>
         <article id="meadow" aria-labelledby="meadow-title">
           <h3 id="meadow-title">Sheeeeeps on grass</h3>
-          <video width="540" height="960" controls playsinline muted loop preload="metadata" poster="./sheep.jpg"
+          <video width="540" height="960" controls playsinline muted loop preload="none" data-poster="./sheep.jpg"
             src="./sheep.mp4" aria-label="A gust sets 67 sleeping sheep jumping across the meadow. Pip jumps highest. Birds chirp and lambs bleat.">
             <a href="./sheep.mp4">Watch the sheep</a>
           </video>
@@ -125,7 +131,7 @@ Show me a contact sheet before swapping it in.</p>
         </article>
         <article id="bartender" aria-labelledby="bartender-title">
           <h3 id="bartender-title">The double shake</h3>
-          <video width="540" height="960" controls playsinline muted loop preload="metadata" poster="./bartender.jpg"
+          <video width="540" height="960" controls playsinline muted loop preload="none" data-poster="./bartender.jpg"
             src="./bartender.mp4" aria-label="A wooden bartender shakes a cocktail by each shoulder. Ice rattles in time with his hands.">
             <a href="./bartender.mp4">Watch the bartender</a>
           </video>

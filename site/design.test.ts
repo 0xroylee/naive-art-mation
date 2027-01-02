@@ -91,10 +91,10 @@ test('every type face is loaded by tokens.css', () => {
   const used = new Set(families(front.typography))
   used.delete(front.typography.code.fontFamily)
   expect(used.size).toBeGreaterThan(0)
-  for (const family of used)
-    expect(tokens, family).toContain(
-      '@import "@fontsource/' + family.toLowerCase().replaceAll(' ', '-') + '/',
-    )
+  for (const family of used) {
+    const slug = family.toLowerCase().replaceAll(' ', '-')
+    expect(tokens, family).toMatch(new RegExp(`@import "@fontsource(?:-variable)?/${slug}/`))
+  }
 })
 
 test('DESIGN.md and the kit name the same parts', () => {

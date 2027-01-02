@@ -58,7 +58,7 @@ try {
     return canvas.toDataURL()
   })
   await sharp(Buffer.from(png.split(',')[1], 'base64'))
-    .webp({ quality: 92 })
+    .webp({ quality: 70 })
     .toFile('public/flock.webp')
 } finally {
   await browser.close()

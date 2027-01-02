@@ -16,6 +16,8 @@ Accept plain English such as "Set this up", "Make a character" or "Give Edwin a 
 
 ## Set up the workspace
 
+In a starter with `node_modules/naiveit/bin/naiveit`, use `npm run --silent naiveit -- <command>` from that project for the commands below. Use `npm run dev` for preview. The project includes Bun and the skills. Work on the character in `src/recipe.json` unless the user asks for a separate one. Skip the checkout setup below.
+
 Resolve the toolkit once and keep its absolute path when changing directories. Prefer this checkout's `bin/naiveit`, then an installed `naiveit`. Follow symlinks to locate the toolkit root. If neither exists, use an accessible checkout the user supplied. For an installation request with no checkout, clone `https://github.com/0xroylee/naiveit.git` into a new folder. If access fails, ask for an accessible checkout. Leave existing directories intact.
 
 Check Bun and Node against the toolkit README. If dependencies are missing, run `bun install --frozen-lockfile` in the toolkit root. Verify `bin/naiveit cast list`. For a separate workspace requesting skill installation, invoke the absolute CLI with `init` there. Preserve customized files if a conflict is reported. In the toolkit itself and freshly generated projects, skip initialization. If the user also asked for a character, continue in the same session using this file.

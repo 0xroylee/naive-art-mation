@@ -49,7 +49,8 @@ try {
         !/^\.env(?:\.|$)/.test(basename(file)),
     })
   }
-  const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', process.cwd()], {
+  const destination = process.argv[2] ?? process.cwd()
+  const result = Bun.spawnSync([process.execPath, 'pm', 'pack', '--destination', destination], {
     cwd: stage,
     stdout: 'inherit',
     stderr: 'inherit',

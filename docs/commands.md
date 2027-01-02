@@ -4,7 +4,7 @@
 
 This page lists every `naiveit` command, grouped by what you want to do. `naiveit --help` prints the same list. Commands print their results as JSON.
 
-If the terminal can't find `naiveit`, see [Other ways to run naiveit](advanced.md#other-ways-to-run-naiveit).
+The [one-command setup](../README.md#install) installs the CLI in your project. Inside that folder, replace `naiveit` below with `npm run naiveit --`. For example, run `npm run naiveit -- dev --lan` for a phone preview. To use `naiveit` from any folder, [install the CLI globally](advanced.md#install-the-cli-globally).
 
 ## Make something
 

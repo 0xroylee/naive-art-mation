@@ -1,6 +1,22 @@
 {
   "name": "naiveit",
   "private": true,
+  "bin": {
+    "naiveit": "scripts/setup.mjs"
+  },
+  "files": [
+    "scripts/setup.mjs",
+    "scripts/setup.ts",
+    "scripts/pack.ts",
+    "bin",
+    "packages/cli",
+    "packages/game",
+    "skills",
+    "examples",
+    "!examples/meadow",
+    "!examples/zero-to-sheep",
+    "ASSETS.md"
+  ],
   "license": "MIT",
   "packageManager": "bun@1.4.4",
   "type": "module",

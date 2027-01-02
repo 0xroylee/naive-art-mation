@@ -12,10 +12,13 @@
   "dependencies": {
     "@fontsource/darumadrop-one": "^6.0.2",
     "@fontsource/gochi-hand": "^6.0.0",
-    "@fontsource/shantell-sans": "^6.0.2",
+    "@fontsource-variable/shantell-sans": "^6.0.2",
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "@types/three": "0.188.0",
     "fflate": "0.8.4",
     "typescript": "7.1.2",

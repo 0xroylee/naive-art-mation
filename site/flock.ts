@@ -30,8 +30,8 @@ export type Flock = {
 
 export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void): Promise<Flock> {
   const loader = new GLTFLoader()
-  const [pip, flock, landscape] = await Promise.all(
-    ['pip', 'flock', 'meadow'].map(
+  const [flock, landscape] = await Promise.all(
+    ['flock', 'meadow'].map(
       async (name) => (await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + name + '.glb')).scene,
     ),
   )
@@ -70,6 +70,8 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   for (const { model, scale } of items) {
     model.scale.setScalar(scale)
   }
+  // The flock carving has Pip's joints. Share its geometry, with a separate pose for the lead.
+  const pip = flock.clone()
   globe.add(pip)
   pip.scale.setScalar(0.35)
   const hero = actor(pip)

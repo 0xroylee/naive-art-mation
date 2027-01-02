@@ -12,6 +12,7 @@ on:
       - "skills/**"
       - "tests/**"
       - "scripts/pack.ts"
+      - "scripts/setup.*"
       - "scripts/smoke.sh"
       - "package.json"
       - "bun.lock"
@@ -45,3 +46,7 @@ jobs:
           restore-keys: develop-bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile
       - run: bun run test:develop
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bun test --timeout 120000 ./tests/setup.e2e.mjs
