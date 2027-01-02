@@ -24,8 +24,9 @@ const assets = Object.fromEntries(
 const caption = await captions(ctx)
 const world = earth(scene, assets)
 const lighting = day(scene, renderer, ctx)
-const sheep = create(scene, assets)
-function draw(ms) {
+const params = new URLSearchParams(location.search)
+const sheep = create(scene, assets, params.get('lod') === '1' && !params.has('naiveit'))
+function draw(ms, live = false) {
   const angle = T.MathUtils.degToRad(
     -30 + 47 * T.MathUtils.smoothstep(ms, beats.bones.start, beats.flock.start),
   )
@@ -51,7 +52,7 @@ function draw(ms) {
   camera.lookAt(aim)
   camera.updateMatrixWorld()
   world.sample(ms, lighting.sample(ms, world.horizon(camera)))
-  const { target, count } = sheep.sample(ms, world)
+  const { target, count } = sheep.sample(ms, world, live ? camera.position : null)
   renderer.render(scene, camera)
   ctx.drawImage(renderer.domElement, 0, 0)
   return { target, ticket: caption.sample(ms, count) }
@@ -97,7 +98,6 @@ function inspect(id) {
 function storyTime(filmMs) {
   return T.MathUtils.clamp(filmMs * speed, 0, duration)
 }
-const params = new URLSearchParams(location.search)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const seconds = Number(params.get('t'))
 let time = params.has('t')
@@ -126,7 +126,7 @@ if (!params.has('naiveit')) {
     if (playing) {
       // The first frame timestamp can precede the call to performance.now().
       time = (time + Math.max(0, now - last) * speed) % duration
-      draw(time)
+      draw(time, true)
     }
     last = now
     requestAnimationFrame(frame)

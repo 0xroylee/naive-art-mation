@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { hop } from '../../meadow/src/hop.js'
 const { sin, exp } = Math
 const bell = (x) => exp(-x * x)
@@ -41,7 +42,7 @@ export function leap(seconds, height) {
   return { jump, lift: height * jump, squat: bell((u + 1.08) * 5) + 0.75 * bell((u - 1.12) * 5) }
 }
 
-export function populate(scene, flock) {
+export function flockLayout(flock) {
   let seed = 9717
   function rand() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -50,7 +51,7 @@ export function populate(scene, flock) {
   // Change just the blue-green painted wool hats on the distant carvings.
   const variants = [flock]
   for (const hex of [0xc14728, 0xd58a1d, 0x4c5985, 0x8e3753]) {
-    const model = flock.clone()
+    const model = clone(flock)
     const dye = new T.Color(hex)
     model
       .getObjectByName('head')
@@ -81,17 +82,27 @@ export function populate(scene, flock) {
   }
   const closest = [...places]
   closest.sort((a, b) => a.radius - b.radius)
-  return closest.slice(0, 66).map(({ x, z, radius }, i) => {
-    const model = variants[Math.floor(rand() * variants.length)].clone()
-    model.scale.setScalar((0.5 + 0.12 * rand()) / 2.4)
-    model.rotation.y = (rand() - 0.5) * 0.88
+  const sheep = closest.slice(0, 66).map(({ x, z, radius }, index) => ({
+    variant: Math.floor(rand() * variants.length),
+    scale: (0.5 + 0.12 * rand()) / 2.4,
+    angle: (rand() - 0.5) * 0.88,
+    x,
+    z,
+    radius,
+    phase: rand() * Math.PI * 2,
+    index,
+  }))
+  return { variants, sheep }
+}
+
+export function populate(scene, flock) {
+  const { variants, sheep } = flockLayout(flock)
+  return sheep.map(({ variant, scale, angle, x, z, radius, phase, index }) => {
+    const model = variants[variant].clone()
+    model.scale.setScalar(scale)
+    model.rotation.y = angle
     model.position.set(x, 0, z)
     scene.add(model)
-    return {
-      ...actor(model),
-      radius,
-      phase: rand() * Math.PI * 2,
-      index: i,
-    }
+    return { ...actor(model), radius, phase, index }
   })
 }

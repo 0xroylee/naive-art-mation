@@ -7,7 +7,6 @@
       "dependencies": {
         "@fontsource/darumadrop-one": "6.0.2",
         "@fontsource/gochi-hand": "6.0.0",
-        "@naiveit/puppet": "https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.2/naiveit-puppet-0.1.2.tgz",
         "three": "0.188.0",
       },
       "devDependencies": {
@@ -19,8 +18,6 @@
     "@fontsource/darumadrop-one": ["@fontsource/darumadrop-one@6.0.2", "", {}, "sha512-MHD5eUYBFpC4yoxvDIOQNFwHstVzl8wVVegki2uws8GCWo3LEUHLpeN5AiNqjFSJJbZ8eKpv3aQfJrTOdONX+g=="],
 
     "@fontsource/gochi-hand": ["@fontsource/gochi-hand@6.0.0", "", {}, "sha512-djuXvNdjd4oGtrzz7lEWLciWpMmULS4K1yTkZUcU4YISfMraTaGgp/YwxZWWDt0VIAHM/PoPeY43sTI3NirzDw=="],
-
-    "@naiveit/puppet": ["@naiveit/puppet@https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.2/naiveit-puppet-0.1.2.tgz", { "peerDependencies": { "three": "^0.188.0" } }, "sha512-n79uLcyhWritBzEMQN8xY2lIC1ITVTeGCWu8tF7rjC4Yazbi7yNVmjq5/a60vRwMzMqIeWjJHOhL4UYshk7Kxg=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.164.0", "", {}, "sha512-1JjEcP70HexWwqyVcprAljkmeuPuX455ayiUrqnbXEt3NeN/N0+qxCkln3Gywccyd625TfmrqY3nwoLyKO6r6g=="],
 

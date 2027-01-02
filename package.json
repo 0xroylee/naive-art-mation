@@ -13,6 +13,8 @@
     "build": "bun run typecheck && bun run --filter escape-game build",
     "test": "bun test",
     "test:develop": "bash scripts/smoke.sh",
+    "bench": "bun scripts/bench/budget.ts bench",
+    "soak": "bun scripts/bench/budget.ts soak",
     "test:e2e": "bun run test:naiveit",
     "lint": "oxlint --deny-warnings .",
     "format": "biome format --write .",

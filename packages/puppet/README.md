@@ -46,6 +46,73 @@ paintCast(actor, {
 })
 ```
 
+## Draw a rigid crowd
+
+The checkout SDK includes an opt-in helper for playback. Register detached puppet roots once. Keep the editable hero in the ordinary scene. The flock in `examples/zero-to-sheep/src/sheep.js` uses one template per hat colour.
+
+```js
+import { rigidBatch } from '@naiveit/puppet'
+
+const crowd = rigidBatch(scene, [sheep], 66)
+function drawFlock(actors, time) {
+  if (!crowd) return drawOrdinaryFlock(actors, time)
+  crowd.begin()
+  for (const actor of actors) {
+    poseSheep(sheep, actor, time)
+    crowd.add(sheep)
+  }
+  crowd.end()
+}
+function unmount() { crowd?.dispose() }
+```
+
+Supply your own pose and ordinary rendering functions. Each `add` snapshots the current pose and nested visibility in scene-local coordinates, including attached props. Capacity counts all actors across templates per frame. An empty frame hides the crowd. Call `end` before rendering, including after a seek.
+
+Use opaque Basic, Standard, Lambert or Phong meshes with positive scales. Three.js instancing can shade sheared transforms differently. Keep hierarchy, geometry, materials, layers, render order and shadow flags fixed. Rebuild after editing them. Unsupported templates such as skinned, morphed, transparent or custom shader meshes return `null` before anything is added. Dispose the batch before releasing your own templates, geometry, materials and textures. The helper frees only its instance buffers and removes its draws.
+
+### Reuse a pose at different placements
+
+For actors at exactly the same point in a performance, capture the template once and reuse its part matrices. Keep the template at the origin if each placement supplies the entire actor transform. This example uses the batch above after checking for a supported template. Each placement is a Three.js `Matrix4`.
+
+```js
+const chorus = crowd.capture(sheep)
+function drawChorus(time, placements) {
+  poseChorus(sheep, time)
+  chorus.refresh()
+  crowd.begin()
+  for (const placement of placements) chorus.add(placement)
+  crowd.end()
+}
+```
+
+A capture stores the current visible parts and their transforms. Call `refresh()` after changing the template, including after a seek. It reuses the capture's storage. `add(placement)` applies the placement in batch-parent space before the stored transform. Each addition consumes one actor slot. Captures and ordinary `crowd.add` calls can be interleaved. Use separate captures for distinct synchronized groups and ordinary additions for independent actors. Discard captures when disposing the batch.
+
+### Animation level of detail
+
+Keep the hero and gameplay logic at full speed. For distant extras that stay in place, `crowd.lod` can reuse the previous frame's part transforms between pose updates. All actors are still drawn every frame. This trades some smoothness for less CPU work and a small amount of extra memory. Ordinary `crowd.add` stays at full detail.
+
+Create the controller once after checking that `rigidBatch` succeeded. Give each actor a stable integer ID from zero to one less than capacity. In this example the camera and actors use the same coordinate space.
+
+```js
+const extras = crowd.lod({ distance: 8, fps: 15 })
+function drawExtras(actors, camera, timeMs, seeking) {
+  if (seeking) extras.reset()
+  crowd.begin()
+  for (const actor of actors) {
+    sheep.position.copy(actor.position)
+    const distance = camera.position.distanceTo(actor.position)
+    extras.add(actor.id, sheep, timeMs, distance, t => poseSheep(sheep, actor, t))
+  }
+  crowd.end()
+}
+```
+
+Set placement before calling `extras.add`. Pass elapsed playback milliseconds and the distance in scene units. The callback must set the entire pose from absolute time. It may be skipped, so keep physics, events and stateful solvers outside it. The return value tells you whether the callback ran.
+
+Nearby actors update on every submission. Distant actors stagger their updates. Moving a root, changing templates, skipping a frame or reordering draw slots forces a fresh pose. Use `reset()` before the next frame after seeking, changing a prop's visibility or reassigning IDs. Use ordinary additions for exact captures. Release the controller with its batch.
+
+See the [live sheep example](../../examples/zero-to-sheep/README.md#try-animation-level-of-detail) and [benchmark](../../docs/performance.md#compare-animation-level-of-detail).
+
 ## Compose a reaction
 
 ```js

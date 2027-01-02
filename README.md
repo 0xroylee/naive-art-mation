@@ -123,6 +123,16 @@ Scan the QR code in your terminal with a phone on the same Wi-Fi, or open the pr
 
 Press **Ctrl+C** in the terminal to stop.
 
+## Performance benchmark
+
+[Zero to sheeeeep](examples/zero-to-sheep/) builds a flock of 67 sheep every 31 seconds. We measured the optimized film before the round-earth update in #28. On an Apple M4, desktop Chromium 145 rendered that 1080 × 1920 version at **60.00 FPS** on average. The slowest 10 seconds averaged **59.91 FPS**.
+
+![Five-second samples of frame rate, browser work per frame and JavaScript heap. Yellow marks warm-up.](docs/performance/flock.svg)
+
+The **15-minute limit** included setup, 31 seconds of warm-up and 14 minutes 20 seconds of measurements. After garbage collection, the JavaScript heap measured **6.08 MiB** at the start and **6.07 MiB** at the end.
+
+[Five-second samples (CSV)](docs/performance/flock.csv) · [Run the benchmark](docs/performance.md#reproduce-the-flock-benchmark)
+
 <a name="docs"></a>
 <a name="development"></a>
 <a name="maintain-the-toolkit"></a>

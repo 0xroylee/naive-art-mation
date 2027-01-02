@@ -1,3 +1,4 @@
+export { rigidBatch } from './batch.js'
 export { disposePuppet } from './dispose.js'
 export { effect, type EffectKind } from './effect.js'
 export * from './foley.js'
