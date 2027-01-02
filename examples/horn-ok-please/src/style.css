@@ -76,9 +76,13 @@ h1 em {
   white-space: pre-line;
   line-height: 1.5;
 }
+#watch {
+  margin-left: 12px;
+  background: var(--sky);
+}
 #start {
   --tilt: -1deg;
-  min-width: 52%;
+  min-width: 34%;
 }
 #score {
   display: flex;
@@ -135,7 +139,7 @@ h1 em {
   transform: rotate(-1deg);
   white-space: nowrap;
 }
-#call[data-grade="perfect"] {
+#call[data-grade="excellent"] {
   background: var(--sun);
 }
 #call[data-grade="miss"] {
@@ -191,4 +195,429 @@ h1 em {
     bottom: 8px;
     font-size: 15px;
   }
+}
+
+@keyframes pop {
+  0% {
+    scale: 0.45;
+    rotate: 8deg;
+  }
+  50% {
+    scale: 1.2;
+    rotate: -9deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@media (max-height: 700px) {
+  #call {
+    top: auto;
+    bottom: calc(max(3vh, env(safe-area-inset-bottom)) + 64px);
+    font-size: 18px;
+  }
+  #call[data-grade="miss"] {
+    font-size: 22px;
+  }
+}
+#keys,
+#punches {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px auto 0;
+}
+#keys span,
+#punches i {
+  display: inline-block;
+  border: 2px solid var(--ink);
+  padding: 1px 10px 3px;
+  border-radius: 8px;
+  background: var(--sun);
+  font: 400 clamp(14px, 3.9vw, 19px) / 1.25 var(--f-display);
+}
+#keys span:first-child,
+#punches .miss {
+  background: var(--coral);
+  rotate: -2deg;
+}
+#keys span:last-child,
+#punches .good {
+  background: var(--grass);
+  rotate: 2deg;
+}
+#receipt strong {
+  display: block;
+  font: 400 clamp(21px, 6vw, 28px) / 1 var(--f-display);
+}
+#punches {
+  margin: 12px 0;
+  gap: clamp(2px, 1vw, 6px);
+}
+#punches i {
+  width: clamp(20px, 6vw, 30px);
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 700 clamp(12px, 3.5vw, 18px) / 1 sans-serif;
+}
+#score output {
+  font-size: clamp(19px, 5vw, 29px);
+}
+#score {
+  gap: 4px;
+}
+#score .count {
+  padding: 3px 6px 6px;
+  white-space: nowrap;
+}
+#radio {
+  white-space: nowrap;
+}
+#call[data-grade="shaky"] {
+  background: var(--coral);
+  font-size: clamp(15px, 3.5vw, 19px);
+}
+@media (pointer: coarse) {
+  #pads span {
+    font-size: 0;
+  }
+  #pads span::before {
+    font-size: 18px;
+  }
+  #left::before {
+    content: "← Left";
+  }
+  #horn::before {
+    content: "Honk";
+  }
+  #right::before {
+    content: "Right →";
+  }
+  #keys span {
+    display: none;
+  }
+  #keys::after {
+    content: "Tap both sides to honk";
+    font-weight: 800;
+    color: var(--leaf);
+  }
+}
+
+#score .count {
+  min-width: 23%;
+}
+#station {
+  min-width: 37%;
+  padding: 3px 8px 6px;
+  line-height: 1.22;
+}
+#score #distance {
+  font-size: clamp(19px, 5vw, 28px);
+  white-space: nowrap;
+}
+#radio {
+  font-size: 13px;
+}
+#score[data-danger="true"] .count:first-child {
+  background: var(--coral);
+}
+#take {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 4vh;
+}
+#receipt .best {
+  font-size: 0.86em;
+  margin-top: 5px;
+  color: var(--leaf);
+}
+#receipt strong {
+  margin-bottom: 6px;
+  color: var(--poppy-ink);
+}
+@media (max-height: 480px) {
+  #ticket {
+    padding: 7px 3px;
+  }
+  #guide,
+  #receipt {
+    font-size: 12px;
+    margin: 8px auto;
+  }
+  #keys span {
+    font-size: 13px;
+  }
+}
+
+#pads span[data-roll] {
+  font-size: 0;
+  outline: 3px solid #fff1cf;
+  scale: calc(1 + var(--pulse) * 0.065);
+}
+#pads span[data-roll]::before {
+  content: attr(data-roll);
+  font-size: clamp(16px, 4.6vw, 23px);
+  white-space: nowrap;
+}
+
+/* Each reaction follows the music clock, including repeated grades. */
+#impact {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 9vmin 2vmin #f2453299;
+}
+#call:is([data-grade="excellent"], [data-grade="miss"], [data-grade="good"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  border-radius: 13px 19px 12px 16px;
+  padding: 5px 9px 7px 11px;
+  box-shadow: 3px 4px var(--ink);
+  font-size: clamp(21px, 6vw, 32px);
+}
+#call[data-grade="excellent"] {
+  background: #ffce35;
+}
+#call[data-grade="excellent"]::before,
+#call[data-grade="excellent"]::after {
+  content: "";
+  position: absolute;
+  top: 5%;
+  left: -24px;
+  background: #ffcc28;
+  filter: drop-shadow(0 2px 0 var(--ink));
+  width: 21px;
+  height: 32px;
+  clip-path: polygon(50% 0, 62% 39%, 100% 50%, 62% 61%, 50% 100%, 38% 61%, 0 50%, 38% 39%);
+}
+#call[data-grade="excellent"]::after {
+  left: auto;
+  right: -27px;
+  top: 26%;
+  rotate: 16deg;
+}
+#call[data-grade="good"] {
+  background: #6ae8c7;
+}
+#call[data-grade="miss"] {
+  background: #ff725b;
+}
+#detail {
+  font: 800 clamp(12px, 3vw, 16px) / 1.2 sans-serif;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--cream);
+  padding: 4px 7px;
+  translate: 0 1px;
+}
+#score .count {
+  scale: calc(1 + 0.09 * var(--bump, 0));
+}
+#score[data-grade="excellent"] .count:last-child {
+  background: var(--sun);
+}
+#score[data-grade="miss"] .count:first-child {
+  background: var(--coral);
+}
+#pads[data-held="left"] #left,
+#pads[data-held="right"] #right,
+#pads[data-held="horn"] #horn {
+  translate: 3px 3px;
+  box-shadow: inset 0 0 0 3px var(--cream);
+}
+@media (max-height: 700px) {
+  #call:is([data-grade="excellent"], [data-grade="miss"], [data-grade="good"]) {
+    font-size: 21px;
+  }
+}
+
+#pads span[data-locked="true"] {
+  outline-color: var(--sun);
+  filter: brightness(calc(1.04 + 0.17 * var(--pulse)));
+}
+/* Keep the verdict clear of the horizon, including at maximum speed. */
+#call {
+  top: auto;
+  bottom: calc(max(3vh, env(safe-area-inset-bottom)) + clamp(46px, 7vh, 68px) + 12px);
+}
+@media (min-aspect-ratio: 4 / 3) {
+  #call {
+    top: 21%;
+    bottom: auto;
+    left: 19%;
+  }
+}
+
+/* The final ticket leaves the wheel and the driver clear of the controls. */
+#receipt {
+  --sheet: min(92vw, 462px);
+  position: absolute;
+  left: 50%;
+  bottom: max(4.5vh, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: var(--sheet);
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: var(--r3);
+  box-shadow: 5px 6px var(--ink);
+  padding: clamp(14px, 2.2vh, 25px) clamp(10px, 3vw, 20px);
+  max-height: 94%;
+  overflow: auto;
+  touch-action: pan-y;
+  font-size: clamp(12px, 3.2vw, 16px);
+  line-height: 1.2;
+}
+#receipt .route-name {
+  font: 400 20px / 1 var(--f-display);
+  color: var(--poppy-ink);
+  rotate: -2deg;
+}
+#receipt h2 {
+  font: 400 clamp(44px, 7.2vh, 70px) / 1 var(--f-display);
+  letter-spacing: -0.035em;
+  margin: 4px 0 10px;
+  outline: none;
+}
+#receipt h2 span {
+  color: var(--poppy);
+  display: inline-block;
+  rotate: 3deg;
+}
+#totals {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  align-items: stretch;
+  border-block: 2px dashed var(--ink);
+  padding: 12px 0;
+  white-space: normal;
+}
+#totals div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: start;
+  font-size: clamp(11px, 3.1vw, 14px);
+  font-weight: 750;
+}
+#totals div + div {
+  border-left: 2px solid var(--ink);
+}
+#totals output {
+  font: 400 clamp(23px, 6vw, 32px) / 1 var(--f-display);
+  overflow-wrap: anywhere;
+}
+#totals div:last-child output {
+  color: var(--leaf);
+}
+#receipt .best {
+  color: var(--ink);
+  margin: 10px 0 15px;
+  font-size: clamp(11px, 2.9vw, 13px);
+}
+.actions {
+  display: flex;
+  gap: 12px;
+}
+.actions .btn {
+  flex: 1;
+  min-height: 48px;
+  font-size: 21px;
+  padding: 7px;
+  --tilt: 1deg;
+}
+.actions #share {
+  --c: var(--sky);
+  --tilt: -1deg;
+}
+.actions svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#shareStatus:not(:empty) {
+  margin-top: 13px;
+}
+#copyScore {
+  width: 100%;
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+  font-size: 16px;
+  height: 85px;
+}
+@media (orientation: landscape) and (min-aspect-ratio: 1001 / 1000) {
+  #receipt {
+    left: 72%;
+    top: 50%;
+    bottom: auto;
+    translate: -50% -50%;
+    --sheet: min(47vw, 468px);
+  }
+}
+@media (max-height: 715px) {
+  #receipt {
+    padding: 11px 9px 15px;
+  }
+  #receipt .route-name {
+    font-size: 17px;
+  }
+  #receipt h2 {
+    font-size: 39px;
+    margin: 2px 0 6px;
+  }
+  #totals {
+    padding: 8px 0;
+  }
+  #receipt .best {
+    margin: 7px 0 10px;
+    font-size: 11px;
+  }
+  #totals div {
+    font-size: 11px;
+  }
+  #totals output {
+    font-size: 23px;
+  }
+  .actions .btn {
+    font-size: 18px;
+    min-height: 44px;
+  }
+}
+#receipt {
+  white-space: normal;
+}
+#totals output {
+  white-space: nowrap;
+}
+#total[data-long="true"] {
+  font-size: clamp(17px, 4.5vw, 23px);
+}
+#receipt .best {
+  margin-bottom: 17px;
+}
+@media (max-height: 620px) {
+  #receipt .best {
+    margin-bottom: 11px;
+  }
+}
+#saveCard {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: underline;
+  min-height: 44px;
+  color: var(--poppy-ink);
 }

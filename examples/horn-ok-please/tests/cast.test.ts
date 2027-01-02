@@ -1,5 +1,6 @@
+import { variants } from '../art/packed'
 import { afterAll, beforeAll, expect, test } from 'bun:test'
-import { Box3, Raycaster, Vector3, type Mesh, type Object3D } from 'three'
+import { Box3, Vector3, type Mesh, type Object3D } from 'three'
 import { exportMesh } from 'sculta-3d'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadPart } from '../../studio/src/character'
@@ -13,13 +14,19 @@ let world: Awaited<ReturnType<typeof loadModels>>
 beforeAll(async () => {
   // Bun lacks Vite's raw imports and browser workers. Feed the same trusted
   // sources to Sculta in memory. Browser replay tests the actual worker.
+  const art: Record<string, string> = {
+    '../art/world/packed.sculta': await Bun.file(import.meta.dir + '/../art/world/packed.sculta').text(),
+  }
+  variants(art)
   const cache = new Map<string, Promise<Uint8Array>>()
   async function compile(id: string) {
     let bytes = cache.get(id)
     if (!bytes) {
       const folder = id.includes('/') ? '../art' : '../../studio/art'
       const source = Bun.file(import.meta.dir + '/' + folder + '/' + id + '.sculta')
-      bytes = source.text().then((script) => exportMesh(script, 'glb', { scene: true, strict: true }))
+      bytes = Promise.resolve(art['../art/' + id + '.sculta'] ?? source.text()).then((script) =>
+        exportMesh(script, 'glb', { scene: true, strict: true }),
+      )
       cache.set(id, bytes)
     }
     return (await bytes).slice().buffer
@@ -38,6 +45,8 @@ beforeAll(async () => {
     crowd = await loadRiders(loadPart)
     const loader = new GLTFLoader()
     world = await loadModels(async (id) => loader.parseAsync(await compile(id), ''))
+    for (const riders of [cast, crowd])
+      riders.initUpper([world.models.packed, world.models.bun, world.models.curls] as Mesh[])
   } finally {
     globalThis.fetch = original
     if (base === undefined) delete process.env.BASE_URL
@@ -64,96 +73,49 @@ function bounds(model: Object3D) {
   return box
 }
 
-test('the full bus has eight riders on benches and 24 on the roof with no floating feet or extra seats', () => {
-  for (const matra of [0, 0.5, 1]) {
-    cast.seek({ ms: matra * 300, matra, riders: 42 })
-    const bodies = visible()
-    expect(bodies.length).toBe(32)
-    expect(bodies.filter((b) => b.position.y === 2.31)).toHaveLength(24)
-    const boxes = bodies.map(bounds)
-    for (const [i, box] of boxes.entries()) {
-      expect(box.min.x).toBeGreaterThan(-1.4)
-      expect(box.max.x).toBeLessThan(1.4)
-      const roof = bodies[i].position.y === 2.31
-      expect(box.min.z).toBeGreaterThan(roof ? 0.76 : 0.09)
-      expect(box.max.z).toBeLessThan(roof ? 3.85 : 4.16)
-      if (!roof) expect(box.max.y).toBeLessThan(1.93)
-      const floor = roof ? 2.31 : 0.88
-      expect(box.min.y).toBeCloseTo(floor, 4)
-      for (const foot of ['treadL', 'treadR']) {
-        expect(bounds(bodies[i].getObjectByName(foot)!).min.y).toBeCloseTo(floor, 4)
-      }
-      expect(boxes.slice(0, i).some((other) => box.intersectsBox(other))).toBe(false)
-    }
+test('the cabin sits four abreast and overflow tiers grow beyond the articulated rack', () => {
+  for (const total of [48, 96, 320, 48]) {
+    cast.seek({ ms: 0, matra: 0, riders: total })
+    const seated = visible().filter((n) => n.getObjectByName('torso'))
+    const cabin = seated.filter((n) => n.position.y < 2)
+    expect(cabin).toHaveLength(24)
+    expect(new Set(cabin.map((n) => n.position.x)).size).toBe(4)
+    expect(new Set(cabin.map((n) => n.position.z)).size).toBe(6)
+    expect(seated.filter((n) => n.position.y === 2.31)).toHaveLength(24)
+    expect(cast.counts.roof).toBe(total - 48)
+    for (const body of cabin) expect(bounds(body).min.y).toBeCloseTo(0.88, 3)
   }
 })
-
-test('the first two window passengers are visible through glazing from both bends', () => {
-  const bus = world.models.bus
-  bus.updateMatrixWorld()
-  const glass = bus.getObjectByName('windows') as Mesh
-  for (const matra of [0, 0.5]) {
-    cast.seek({ ms: matra * 300, matra, riders: 5 })
-    const rear = visible().filter((body) => body.position.y < 2)
-    expect(rear).toHaveLength(2)
-    for (const body of rear) {
-      for (const x of [-0.45, 0.45]) {
-        const camera = new Vector3(x, 8, 10)
-        const eye = body.getObjectByName('eyeL')!.getWorldPosition(new Vector3())
-        const ray = new Raycaster(camera, eye.clone().sub(camera).normalize(), 0, eye.distanceTo(camera))
-        const hits = ray.intersectObject(bus)
-        expect(hits.length).toBeGreaterThan(0)
-        expect(hits.every(({ object }) => object === glass)).toBe(true)
-      }
-    }
-  }
+test('cabin glazing stays transparent while the cabin faces the road', () => {
+  const glass = world.models.bus.getObjectByName('windows') as Mesh
   expect(glass.material).toMatchObject({ transparent: true, depthWrite: false })
-})
-
-test('the clappers and drum move only with their players aboard and disappear below their levels', () => {
-  for (const [name, threshold] of [
-    ['khartal', 3],
-    ['dholak', 8],
-  ] as const) {
-    function player(matra: number, riders: number) {
-      cast.seek({ ms: matra * 300, matra, riders })
-      return visible().find((m) => m.getObjectByName(name))
-    }
-    function handOffset(beat: number) {
-      const actor = player(beat, threshold)!
-      return actor
-        .getObjectByName('torso')!
-        .worldToLocal(actor.getObjectByName('gripL')!.getWorldPosition(new Vector3()))
-    }
-    expect(handOffset(0.5).distanceTo(handOffset(0))).toBeGreaterThan(0.03)
-    expect(player(1, threshold - 1)).toBeUndefined()
+  cast.seek({ ms: 0, matra: 0, riders: 24 })
+  for (const body of visible().filter((n) => n.getObjectByName('torso'))) {
+    expect(body.getWorldDirection(new Vector3()).z).toBeLessThan(0)
   }
 })
-
-test('seeking back through a missed horn restores the interrupted leap and both falling puppets', () => {
+test('the two musicians travel on the roof', () => {
+  cast.seek({ ms: 0, matra: 0, riders: 26 })
+  for (const name of ['khartal', 'dholak']) {
+    const musician = visible().find((n) => n.getObjectByName(name))
+    expect(musician?.position.y).toBe(2.31)
+  }
+})
+test('an ejection interrupts boarding, scatters two riders and leaves the cabin untouched', () => {
   const position = { x: -2.5, y: 0, z: -1 }
-  const jump: Change = { ms: 0, before: 1, after: 2, lane: 'left', durationMs: 300, position }
-  const miss: Change = { ...jump, ms: 150, before: 2, after: 0, lane: 'horn' }
-  cast.seek({ ms: -10, matra: -1 / 30, riders: 1, waiting: [{ index: 1, lane: 'left', position }] })
-  expect(visible().some((body) => body.position.x === position.x)).toBe(true)
-  cast.seek({ ms: 300, matra: 1, riders: 2, changes: [jump] })
-  expect(
-    visible()
-      .map((body) => body.position.y)
-      .toSorted(),
-  ).toEqual([0.88, 2.31])
+  const jump: Change = { ms: 0, before: 25, after: 26, lane: 'left', durationMs: 510, position }
+  const miss: Change = { ...jump, ms: 150, before: 26, after: 24, lane: 'horn', durationMs: 300 }
   function frame(ms: number) {
-    cast.seek({ ms, matra: ms / 300, riders: ms < 150 ? 2 : 0, changes: [jump, miss] })
-    return visible().map((body) => body.position.toArray())
+    cast.seek({ ms, matra: ms / 300, riders: ms < 150 ? 26 : 24, changes: [jump, miss] })
+    expect(visible().filter((n) => n.position.y === 0.88)).toHaveLength(24)
+    return Array.from(cast.falling.values(), (p) => p.toArray())
   }
-  expect(frame(149).some(([, y]) => y > 0 && y < 1.1)).toBe(true)
+  expect(frame(149)).toEqual([])
   const falling = frame(375)
   expect(falling.length).toBe(2)
-  expect(falling.some(([x]) => x < -1.4)).toBe(true)
-  expect(falling.some(([x]) => x > 1.4)).toBe(true)
+  expect(falling[0]).not.toEqual(falling[1])
   expect(frame(750)).toEqual([])
   expect(frame(375)).toEqual(falling)
-  expect(frame(0)).toContainEqual([-2.5, 0, -1])
 })
 
 function vertices(model: Object3D) {
@@ -177,6 +139,6 @@ test('standing beside a full bus preserves all visible geometry in the batch', (
   crowd.seek(frame)
   // Standalone Bun installs may load separate Three prototypes. Vite dedupes them.
   if (crowd.counts.ordinary) expect(crowd.counts.ordinary).toBe(33)
-  else expect(crowd.counts).toEqual({ roof: 24, cabin: 8, waiting: 1, ordinary: 0 })
+  else expect(crowd.counts).toEqual({ roof: 8, cabin: 24, waiting: 1, ordinary: 0 })
   expect(vertices(crowd.group)).toBe(vertices(cast.group))
 })

@@ -1,4 +1,7 @@
-import { gain, type Layer, layer, nextMatra } from './mix'
+import { bedLevel, type TempoMap } from './tempo'
+import { bandSamples, groove, selectedBand } from './groove'
+import { renderSection } from './stretch'
+import { gain, type Layer, layer } from './mix'
 import { level } from './radio'
 import type { Pack } from './songpack'
 import { rate, type Voice, voices } from './voices'
@@ -13,7 +16,7 @@ function audioAt(context: AudioContext, stamp: number) {
 }
 
 // One transport per run. The caller owns context.resume() and context.close().
-export function sequencer(context: AudioContext, { song, track }: Pack) {
+export function sequencer(context: AudioContext, { song, track, clip }: Pack, tempo?: TempoMap) {
   const output = context.createGain()
   output.connect(context.destination)
   function channel(volume: number) {
@@ -29,8 +32,12 @@ export function sequencer(context: AudioContext, { song, track }: Pack) {
     channels.forEach((samples, i) => b.getChannelData(i).set(samples))
     return b
   }
-  const base = [buffer(track.narrow), buffer(track.left, track.right)]
-  const samples = new Map(Object.entries(voices()).map(([id, data]) => [id, buffer(data)]))
+  const base = tempo || clip ? [] : [buffer(track.narrow), buffer(track.left, track.right)]
+  const channels = clip ? Array.from({ length: clip.numberOfChannels }, (_, i) => clip.getChannelData(i)) : []
+  const style = selectedBand()
+  const drums = voices()
+  const ensemble = new Map(Object.entries(bandSamples(drums)).map(([id, data]) => [id, buffer(data)]))
+  const samples = new Map(Object.entries(drums).map(([id, data]) => [id, buffer(data)]))
   const active = new Set<AudioBufferSourceNode>()
   let origin = 0,
     last = 0,
@@ -40,9 +47,17 @@ export function sequencer(context: AudioContext, { song, track }: Pack) {
   let timer: ReturnType<typeof setInterval> | undefined
   const stats = { expected: song.strokes.length, late: 0, leads: [] as number[] }
 
-  function play(data: AudioBuffer, destination: GainNode, volume: number, when?: number, measure = false) {
+  function play(
+    data: AudioBuffer,
+    destination: GainNode,
+    volume: number,
+    when?: number,
+    measure = false,
+    loop = false,
+  ) {
     const source = context.createBufferSource()
     source.buffer = data
+    source.loop = loop
     const amp = context.createGain()
     amp.gain.value = volume
     source.connect(amp).connect(destination)
@@ -59,27 +74,46 @@ export function sequencer(context: AudioContext, { song, track }: Pack) {
     const now = context.currentTime
     if (measure && when !== undefined) {
       const lead = (when - now) * 1000
-      stats.leads.push(lead)
+      if (stats.leads.length < 512) stats.leads.push(lead)
       if (lead <= 0) stats.late++
     }
     source.start(Math.max(when ?? now, now))
   }
   function pump() {
-    while (cursor < song.strokes.length) {
-      const { ms, voice } = song.strokes[cursor]
-      const when = origin + ms / 1000
+    if (!running) return
+    if (tempo) {
+      while (true) {
+        const section = tempo.section(cursor)
+        const when = origin + section.frame / rate
+        if (when > context.currentTime + 0.27) return
+        if (clip) {
+          const parts = renderSection(channels, tempo, section)
+          play(buffer(...parts), output, bedLevel, when, true)
+        }
+        for (const { sound, offset, volume } of groove(section, tempo.count, style)) {
+          play(ensemble.get(sound)!, output, volume, origin + (section.frame + offset) / rate, true)
+        }
+        cursor++
+      }
+    }
+    while (true) {
+      const { ms, voice } = song.strokes[cursor % song.strokes.length]
+      const when = origin + (ms + Math.floor(cursor / song.strokes.length) * song.durationMs) / 1000
       if (when > context.currentTime + 0.15) return
       const bus = layer(voice)
       play(samples.get(voice)!, bus ? band[bus] : output, gain[voice], when, true)
       cursor++
     }
-    clearInterval(timer)
   }
   function start() {
     if (used) throw Error('Create a new sequencer to replay')
     used = running = true
     origin = context.currentTime + 0.15
-    base.forEach((data, i) => play(data, radio[i], 1, origin))
+    if (clip && !tempo) {
+      play(clip, output, bedLevel, origin, false, true)
+      return
+    }
+    base.forEach((data, i) => play(data, radio[i], 1, origin, false, true))
     timer = setInterval(pump, 20)
     pump()
   }
@@ -87,7 +121,7 @@ export function sequencer(context: AudioContext, { song, track }: Pack) {
     return (audioAt(context, stamp) - origin) * 1000
   }
   function songMs() {
-    if (running) last = Math.max(last, Math.min(song.durationMs, eventMs(performance.now())))
+    if (running) last = Math.max(last, eventMs(performance.now()))
     return last
   }
   function boundary(ms: number) {
@@ -95,20 +129,21 @@ export function sequencer(context: AudioContext, { song, track }: Pack) {
     // Choose the first matra still available to the renderer.
     const now = context.currentTime
     const time = Math.max(ms, (now - origin) * 1000)
-    return Math.max(now, origin + nextMatra(song, time) / 1000)
+    return Math.max(now, origin + Math.ceil(time / 300) * 0.3)
   }
   function setLayer(id: Layer, on: boolean, ms = songMs()) {
     band[id].gain.setValueAtTime(on ? 1 : 0, boundary(ms))
   }
   function setRiders(riders: number, ms = songMs()) {
+    if (tempo || clip) return
     const at = boundary(ms)
     track.levels[level(riders)].forEach((v, i) => radio[i].gain.setValueAtTime(v, at))
     setLayer('khartal', riders >= 3, ms)
     setLayer('dholak', riders >= 8, ms)
   }
   // Hits depend on input. Never put them in the lookahead queue.
-  function strike(voice: Voice) {
-    if (running) play(samples.get(voice)!, output, gain[voice])
+  function strike(voice: Voice, scale = 1) {
+    if (running) play(samples.get(voice)!, output, gain[voice] * scale)
   }
   function stop() {
     songMs()

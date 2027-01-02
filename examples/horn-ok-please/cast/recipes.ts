@@ -1,4 +1,4 @@
-import { readRecipe } from '../../studio/src/character'
+import { readRecipe } from '../../../examples/studio/src/character'
 
 export type Instrument = 'khartal' | 'dholak'
 type Settings = ReturnType<typeof readRecipe>

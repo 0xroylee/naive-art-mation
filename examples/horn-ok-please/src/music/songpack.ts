@@ -1,17 +1,22 @@
+import { rideSong } from '../songs/ride'
 import { radio } from './radio'
 import type { Voice } from './voices'
 import { rate } from './voices'
 
 export type Lane = 'left' | 'right' | 'horn'
 export interface ChartNote {
+  chain?: { step: number; length: number }
   ms: number
   lane: Lane
 }
 export interface Stroke {
+  scale?: number
   ms: number
   voice: Voice
 }
 export interface Song {
+  wholeLoop?: boolean
+  leadNotes?: number
   durationMs: number
   // All times are relative to playback start, in milliseconds.
   matras: number[]
@@ -31,6 +36,7 @@ export interface Chart {
 }
 export interface Pack {
   song: Song
+  clip?: AudioBuffer
   track: ReturnType<typeof radio>
 }
 
@@ -62,12 +68,12 @@ export function validateSong(song: Song) {
   for (const { ms, lane } of song.chart) {
     if (!['left', 'right', 'horn'].includes(lane)) throw Error('Unknown lane')
     if (!song.gridMs.some((t) => Math.abs(ms - t) <= 10)) throw Error('Off beat at ' + ms)
-    if (!sounds.has(ms)) throw Error('No sound at ' + ms)
+    if (!song.wholeLoop && !sounds.has(ms)) throw Error('No sound at ' + ms)
   }
 }
 
 // beats.json uses source times. chart.json can trim the lead-in with startMs.
-export function readSong(beats: Beats, data: Chart, sourceMs: number): Song {
+export function readSong(beats: Beats, data: Chart, sourceMs: number, wholeLoop = false): Song {
   const start = data.startMs ?? 0
   if (!Number.isFinite(start) || start < 0) throw Error('Invalid track offset')
   const shift = (times: number[]) => times.filter((t) => t >= start).map((t) => t - start)
@@ -83,15 +89,30 @@ export function readSong(beats: Beats, data: Chart, sourceMs: number): Song {
         { ms, voice: 'khartal' },
       ]
     })
-  const song = { durationMs: sourceMs - start, matras, gridMs, chart: data.chart, strokes }
+  const song = {
+    wholeLoop,
+    leadNotes: wholeLoop ? 3 : 0,
+    durationMs: sourceMs - start,
+    matras,
+    gridMs,
+    chart: data.chart,
+    strokes,
+  }
   validateSong(song)
   return song
 }
 
 export async function loadSong(
-  name = new URLSearchParams(location.search).get('song') ?? 'default',
+  name = new URLSearchParams(location.search).get('song') ??
+    document.documentElement.dataset.song ??
+    'default',
 ): Promise<Pack> {
-  const root = 'song/' + (name === 'owner' ? 'owner' : 'default') + '/'
+  if (!import.meta.env.DEV || (name !== 'owner' && name !== 'ride')) {
+    const song = rideSong()
+    validateSong(song)
+    return { song, track: radio(new Float32Array(), new Float32Array()) }
+  }
+  const root = 'song/' + name + '/'
   async function get(path: string) {
     const response = await fetch(root + path)
     if (!response.ok) throw Error('Cannot load ' + root + path)
@@ -104,9 +125,9 @@ export async function loadSong(
   if (!/^[^/\\]+\.[a-z0-9]+$/i.test(beats.file)) throw Error('Invalid track name')
   const bytes = await (await get(encodeURIComponent(beats.file))).arrayBuffer()
   const decoded = await new OfflineAudioContext(2, 1, rate).decodeAudioData(bytes)
-  const song = readSong(beats, data, decoded.duration * 1000)
+  const song = readSong(beats, data, decoded.duration * 1000, name === 'ride')
   const offset = Math.round(((data.startMs ?? 0) * rate) / 1000)
   const channel = (i: number) =>
     decoded.getChannelData(Math.min(i, decoded.numberOfChannels - 1)).subarray(offset)
-  return { song, track: radio(channel(0), channel(1)) }
+  return { song, clip: song.wholeLoop ? decoded : undefined, track: radio(channel(0), channel(1)) }
 }

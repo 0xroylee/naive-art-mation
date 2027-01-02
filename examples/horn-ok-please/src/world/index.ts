@@ -1,3 +1,4 @@
+import { honk } from './honk'
 import { Color, InstancedMesh, PerspectiveCamera, Scene } from 'three'
 import { disposePuppet } from '../../../../packages/puppet/src/dispose.js'
 import { lighting } from '../../../../packages/puppet/src/lighting.js'
@@ -25,9 +26,16 @@ export async function createWorld(load: Load) {
   const drawScenery = scenery(scene, camera, models)
   const signs = markers(scene, camera, models)
   // Reuse this for live play, stills and rewinding a film. Supply unresolved
-  // cues nearest first, up to three beats ahead. Beat may be fractional.
-  function update(width: number, height: number, beat: number, cues: readonly Cue[], beatMs = 300) {
-    const path = road(beat, beatMs)
+  // cues nearest first, up to ten beats ahead. Beat may be fractional.
+  function update(
+    width: number,
+    height: number,
+    beat: number,
+    cues: readonly Cue[],
+    beatMs = 300,
+    speed = 12,
+  ) {
+    const path = road(beat, beatMs, speed)
     chase(camera, width, height, path.bend)
     drawScenery(path)
     signs.update(path, cues)
@@ -43,5 +51,13 @@ export async function createWorld(load: Load) {
     disposePuppet(scene)
     disposeTextures()
   }
-  return { scene, camera, bus, update, dispose }
+  return {
+    scene,
+    camera,
+    bus,
+    packed: [models.packed, models.bun, models.curls],
+    update,
+    dispose,
+    honk: honk(scene, models),
+  }
 }

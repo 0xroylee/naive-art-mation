@@ -13,21 +13,21 @@ const { song } = defaultSong()
 const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
 
 test('a skipped frame, empty run or boundary press cannot lose or duplicate a verdict', () => {
-  for (const delta of [null, 0, 49, 50, 51, 109, 110, 111, -49, -50, -51, -109, -110, -111]) {
-    const run = judge(song.chart)
+  for (const delta of [null, 0, 64, 65, 66, 109, 110, 111, -64, -65, -66, -109, -110, -111]) {
+    const run = judge((i) => song.chart[i])
     const verdicts = delta === null ? [] : song.chart.flatMap((n) => run.press(n.lane, n.ms + delta))
-    verdicts.push(...run.advance(song.durationMs), ...run.advance(Infinity))
+    verdicts.push(...run.advance(song.durationMs), ...run.advance(song.durationMs + 1000))
     const distance = delta === null ? Infinity : Math.abs(delta)
-    const grade = distance <= 50 ? 'perfect' : distance <= 110 ? 'good' : 'miss'
+    const grade = distance <= 65 ? 'excellent' : distance <= 110 ? 'good' : 'miss'
     expect(verdicts.map((v) => [v.index, v.grade])).toEqual(song.chart.map((_, i) => [i, grade]))
   }
 })
 
-test('wrong lane cannot take a note and a late frame still accepts the current press', () => {
-  const run = judge(song.chart)
+test('a wrong lane consumes just one note after a late frame', () => {
+  const run = judge((i) => song.chart[i])
   const n = song.chart[5]
-  expect(run.press(n.lane === 'left' ? 'right' : 'left', n.ms)).toHaveLength(5)
-  expect(run.press(n.lane, n.ms)[0].grade).toBe('perfect')
+  expect(run.press(n.lane === 'left' ? 'right' : 'left', n.ms)).toHaveLength(6)
+  expect(run.press(song.chart[6].lane, song.chart[6].ms)[0].grade).toBe('excellent')
   expect(run.press(n.lane, n.ms)).toEqual([])
 })
 
@@ -62,14 +62,14 @@ test('the count-in stays clear and three matching calls resolve on sam without c
   expect(last[6].ms - last[3].ms).toBe(last[3].ms - last[0].ms)
 })
 
-test('the approved overlay strokes retain their WAV bytes', () => {
+test('the shortened overlay strokes retain their WAV bytes', () => {
   const expected = {
-    khartal: '676b75fe72e704584e8a3fccf5789f7ef27f12f6e8abf57c723e4390aeb7385a',
-    dha: 'a9c4136ec1f4dc55d6ef26e2644f146d2af91551577ab0f7d1eb2828cc9561e4',
-    ge: '1b415c2d68697b3e222a5efdf419c4ac093dbbe1514887dcaf82a490029c4b01',
-    na: '37376a158b50ed55616d71a10536b6a2b94234d11ce9d46e123bcdf29ec00aa1',
+    khartal: 'cba9560cfab1c915a1d35d45495dedb5fb0743f1b4d0c7864605b131779b2aab',
+    dha: '8a01d13b41c38b48a3bdf9d7d154a6642fdbdd819bb25a7e1922d1306ef3e4c9',
+    ge: '354ab9526131c07f02406056bfd285299e06a611f7b9f2ab9855ddd39f4ce7ff',
+    na: '10ee095347fff3978c7378b709d98dbd5bb3400ffb24a62356d4b480e947db8b',
     ti: '3c6b12890659c42940b08fe8b51d9ae1750575e9ef6164a5123a448bf9092af8',
-    horn: '6ed56b498a48eba7bfa07a56594c371bb80431d949218e89a688de25c4b02b9e',
+    horn: 'a0a9fdcc0a386cc40a46e4a3154cf6c2e11814ab5af677729f2bece2bef5259d',
   }
   expect(Object.fromEntries(Object.entries(voices()).map(([name, pcm]) => [name, hash(wav([pcm]))]))).toEqual(
     expected,

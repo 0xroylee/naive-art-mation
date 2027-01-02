@@ -1,15 +1,36 @@
+import type { Event } from '../pace'
 import { level } from './radio'
 import type { Pack, Song, Stroke } from './songpack'
 import { rate, type Voice, voices } from './voices'
 import { wav } from './wav'
 
+export const gameLevel = 1.15 * 1.3 * 1.35
 export const gain: Record<Voice, number> = {
-  khartal: 0.19,
-  dha: 0.39,
-  ge: 0.29,
-  na: 0.25,
-  ti: 0.21,
-  horn: 0.205,
+  khartal: 0.085 * gameLevel,
+  dha: 0.17 * gameLevel,
+  ge: 0.15 * gameLevel,
+  na: 0.125 * gameLevel,
+  ti: 0.21 * gameLevel,
+  horn: 0.093 * gameLevel,
+}
+// Avoid stacking a bright clack over every drum. A held note gets a
+// softer tick on the inner beats and a single accent as it finishes.
+export function feedback(e: Event, loopMs: number, recording: boolean): Stroke {
+  const voice =
+    e.grade === 'miss'
+      ? 'ge'
+      : e.lane === 'horn'
+        ? 'horn'
+        : e.chain && e.chain.step > 1
+          ? e.chain.step === e.chain.length
+            ? 'khartal'
+            : 'ti'
+          : e.lane === 'left'
+            ? 'dha'
+            : 'na'
+  const busy = recording && e.sourceMs % loopMs >= 6396
+  const scale = (busy ? 0.86 : 1) * (voice === 'ti' ? 0.52 : 1)
+  return { ms: e.ms, voice, scale }
 }
 export type Layer = 'khartal' | 'dholak'
 export function layer(voice: Voice) {
@@ -47,13 +68,13 @@ export function renderSong(
   // Gate the whole tail, too, when a musician falls off.
   const drums = new Float32Array(end - start),
     bells = new Float32Array(end - start)
-  for (const { ms, voice, queued } of events) {
+  for (const { ms, voice, queued, scale = 1 } of events) {
     const at = frame(ms)
     const bus = queued ? layer(voice) : null
     const samples = sounds[voice]
     for (let i = Math.max(0, start - at); i < samples.length && at + i < end; i++) {
       const j = at + i - start,
-        x = samples[i] * gain[voice]
+        x = samples[i] * gain[voice] * scale
       if (bus === 'dholak') drums[j] += x
       else if (bus === 'khartal') bells[j] += x
       else {
