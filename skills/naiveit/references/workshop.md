@@ -12,7 +12,7 @@ To reshape a postal cap, open Carve in Studio. Check Bow, save Sculta to `art/ca
 | Parcel courier | courier | Keep the satchel and check the hand against the parcel |
 | Station attendant | attendant | Preserve the uniform and change the cap angle for personality |
 
-These are adjustable bipeds. Other catalog entries such as the dog and skinned inspector have their own rigs. Use their actual project sources when available. Do not pass their names as creation presets.
+These are adjustable bipeds. Other catalog entries such as the dog have their own rigs. Use their actual project sources when available. Do not pass their names as creation presets.
 
 ## Shape and finish
 

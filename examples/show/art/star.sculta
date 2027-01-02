@@ -1,8 +1,0 @@
-# Carved gilt star. The bottom half is held between the two wooden palms.
-units("mm")
-smooth(20)
-outline = [(0,122),(26,40),(112,45),(45,-8),(70,-94),(0,-43),(-70,-94),(-45,-8),(-112,45),(-26,40)]
-inset = [(0,107),(21,30),(92,36),(36,-8),(58,-78),(0,-34),(-58,-78),(-36,-8),(-92,36),(-21,30)]
-rim = extrude2d(outline,-14,14) | rotate(90,0,0) | mat("burnished brass",color=(0.78,0.39,0.09),roughness=0.55)
-face = extrude2d(inset,14,24) | rotate(90,0,0) | mat("gold leaf",color=(1.0,0.68,0.24),roughness=0.55)
-heart = sphere(1,segs=10,rings=6) | scale(26,9,26) | move(0,-25,2) | mat("honey glass",color=(1.0,0.87,0.48),roughness=0.4)

@@ -5,9 +5,8 @@ import { resolve } from 'node:path'
 export const copies = {
   'courier.ts': ['studio'],
   'ik.ts': ['studio'],
-  'two-bone.ts': ['studio', 'elevator', 'show', 'flair'],
+  'two-bone.ts': ['studio', 'elevator', 'flair'],
   'skeleton.ts': ['studio'],
-  'skin.ts': ['humanoid'],
   'paint.ts': ['studio', 'elevator', 'skit', 'flair'],
   'carve.ts': ['studio'],
   'carve-worker.ts': ['studio'],

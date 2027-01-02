@@ -59,7 +59,7 @@ function footlights(scene: Scene, cast: Object3D[]) {
   )
   return () => {
     for (const { model, foot, patch, height } of feet) {
-      patch.visible = Math.abs(model.position.x) < 1.45 && model.position.y > -0.08
+      patch.visible = Math.abs(model.position.x) < 1.95 && model.position.y > -0.12
       if (!patch.visible) continue
       foot.getWorldPosition(patch.position)
       patch.material.opacity = Math.exp(-Math.max(0, patch.position.y - height) * 32)
@@ -117,6 +117,7 @@ export async function mountStage(canvas: HTMLCanvasElement) {
     fill.color.set(look.fillSky)
     fill.groundColor.set(look.fillGround)
     fill.intensity = look.ambient
+    rim.color.set(look.night ? '#96daff' : '#ffcc84')
     rim.intensity = look.night ? 0.8 : 2.5
     floor.material.color.set(look.shadow)
     floor.material.opacity = look.shadowOpacity

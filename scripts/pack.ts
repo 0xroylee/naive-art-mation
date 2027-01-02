@@ -28,10 +28,6 @@ try {
       'examples/flair/public/models',
       'examples/studio/public/models',
       'examples/elevator/public/models',
-      'examples/show/public/models',
-      'examples/episode/public/models',
-      'examples/episode/public/fonts',
-      'examples/humanoid/public/models/stamp.glb',
     ].map((path) => resolve(path)),
   )
   for (const path of [

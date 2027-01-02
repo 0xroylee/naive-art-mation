@@ -26,6 +26,9 @@ export async function sheet(compare: boolean, selection: ReturnType<typeof readR
   const key = new DirectionalLight('#ffebcc', 2.7)
   key.position.set(-3, 5, 3)
   key.castShadow = true
+  Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, bottom: -1.2, top: 1.2, near: 0.5, far: 10 })
+  key.shadow.camera.updateProjectionMatrix()
+  key.shadow.bias = -0.0002
   key.shadow.normalBias = 0.003
   key.shadow.radius = 5
   key.shadow.mapSize.set(1024, 1024)
