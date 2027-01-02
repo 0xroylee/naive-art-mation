@@ -32,10 +32,10 @@ The [one-command setup](../README.md#install) installs the CLI inside your new p
 
 ### Install the CLI globally
 
-Install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Node.js and npm](../README.md#what-you-need). Download `naiveit-0.3.0.tgz` from [the CLI release](https://github.com/0xroylee/naiveit/releases/tag/v0.3.0). Run these commands in the download folder.
+Install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Node.js and npm](../README.md#what-you-need). Install [the CLI from npm](https://www.npmjs.com/package/naiveit) and check that it opens.
 
 ```sh
-npm install -g ./naiveit-0.3.0.tgz
+npm install -g naiveit
 naiveit
 ```
 

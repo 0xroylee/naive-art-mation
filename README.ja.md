@@ -49,7 +49,14 @@ npm run dev
 
 <a name="run-from-this-checkout"></a>
 
-[Bun](https://bun.sh/) 1.4.4 以降をお使いなら、[CLI をグローバルにインストール](docs/advanced.md#install-the-cli-globally)すると、どのフォルダからでも `naiveit` を直接実行できます。`naiveit character create mypuppet` でスタジオのプロジェクトを作成できます。
+[Bun](https://bun.sh/) 1.4.4 以降をお使いなら、[npm](https://www.npmjs.com/package/naiveit) から `naiveit` をグローバルにインストールすると、どのフォルダからでも使えます。
+
+```sh
+npm install -g naiveit
+naiveit
+```
+
+`naiveit character create mypuppet` でスタジオのプロジェクトを作成できます。詳しくは[グローバルインストールの手順](docs/advanced.md#install-the-cli-globally)をご覧ください。
 
 <a name="start-with-a-prompt"></a>
 <a name="use-with-an-agent"></a>
