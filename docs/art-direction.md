@@ -4,6 +4,10 @@ Before integrating a new actor, review its silhouette, finish and acting against
 
 ![Original lineup beside the Elevator cast, then the clerk's glance, grip and spill, then Ken, the courier and the attendant](cast-review.webp)
 
+## Finish quality
+
+Use [Pip the sheep](../site/public/sheep.jpg) as the quality reference for every generated character. Compare the silhouette and expression at 320 px, then inspect a face close-up and the back. Look for deliberate variation in the surface, paint that follows the form, a distinctive handmade detail like Pip’s stitched cap and convincing contact between parts. Correct visible seams, floating accessories, lost eye highlights and featureless surfaces before approving a character. Keep the comparison with the review. A valid GLB alone cannot establish visual quality.
+
 ## Before animation
 
 1. Choose a reference figure and identify the gesture, distinguishing proportion, prop and moving parts. For a returning figure, preserve the sculpt across scenes. The tea clerk uses the Elevator clerk’s long jaw, parting, brows and navy coat with a new reaching arm.

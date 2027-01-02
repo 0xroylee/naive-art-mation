@@ -565,3 +565,58 @@ body.proof {
     min-width: 206px;
   }
 }
+
+#open-proof {
+  color: var(--gold);
+}
+body.sculpt {
+  max-width: 1200px;
+  margin: auto;
+  background: #151e1d;
+}
+.sculpt nav {
+  position: sticky;
+  top: 0;
+  padding: 10px 3%;
+  background: #151e1d;
+  font-size: clamp(13px, 4vw, 16px);
+}
+.sculpt .kit-switch {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 32px);
+  margin-right: auto;
+}
+.sculpt a[download] {
+  padding-inline: 10px;
+  border: 1px solid #64625b;
+  border-radius: 5px;
+}
+.sculpt a[aria-current] {
+  color: var(--gold);
+  border-bottom: 2px solid;
+}
+.sculpt section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.sculpt img {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 2;
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .sculpt nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .sculpt .kit-switch {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sculpt section {
+    grid-template-columns: min(100%, 400px);
+    justify-content: center;
+  }
+}

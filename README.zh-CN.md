@@ -90,6 +90,7 @@ Then help me create my first character.
 | 让它动 | 木偶做什么、是什么心情 |
 | 站到草地上 | 「让它站在草地上」，草会在鞋子周围分开 |
 | 在手机上看 | 「打开手机预览，把二维码给我看」，然后用连着同一个 Wi-Fi 的手机扫码 |
+| 导出游戏模型 | 「先看看粘土风格的邮差，再导出游戏模型。」浏览器可直接生成木雕、粘土、毛毡和复古玩具四种风格的[预览图和 GLB 模型](docs/commands.md#finish-a-puppet-for-a-game)。 |
 | 存成视频 | 「把它存成视频」，需要先装 FFmpeg |
 
 下次打开木偶所在的文件夹，在 Claude Code 里用 `/naiveit` 开头，或在 Codex 里用 `$naiveit` 开头。

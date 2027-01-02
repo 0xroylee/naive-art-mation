@@ -8,6 +8,12 @@ The `naiveit` CLI handles top-level help before loading Effect or rendering tool
 
 Studio loads the cap editor only after a creator opens Carve. Its worker compiles bounded variations of the local Sculta template. Only the newest valid result replaces the cap on its existing socket. The browser exports the compiled GLB and the corresponding source. [ADR 002](adr/002-puppet-sdk.md) explains the boundary.
 
+### Character proofs and game exports
+
+Studio and the CLI share [the style list](../examples/studio/src/styles.ts) and [the browser sculptor](../examples/studio/src/browser-sculpt.ts). The proof page queues the saved Sculta sources through a WebAssembly worker, applies the recipe to the assembled puppet, then generates the geometry, paint and surface textures locally. Normal story playback still loads existing GLBs.
+
+The CLI builds a temporary Vite page, opens it in Playwright Chromium and blocks requests for prebuilt models. Both entry points reload the generated GLB with Three.js and check its hierarchy, named parts and local pivots against the assembly. A PNG proof shows that reloaded model. The CLI replaces the requested file only after validation succeeds.
+
 ## Web Game Lab
 
 The CLI in `packages/cli` copies the carved folk-art skit from `examples/skit` by default. The legacy Chomp modes use `packages/game`. Both install the naiveit, web-game-lab and character-direction skills in project-local Codex and Claude Code discovery folders. Each project owns its source and browser dependencies. Sculta compiles editable model sources during the story build.

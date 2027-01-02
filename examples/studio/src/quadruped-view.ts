@@ -1,5 +1,5 @@
 import { Color, PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { loadPart } from './character'
 import { quadrupedMeasurements, quadrupedSizes, type QuadrupedRecipe } from './dimensions'
 import { createEnvironment } from './environment'
 import { paintCast, isPaintFinish } from './paint'
@@ -20,11 +20,11 @@ export function terrierPose(action: string, ms: number): QuadrupedPose {
   }
 }
 
-export async function loadTerrier(recipe: QuadrupedRecipe) {
+export async function loadTerrier(recipe: QuadrupedRecipe, load = loadPart) {
   quadrupedMeasurements(recipe)
   const finish = recipe.finish ?? 'classic'
   if (!isPaintFinish(finish)) throw Error('Unknown paint finish: ' + finish)
-  const { scene } = await new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/dog.glb')
+  const { scene } = await load('dog')
   const grain = paintCast(scene, { finish })
   // Rebind clean pivots on resize. Clones share the painted geometry and materials.
   function bind({ headScale: head, bodyScale: body, legScale: legs }: QuadrupedRecipe) {
