@@ -297,6 +297,54 @@ try {
         assert.equal(archive.suggestedFilename(), zip)
         assert.equal(await archive.failure(), null)
       }
+      if (live) {
+        const wardrobe = page.locator('#wardrobe')
+        const link = wardrobe.getByRole('button', { name: 'Copy a link to this look' })
+        const courier = ['Cap', 'Satchel', 'Parcel', 'Courier', 'Side part', 'Courier coat']
+        const attendant = ['Attendant', 'Swept back', 'Station uniform']
+        const checkDress = async (who, expected) => {
+          await wardrobe.getByRole('group', { name: 'who' }).getByRole('button', { name: who }).click()
+          const pressed = wardrobe.locator('.row:not([aria-label=who]) [aria-pressed=true]')
+          assert.deepEqual(await pressed.allTextContents(), expected)
+        }
+        const openDress = async (url) => {
+          await page.goto(url)
+          await wardrobe.locator('.btn').waitFor({ state: 'attached' })
+          await verb('dress')
+        }
+        const swapped = base + '?look=v1.csc7.awu0&from=smoke#make'
+        await openDress(swapped)
+        await checkDress('Courier', attendant)
+        await checkDress('Attendant', courier)
+        for (const size of [390, 342]) {
+          await page.setViewportSize({ width: size, height: 640 })
+          await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth, null, {
+            timeout: 5000,
+          })
+          assert((await link.boundingBox()).height >= 44)
+          assert(await fits(), 'Dress at ' + size)
+        }
+        await wardrobe.getByRole('button', { name: 'Cap', exact: true }).click()
+        assert.equal(page.url(), swapped)
+        await copies('#wardrobe .btn', base + '?look=v1.csc6.awu0&from=smoke')
+        if (engine === chromium) {
+          assert.equal(await page.locator('.sr-only[role=status]').textContent(), 'Link copied')
+          assert.equal(page.url(), swapped)
+        }
+
+        await openDress(base + '?look=nonsense')
+        await checkDress('Courier', courier)
+        await checkDress('Attendant', attendant)
+        await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+        await link.click()
+        assert.equal(page.url(), base + '?look=v1.awu0.csc7')
+        assert.equal(
+          await page.locator('.sr-only[role=status]').textContent(),
+          'Copy unavailable. The link is in the address bar.',
+        )
+        assert.deepEqual(errors, [])
+        await page.setViewportSize({ width, height: width > 500 ? 850 : 640 })
+      }
       await page.route('**/models/ken.glb', (route) => route.abort())
       await page.goto(base)
       await page.locator('#stage-error').waitFor({ timeout: 8000 })

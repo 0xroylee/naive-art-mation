@@ -20,6 +20,12 @@ The page is a painted hillside with three puppets and six buttons under the head
 5. Light: morning, noon, sunset and moon. The painted sun and the light on the wood follow the same number.
 6. Make: prompts for setup, a new character and a new hat.
 
+## Share a look
+
+Open Dress, choose clothes for both puppets, then press **Copy a link to this look**. If copying is unavailable, copy the link from the address bar. Changing clothes leaves the address alone. Press the button again to share a new look.
+
+The `look` query parameter stores the attendant first and the courier second. For example, `?look=v1.csc7.awu0` swaps their usual looks. Each group gives the face, hair and coat letters from `look.ts`, then a digit that adds up the cap (1), satchel (2) and parcel (4). Missing or invalid looks leave both puppets in their usual clothes.
+
 ## Example code
 
 [Sheeeeeps on grass](../examples/meadow/README.md) pairs an eight-second film with its prompt and the jump function used in the scene. [The double shake](../examples/flair/shake.md) pairs a six-second cocktail shake with its actual stroke function. Each film starts muted on arrival unless reduced motion is on. The asset build packages the meadow source and GLBs into `public/meadow.zip` and the bartender source, Sculta carvings and rig into `public/shake.zip`. Refresh the film and poster in `public/` when the animation changes.

@@ -1,12 +1,15 @@
 // The Dress panel. Its chips come from the Studio's wardrobe data, narrowed by
 // the stage to the parts it has loaded.
+import { encodeLook } from './look'
 import type { Stage } from './stage'
 
 const labels: Record<string, string> = { head: 'face', hair: 'hair', outfit: 'coat' }
 const paints: Record<string, string> = { head: 'var(--sky)', hair: 'var(--sky)', outfit: 'var(--grass)' }
 const capital = (word: string) => word[0].toUpperCase() + word.slice(1)
 
-export function bindWardrobe(host: HTMLElement, stage: Stage) {
+export const shareLabel = 'Copy a link to this look'
+
+export function bindWardrobe(host: HTMLElement, stage: Stage, share: (url: URL, label: HTMLElement) => void) {
   // The courier is the one with things to take off.
   let who: 0 | 1 = 1
   const chips: Array<() => void> = []
@@ -87,5 +90,18 @@ export function bindWardrobe(host: HTMLElement, stage: Stage) {
   carve.dataset.prompt = 'hat'
   carve.textContent = 'carve a new hat →'
   last?.append(carve)
+
+  const link = document.createElement('button')
+  link.type = 'button'
+  link.className = 'btn'
+  link.style.setProperty('--c', 'var(--sky)')
+  link.textContent = shareLabel
+  link.addEventListener('click', () => {
+    const url = new URL(location.href)
+    url.searchParams.set('look', encodeLook([stage.recipe(0), stage.recipe(1)]))
+    url.hash = ''
+    share(url, link)
+  })
+  host.append(link)
   refresh()
 }
