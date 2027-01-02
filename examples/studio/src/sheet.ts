@@ -16,7 +16,7 @@ import {
 import type { QuadrupedRecipe } from './dimensions'
 import { loadBiped, readRecipe, type Action } from './character'
 
-function proof() {
+export function proof() {
   const scene = new Scene()
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setSize(600, 720, false)

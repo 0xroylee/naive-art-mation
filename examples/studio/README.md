@@ -33,6 +33,17 @@ Run `naiveit character create rex --base terrier`, then enter `rex` and run `bun
 
 Run `naiveit character sheet rex` to check the profile and paw placement. The comparison lineup, wardrobe, Workshop and cap tools are for people.
 
+## Try a style and export for a game
+
+Keep editing the Sculta preview in Studio. Once the saved recipe looks right, use Blender and Chromium to check the finished surface. Replace `postie` with your character ID.
+
+```sh
+naiveit character proof postie --style felt
+naiveit character export postie --style felt --out postie.glb
+```
+
+Choose `carved-wood`, `clay`, `felt` or `vintage-toy`. Set `style` in the recipe to reuse a choice without a flag. The default is `carved-wood`. Open the PNG in `.scratch/characters/` to review the face and clothing. The game model keeps the visible parts, named joints and sockets. Drive them with your game's animation code. For a custom Blender installation, set `BLENDER` to the executable.
+
 ## Carve a cap
 
 Choose the courier, select **Carve** and adjust **Brim depth** and **Crown height**. The close-up tracks the head through **Bow**. The hatband and head socket stay fixed. Use **Restore cap** to return to the dimensions in the local file.

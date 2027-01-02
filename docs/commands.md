@@ -28,6 +28,25 @@ The [one-command setup](../README.md#install) installs the CLI in your project. 
 
 Run the `character` commands inside the puppet's folder.
 
+## Finish a puppet for a game
+
+Use Studio and `character sheet` to adjust proportions, clothes and poses. These previews use Sculta and Three.js. Save your choices to `src/recipe.json` before making a proof. For a custom cap, save its Sculta source to `art/cap.sculta` too.
+
+For the next two commands, install Blender (tested with 5.3.1) and run `naiveit browsers` once. If Blender is outside the standard macOS location and your PATH, set `BLENDER` to its executable. Replace `pip` with the ID in your recipe.
+
+```sh
+naiveit character proof pip --style clay
+naiveit character export pip --style clay --out game/pip.glb
+```
+
+A proof shows three views of the finished model, including the face. Try `carved-wood` (the default), `clay`, `felt` or `vintage-toy`. Set `"style": "clay"` in the recipe to keep a favorite. The `--style` flag applies to one command. The existing `finish` setting controls the paint beneath the style.
+
+![The same courier in carved wood, clay, felt and vintage toy styles](courier-styles.webp)
+
+Both commands build from the saved puppet. Blender reshapes the visible parts and adds surface detail. Naiveit reloads the GLB in Three.js and checks the part hierarchy and pivots against Studio. Without `--out`, look in `.scratch/characters/` for `<id>-<style>.png` or `<id>-<style>.glb`.
+
+The GLB contains the puppet at rest with named rigid joints, sockets and embedded textures. Animate those joints in your game. Studio actions, the stage and Blender stay out of the file. Older standalone studios need the updated Studio export code and `art/sculpt.py`. Keep a copy of your recipe and custom artwork when moving to a new studio.
+
 ## Browse what exists
 
 | Command | What it does |

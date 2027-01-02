@@ -29,6 +29,10 @@ function trick() {
 }
 
 async function mount() {
+  if (query.has('sculpt')) {
+    const { openSculpt } = await import('./sculpt')
+    return openSculpt(selectedActor)
+  }
   if (isQuadruped(localRecipe)) {
     if (query.has('sheet')) {
       const { terrierSheet } = await import('./sheet')
