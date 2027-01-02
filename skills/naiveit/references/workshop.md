@@ -34,3 +34,9 @@ Pose the hidden driver first on every seek. Call the returned function with `(ac
 ## Review a biped sheet
 
 Run `naiveit character sheet ID` and open the returned PNG beside the lineup. Use `naiveit character compare ID` when a side-by-side comparison helps. Check the profile, limb lengths, cuffs, grip, feet and expression. Fix the most visible mismatch first. Regenerate after a correction. Honor an explicit request for user approval before proceeding to motion.
+
+## Review a style and export for a game
+
+Use Studio and the Sculta sheet for fast editing. For a style change, save the recipe and any carving edits first. Run `naiveit character proof ID --style clay` and inspect the returned PNG at game size. Check the eyes, surface detail and silhouette. Choose from `carved-wood` (default), `clay`, `felt` and `vintage-toy`. Keep an approved style in the recipe's `style` field. A flag only affects the current command. Preserve the separate paint `finish`.
+
+For a final game model, run `naiveit character export ID --out ID.glb` with the same recipe and style. Return the GLB and proof alongside the editable project. The GLB has rigid joints and sockets in the rest pose. The game supplies motion. Both commands need Chromium and local Blender (`BLENDER` can point to the executable). If unavailable, keep the Sculta preview and report the missing prerequisite.
