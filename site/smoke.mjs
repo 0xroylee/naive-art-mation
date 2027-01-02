@@ -82,18 +82,48 @@ async function checkWave(browser) {
   await page.clock.fastForward(1800)
   assert.equal(await canvas.getAttribute('data-flock'), 'awake')
   const history = await canvas.evaluateHandle((source) => {
-    const states = { sheep: [], flock: [] }
+    const states = { sheep: [], flock: [], landings: [] }
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         const key = record.attributeName.slice(5)
         states[key].push(source.dataset[key])
+        if (key === 'sheep' && source.dataset.sheep === 'walking') {
+          states.landings.push(Number(source.dataset.sheepAt.split(',')[1]))
+        }
       }
     })
     observer.observe(source, { attributeFilter: ['data-sheep', 'data-flock'] })
     return states
   })
+  // Pause on touchdown before the walk home. A flat drag plane lets the
+  // sheep rise, but pulling down then leaves it stuck in its original row.
+  await canvas.scrollIntoViewIfNeeded()
+  const box = await canvas.boundingBox()
+  const home = await sheepPoint(page)
+  const homeY = (home.y - box.y) / box.height
+  for (const dy of [0.36, -0.3]) {
+    await page.mouse.move(home.x, home.y)
+    await page.mouse.down()
+    await page.clock.fastForward(160)
+    await page.clock.fastForward(180)
+    await page.mouse.move(home.x, home.y + box.height * dy)
+    await page.clock.fastForward(800)
+    if (dy > 0) {
+      const held = await sheepPoint(page, 'sheepAt')
+      assert.ok(held.y > home.y + box.height * 0.12, 'Dragging down did not bring Pip to the front')
+    }
+    await page.mouse.up()
+    await page.clock.fastForward(330)
+    const landingY = await history.evaluate(({ landings }) => landings.at(-1))
+    if (dy > 0) assert.ok(landingY > homeY + 0.12, 'Pip snapped back to the original row at release')
+    else assert.ok(landingY < homeY, `Upward drag landed at y=${landingY}, expected above Pip at y=${homeY}`)
+    await page.clock.fastForward(5500)
+    assert.equal(await canvas.getAttribute('data-sheep'), 'home')
+    await history.evaluate(({ sheep }) => sheep.splice(0))
+  }
+
   await liftPip(page)
-  await page.clock.fastForward(32)
+  await page.clock.fastForward(180)
   assert.equal(await canvas.getAttribute('data-sheep'), 'held')
   assert.equal(await hint.textContent(), 'Got one. Still asleep.')
   await page.mouse.up()
@@ -106,7 +136,6 @@ async function checkWave(browser) {
   assert.equal(await canvas.getAttribute('data-sheep'), 'held')
   assert.equal(await hint.textContent(), 'Caught it. Still asleep.')
   // Drop Pip on the right and tap a foreground sheep on the left during the walk.
-  const box = await canvas.boundingBox()
   await page.mouse.move(box.x + 0.75 * box.width, box.y + 0.22 * box.height)
   await page.clock.fastForward(350)
   await page.mouse.up()
