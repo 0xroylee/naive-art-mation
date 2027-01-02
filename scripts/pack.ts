@@ -25,6 +25,7 @@ try {
       // The meadow is a standalone website download, never a CLI template or cast source.
       'examples/meadow',
       'examples/zero-to-sheep', // This demo film is never a CLI template.
+      'examples/horn-ok-please', // The rhythm game is a standalone example.
       'examples/skit/public/models',
       'examples/flair/public/models',
       'examples/studio/public/models',
