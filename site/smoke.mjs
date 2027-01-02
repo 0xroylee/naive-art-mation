@@ -71,7 +71,14 @@ async function checkWave(browser) {
   await page.goto(base)
   const canvas = page.locator('canvas')
   const hint = page.locator('#play-hint')
-  await page.getByRole('button', { name: 'Poke the flock' }).waitFor()
+  const poke = page.getByRole('button', { name: 'Poke the flock' })
+  await poke.waitFor()
+  await poke.press('Enter')
+  assert.equal(await canvas.getAttribute('data-flock'), 'jumping', 'keyboard poke did not start a wave')
+  // Start the frame clock, then skip straight to the end of the wave.
+  await page.clock.fastForward(32)
+  await page.clock.fastForward(1800)
+  assert.equal(await canvas.getAttribute('data-flock'), 'awake')
   const history = await canvas.evaluateHandle((source) => {
     const states = { sheep: [], flock: [] }
     const observer = new MutationObserver((records) => {
@@ -137,6 +144,10 @@ try {
       })
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
+      const media = []
+      page.on('request', (request) => {
+        if (/\.(jpg|mp4)$/.test(request.url())) media.push(request.url())
+      })
       page.on('response', (response) => {
         if (response.status() >= 400) errors.push(response.url())
       })
@@ -144,6 +155,7 @@ try {
       await page.goto(base)
       const canvas = page.locator('canvas')
       await page.locator('canvas[data-flock=awake]').waitFor({ timeout: 15000 })
+      assert.deepEqual(media, [], 'offscreen examples compete with the flock on first load')
       assert(await page.locator('#cast').isHidden())
       assert(await page.locator('.poke').isHidden())
       assert.equal(await page.locator('.scene.live').count(), 0)
@@ -197,12 +209,17 @@ try {
       await page.locator('[data-time=noon]').click()
 
       async function prompts() {
-        for (const id of ['setup', 'character', 'hat']) {
+        for (const id of ['terminal', 'setup', 'character', 'hat']) {
           await page.locator('[aria-controls=' + id + ']').click()
           assert(await page.locator('#' + id).isVisible())
           await copies('#copy-prompt', (await page.locator('#' + id).textContent()).trim())
         }
       }
+      await page.locator('.hero a[href="#make"]').click()
+      await page.waitForFunction(() => {
+        const title = document.querySelector('#make-title').getBoundingClientRect()
+        return title.top >= 0 && title.bottom <= innerHeight
+      })
       await prompts()
       assert.equal(await page.locator('#brand-kit, a[href="#brand-kit"]').count(), 0)
       assert(await fits())
@@ -214,7 +231,8 @@ try {
       ]) {
         const example = page.locator('#' + id)
         const film = example.locator('video')
-        await film.waitFor()
+        await film.scrollIntoViewIfNeeded()
+        await example.locator('video[poster]').waitFor()
         assert(await film.evaluate((v) => v.paused && v.loop && v.controls))
         const snippet = (await readFile(new URL('../examples/' + source, import.meta.url), 'utf8')).trim()
         assert.equal(await example.locator('code').textContent(), snippet)

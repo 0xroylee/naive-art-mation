@@ -20,7 +20,7 @@ Sixty-seven carved sheep stand on a small round earth.
 - On a phone, a quick vertical swipe over a sheep scrolls the page. Once you hold a sheep, the page stays put.
 - At night the sheep lie down. You can still catch one. Taps do nothing.
 - With reduced motion the flock stays still, time changes are immediate and poking and catching are off.
-- Under Make, copy a prompt for setup, a new character or a new hat.
+- Choose «Make yours» to open «Your first puppet». Copy the Install command for a local starter or paste the Agent prompt into Codex or Claude Code in an empty folder. The other two prompts start a character or add a hat.
 
 Without WebGL, or if a model fails to load, the painting shows a still of the flock and the line «The live flock is unavailable. Reload in a browser with WebGL enabled.»
 
@@ -42,7 +42,9 @@ Release speed is limited to 8 scene units per second. The sheep drops without a 
 - `catch.ts` handles pointer presses, drags, taps and cancellation.
 - `light.ts` connects the sun and time buttons to the sky and the lights on the flock.
 - `scenery.ts` draws the sky, stars, sun, moon, clouds and birds in SVG.
-- `models.ts` copies `pip.glb`, `flock.glb` and `meadow.glb` from `../examples/meadow/public/` to `public/models/` and builds both project zips.
+- `models.ts` optimizes the flock and scenery for the page, keeping the full-detail source models in the downloadable meadow project. Pip uses a separate copy of the flock rig with shared geometry.
+
+The page preloads both models while the renderer downloads. The transparent still stays in place until the first live frame. Each example waits until its video is in view to request the poster. With reduced motion, the visitor starts playback manually.
 
 The scene imports `flock.js` and `globe.js` from `../examples/zero-to-sheep/src/` and `meadow.ts` and `dispose.ts` from `../packages/puppet/src/`. The sheep share `../examples/meadow/src/hop.js` with the first code listing.
 

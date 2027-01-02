@@ -1,12 +1,10 @@
 @import "@fontsource/darumadrop-one/latin-400.css";
-@import "@fontsource/shantell-sans/latin-400.css";
-@import "@fontsource/shantell-sans/latin-600.css";
-@import "@fontsource/shantell-sans/latin-800.css";
+@import "@fontsource-variable/shantell-sans/wght.css";
 @import "@fontsource/gochi-hand/latin-400.css";
 
 :root {
   --f-display: "Darumadrop One", system-ui, sans-serif;
-  --f-body: "Shantell Sans", system-ui, sans-serif;
+  --f-body: "Shantell Sans Variable", system-ui, sans-serif;
   --f-hand: "Gochi Hand", cursive;
   --f-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   /* Poster paint. */

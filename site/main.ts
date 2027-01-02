@@ -51,13 +51,15 @@ import('./flock')
 const promptButtons = document.querySelectorAll<HTMLButtonElement>('.switcher button')
 const copyButton = document.querySelector<HTMLButtonElement>('#copy-prompt')!
 const copyLabel = copyButton.querySelector('span')!
+const copyAction = () => (document.getElementById('terminal')!.hidden ? 'Copy prompt' : 'Copy command')
 for (const button of promptButtons) {
   button.addEventListener('click', () => {
     for (const option of promptButtons) {
       option.setAttribute('aria-pressed', String(option === button))
       document.getElementById(option.getAttribute('aria-controls')!)!.hidden = option !== button
     }
-    copyLabel.textContent = 'Copy prompt'
+    window.clearTimeout(timers.get(copyLabel))
+    copyLabel.textContent = copyAction()
   })
 }
 
@@ -86,7 +88,7 @@ copyButton.addEventListener('click', () => {
   void copySource(
     document.querySelector<HTMLElement>('#make .ticket p:not([hidden])')!,
     copyLabel,
-    'Copy prompt',
+    copyAction(),
   )
 })
 
@@ -113,7 +115,11 @@ for (const [id, source] of [
     if (!entry.isIntersecting) {
       if (film.played.length) resume = !film.paused
       if (!film.paused) film.pause()
-    } else if (resume && film.muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return
+    }
+    // preload="none" defers the movie but browsers still fetch a poster immediately.
+    if (!film.poster) film.poster = film.dataset.poster!
+    if (resume && film.muted && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       void film.play().catch(() => {
         /* Native controls remain available. */
       })

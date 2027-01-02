@@ -19,31 +19,41 @@ Naiveit 是一间木偶角色工作坊。
 Naiveit 本身免费。AI 助手自己的用量限制和费用照常计算。
 
 <a name="环境要求"></a>
+<a name="安装"></a>
+<a name="不用助手自己动手"></a>
 
 ## 需要安装什么
 
-先装好这些。
+准备好 [Git](https://git-scm.com/downloads) 和 [Node.js](https://nodejs.org/) 22.18 或更高版本（含 npm 和 npx）。想用 AI 助手改木偶，再装 [Codex](https://github.com/openai/codex) 或 [Claude Code](https://claude.com/claude-code)。
 
-| 软件 | 用途 |
-| --- | --- |
-| [Git](https://git-scm.com/downloads) | 下载 Naiveit |
-| [Bun](https://bun.sh/docs/installation) 1.4.4 或更新 | 运行 Naiveit |
-| [Node.js](https://nodejs.org/) 22.18 或更新，或 24 LTS | 运行预览页面 |
-| [Claude Code](https://claude.com/claude-code) 或 [Codex](https://github.com/openai/codex) | 帮你做木偶的 AI 助手 |
+## 一条命令创建木偶
 
-下面这些用到时再装。
+在准备存放项目的文件夹里打开终端，运行这条命令。
 
-| 软件 | 什么时候需要 |
-| --- | --- |
-| 测试浏览器 | 给木偶拍图、录视频，以及在手机尺寸下检查它。AI 助手需要时会自己装；自己动手时运行一次 `naiveit browsers`。 |
-| [FFmpeg](https://ffmpeg.org/download.html) | 把木偶存成视频 |
+```sh
+npx github:0xroylee/naiveit
+```
 
-更大的项目还会用到几样工具，见[进阶说明（英文）](docs/advanced.md#extra-tools)。
+命令会新建 `mypuppet` 文件夹，放入快递员木偶和工作室，并在里面安装 Bun、Naiveit 命令行工具和 AI 助手技能。如果文件夹已存在，命令会停止。想换个名字，可以运行 `npx github:0xroylee/naiveit pip`。
+
+用 Codex 或 Claude Code 打开 `mypuppet`，试着说「给快递员换一件蓝外套，保留帽子」。也可以直接预览。
+
+```sh
+cd mypuppet
+npm run dev
+```
+
+打开终端显示的链接。在 **Cast** 里换装，在 **Carve** 里改帽子，在 **Light** 里调光。选好 **Acting** 里的动作后，按 **Play**。按 **Ctrl+C** 停止预览。想在同一 Wi-Fi 下用手机扫码预览，运行 `npm run naiveit -- dev --lan`。
+
+想在任意文件夹使用 `naiveit`，见[全局安装（英文）](docs/advanced.md#install-the-cli-globally)。
 
 <a name="快速开始"></a>
 <a name="用智能体修改游戏"></a>
+<a name="做第一个木偶"></a>
 
-## 做第一个木偶
+## 让 AI 助手从头开始
+
+如果想让助手从空文件夹开始搭建项目，先装好 [Bun](https://bun.sh/docs/installation) 1.4.4 或更高版本。已经有了 `mypuppet` 文件夹，可以直接[接着改](#接着改)。
 
 ### 1. 打开一个空文件夹
 
@@ -57,7 +67,7 @@ Follow skills/naiveit/SKILL.md in the checkout to set up the tools.
 Then help me create my first character.
 ```
 
-助手会把 Naiveit 下载到这个文件夹并装好。它运行命令前可能会先问你，选允许就行。
+助手会把 Naiveit 下载到这个文件夹并装好。它运行命令前可能会先问你。
 
 ### 3. 回答助手的问题
 
@@ -83,45 +93,6 @@ Then help me create my first character.
 | 存成视频 | 「把它存成视频」，需要先装 FFmpeg |
 
 下次打开木偶所在的文件夹，在 Claude Code 里用 `/naiveit` 开头，或在 Codex 里用 `$naiveit` 开头。
-
-<a name="安装"></a>
-
-## 不用助手，自己动手
-
-不用 AI 助手也能做木偶。
-
-### 1. 安装 Naiveit（只需一次）
-
-打开终端，运行：
-
-```sh
-git clone https://github.com/0xroylee/naiveit.git
-cd naiveit
-bun install --frozen-lockfile
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
-naiveit --help
-```
-
-如果最后一行提示 `command not found`，看[终端找不到 naiveit](examples/README.zh-CN.md#终端找不到-naiveit)。
-
-### 2. 做一个木偶
-
-先离开 `naiveit` 文件夹，在它旁边做木偶：
-
-```sh
-cd ..
-naiveit character create mypuppet
-cd mypuppet
-naiveit dev --lan
-```
-
-`mypuppet` 可以换成别的名字：只用小写英文字母和数字，单词之间用一个连字符，不要空格。
-
-### 3. 玩起来
-
-用连着同一个 Wi-Fi 的手机扫描终端里的二维码，或在这台电脑上打开终端打印的链接。打开的页面就是木偶的工作室：**Cast** 改身材和衣服，**Carve** 改帽子，**Light** 改光线和地面，**Acting** 选动作。按 **Play** 看它演。
-
-在终端按 **Ctrl+C** 停止。
 
 ## 性能基准测试
 

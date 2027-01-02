@@ -6,6 +6,7 @@ This page holds everything beyond your first puppet. Each section stands on its 
 
 - [Extra tools](#extra-tools)
 - [Other ways to run naiveit](#other-ways-to-run-naiveit)
+- [Install the CLI globally](#install-the-cli-globally)
 - [Starter games](#starter-games)
 - [Characters in depth](#characters-in-depth)
 - [Working with an AI helper](#working-with-an-ai-helper)
@@ -27,9 +28,23 @@ The [README](../README.md#what-you-need) lists what every puppet needs. These ar
 
 ## Other ways to run naiveit
 
-The [README](../README.md#install) installs `naiveit` globally, so it works in new terminals and in AI helpers, which run each command in a fresh shell. Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. `naiveit --help` should list `naiveit init` and `naiveit create` first.
+The [one-command setup](../README.md#install) installs the CLI inside your new puppet folder. There, replace `naiveit` in any command with `npm run naiveit --`. For example, `npm run naiveit -- dev --lan` shares the preview on your Wi-Fi.
 
-Without a global install you can:
+### Install the CLI globally
+
+To run `naiveit` from any directory, install [Bun](https://bun.sh/docs/installation) 1.4.4 or later alongside [Git and Node.js](../README.md#what-you-need). If you already have the repository, start with `bun install --frozen-lockfile` in its root.
+
+```sh
+git clone https://github.com/0xroylee/naiveit.git
+cd naiveit
+bun install --frozen-lockfile
+bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+naiveit --help
+```
+
+Make sure Bun's global bin directory (`~/.bun/bin`) is on your `PATH`. To try a puppet, run `cd ..`, then `naiveit character create mypuppet`, `cd mypuppet` and `naiveit dev --lan`.
+
+To use a checkout directly, choose one of these options.
 
 - run `export PATH="$PWD/bin:$PATH"` from the toolkit root, for one interactive shell only
 - call `/path/to/naiveit/bin/naiveit` directly
@@ -41,7 +56,7 @@ Under the hood, Naiveit is a Bun toolkit. It scaffolds standalone Three.js proje
 
 ## Starter games
 
-`naiveit create` copies a whole playable game into a new, empty folder. Run it from the toolkit root after [installing](../README.md#install).
+`naiveit create` copies a whole playable game into a new, empty folder. Run it from the toolkit root after [installing the CLI](#install-the-cli-globally).
 
 | Game | Command |
 | --- | --- |
@@ -148,7 +163,7 @@ Open the browser preview so I can watch it.
 
 `naiveit create` and `naiveit character create` install [naiveit](../skills/naiveit/SKILL.md), [web-game-lab](../skills/web-game-lab/SKILL.md) and [character-direction](../skills/character-direction/SKILL.md) in both `.agents/skills/` and `.claude/skills/`. Run `naiveit init` in an existing project to add them. With the Skills CLI, run `npx skills add /absolute/path/to/naiveit` in a separate project and pick the skills you need. If a shortcut is missing, ask the helper to read `skills/naiveit/SKILL.md` from the toolkit checkout.
 
-The [character skill](../skills/naiveit/SKILL.md) guides the helper through an editable Studio project, a contact sheet and a local preview. The helper can edit Sculta models and TypeScript to add details and gestures. The skills contain instructions only and need the local CLI, so install `naiveit` globally or give the helper the absolute path `/path/to/naiveit/bin/naiveit`.
+The [character skill](../skills/naiveit/SKILL.md) guides the helper through an editable Studio project, a contact sheet and a local preview. The helper can edit Sculta models and TypeScript to add details and gestures. The [one-command setup](../README.md#install) includes the CLI and skills. For a separate checkout, install `naiveit` globally or give the helper the absolute path `/path/to/naiveit/bin/naiveit`.
 
 To change a skit, stop the preview and stay in its folder. Start `codex` or `claude` there and begin with `$web-game-lab` in Codex or `/web-game-lab` in Claude Code:
 
@@ -178,7 +193,7 @@ Each example is a copyable Three.js project:
 
 ## Build the arcade
 
-The arcade is one static site with four scenes. Run this from the repository root after [installing](../README.md#install). You need Python 3 for the local server. Visitors only need a browser.
+The arcade is one static site with four scenes. Run this from the repository root after `bun install --frozen-lockfile`. You need Python 3 for the local server. Visitors only need a browser.
 
 ```sh
 (
@@ -218,7 +233,7 @@ Use `develop` for testing. Relevant pushes run `bun run test:develop`, which cre
 
 Add end-to-end coverage for user workflows and focused checks for real edge cases. Avoid duplicating a working check or asserting implementation details.
 
-After [installing](../README.md#install), run these from the repository root with Playwright browsers installed and an active network interface.
+After `bun install --frozen-lockfile`, run these from the repository root with Playwright browsers installed and an active network interface.
 
 ```sh
 bun run check

@@ -42,13 +42,36 @@ nav a:hover {
   grid-area: intro;
   align-self: center;
 }
+/* The headline must stop growing with the page column. */
+@media (min-width: 1440px) {
+  .intro h1 {
+    font-size: 73px;
+  }
+}
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 22px;
+  gap: 14px clamp(12px, 2vw, 22px);
   margin-top: 1.05em;
+}
+
+/* Keep the painting still when the flock becomes playable. */
+.try-flock {
+  display: grid;
+  place-items: center;
+  width: clamp(164px, 13vw, 218px);
+  min-height: clamp(50px, 4vw, 64px);
+}
+.poke {
+  width: 100%;
+}
+.poke:not([hidden]) + .sun-hint,
+body.night .sun-hint,
+body.night .poke,
+body:not(.night) .moon-hint {
+  display: none;
 }
 
 #playground {
@@ -60,12 +83,6 @@ nav a:hover {
 .scene.live,
 .scene.live:active {
   cursor: auto;
-}
-
-#playground .scene .poke {
-  inset: 38% 12% 6%;
-  z-index: 4;
-  pointer-events: none;
 }
 
 #play-hint {
@@ -112,9 +129,6 @@ nav a:hover {
     justify-content: center;
     margin-top: 0.85em;
   }
-  .actions .note {
-    display: none;
-  }
   #playground {
     margin-top: 18px;
   }
@@ -124,6 +138,11 @@ nav a:hover {
 }
 
 @media (max-width: 480px) {
+  #make .switcher,
+  #make .stub {
+    padding-inline: 12px;
+    column-gap: 10px;
+  }
   #playground .toys {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
