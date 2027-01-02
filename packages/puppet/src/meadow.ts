@@ -154,7 +154,7 @@ export function meadow(parent: Object3D, options: MeadowOptions = {}) {
   geometry.setAttribute('normal', new Float32BufferAttribute(normal, 3))
   geometry.setAttribute('flex', new Float32BufferAttribute(flex, 1))
   // Both windings share the ground normal, so a blade looks the same from either side.
-  geometry.setIndex([...index, ...index.toReversed()])
+  geometry.setIndex([...index, ...index.map((_, i) => index[index.length - 1 - i])])
 
   const phase = { value: 0 }
   const spots = { value: new Float32Array(count * 4) }

@@ -77,6 +77,7 @@ Stay in the same chat and say what you want.
 | Change the look | What to change and what to keep |
 | Dress it | Which piece to swap, such as the coat or the parcel |
 | Make it move | What the puppet does and how it feels |
+| Stand it on grass | "Stand it in a meadow." The grass parts around its shoes. |
 | See it on your phone | "Open the phone preview and show me the QR code." Scan it with a phone on the same Wi-Fi. |
 | Save a video | "Save a video of it." This needs FFmpeg. |
 
@@ -118,7 +119,7 @@ You can replace `mypuppet` with another name. Use lowercase letters and numbers,
 
 ### 3. Play with it
 
-Scan the QR code in your terminal with a phone on the same Wi-Fi, or open the printed link on this computer. The page is your puppet's studio. **Cast** changes the body and clothes, **Carve** reshapes the cap, **Light** changes the light and **Acting** picks a move. Press **Play** to watch it.
+Scan the QR code in your terminal with a phone on the same Wi-Fi, or open the printed link on this computer. The page is your puppet's studio. **Cast** changes the body and clothes, **Carve** reshapes the cap, **Light** changes the light and the ground, and **Acting** picks a move. Press **Play** to watch it.
 
 Press **Ctrl+C** in the terminal to stop.
 

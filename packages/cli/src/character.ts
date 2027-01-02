@@ -28,6 +28,7 @@ type Recipe = {
   parcel: boolean
   finish?: string
   impact?: boolean
+  ground?: string
 }
 
 type Manifest = {
@@ -136,6 +137,8 @@ async function recipeMeasurements(recipe: Recipe, directory: string) {
   }
   if (recipe.impact !== undefined && typeof recipe.impact !== 'boolean')
     throw Error('impact must be true or false.')
+  if (recipe.ground !== undefined && recipe.ground !== 'boards' && recipe.ground !== 'meadow')
+    throw Error('Unknown ground: ' + recipe.ground)
   const dimensionsPath = join(studio, 'src', 'dimensions.ts')
   const { measurements } = await import(dimensionsPath)
   return measurements(recipe)

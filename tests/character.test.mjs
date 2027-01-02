@@ -93,6 +93,8 @@ test('attendant is copy-owned with compatible wardrobe slots and an MIT notice',
   assert.throws(inspect, /Unknown hair part/)
   writeFileSync(join(created.directory, created.recipe), JSON.stringify({ ...recipe, head: 'cap' }))
   assert.throws(inspect, /Unknown head part/)
+  writeFileSync(join(created.directory, created.recipe), JSON.stringify({ ...recipe, ground: 'lawn' }))
+  assert.throws(inspect, /Unknown ground: lawn/)
   for (const key of ['head', 'hair', 'outfit']) delete recipe[key]
   writeFileSync(join(created.directory, created.recipe), JSON.stringify(recipe))
   assert.deepEqual(inspect().recipe, recipe)

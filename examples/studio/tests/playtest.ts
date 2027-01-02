@@ -205,6 +205,9 @@ export default async function test({
     )
     await shot(light)
   }
+  await page.selectOption('#ground', 'meadow')
+  await shot('meadow')
+  await page.selectOption('#ground', 'boards')
   for (const [key, value] of [
     ['Home', '-30'],
     ['End', '30'],
