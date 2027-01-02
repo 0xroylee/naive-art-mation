@@ -26,7 +26,7 @@ export async function createWorld(load: Load) {
   const drawScenery = scenery(scene, camera, models)
   const signs = markers(scene, camera, models)
   // Reuse this for live play, stills and rewinding a film. Supply unresolved
-  // cues nearest first, up to three beats ahead. Beat may be fractional.
+  // cues nearest first, up to ten beats ahead. Beat may be fractional.
   function update(
     width: number,
     height: number,

@@ -108,7 +108,9 @@ export async function loadRiders(load: Load, ordinary = false) {
       if (kind !== 'ordinary') batch!.add(body.model)
       else body.cloth?.fit()
       counts[kind]++
-      inspect?.(body.model)
+      // Departing riders deliberately fly out of frame. Incoming riders,
+      // seated riders and waiting passengers still need to be visible.
+      if (!falling.has(index)) inspect?.(body.model)
     }
     for (const pool of pools) pool.used = 0
     falling.clear()

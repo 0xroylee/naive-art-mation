@@ -322,7 +322,7 @@ async function main() {
       after: cabinSize + c.after,
     }))
     if (inspect) cast.group.updateMatrixWorld()
-    const bounds = inspect ? projection(camera, cast.group.matrixWorld) : undefined
+    const bounds = inspect && screen !== 'result' ? projection(camera, cast.group.matrixWorld) : undefined
     cast.seek(
       { ms, loose: state.loose, matra: beat, riders: cabinSize + state.riders, changes, waiting },
       bounds?.measure,
@@ -343,6 +343,12 @@ async function main() {
       const framing = workshop.frame(innerWidth, innerHeight)
       workshop.pose(0.41)
       renderer.render(scene, workshop.camera)
+      // This camera crops the bus deliberately. The mechanic is the subject.
+      if (inspect) {
+        const repair = projection(workshop.camera, bus.matrixWorld)
+        repair.measure(workshop.driver, 'driver')
+        return repair.targets
+      }
       if (arriving)
         view.picture(
           scorecard(renderer.domElement, framing, [
@@ -389,6 +395,7 @@ async function main() {
       })
     if (bounds) {
       bounds.measure(bus, 'bus')
+      if (screen === 'start') return bounds.targets
       for (const group of scene.children) {
         if (!group.children.some((n) => n instanceof T.Mesh && n.geometry instanceof T.RingGeometry)) continue
         for (const slot of group.children) if (slot.visible) bounds.measure(slot, 'target')
@@ -397,8 +404,9 @@ async function main() {
     return bounds?.targets ?? []
   }
   function resize() {
-    // Reserve a strip for thumbs below the rear bumper on shorter phones.
-    camera.zoom = Math.min(0.95, (innerWidth / innerHeight) * 1.95)
+    // Leave space for the far cues below the counters and the tilted rear
+    // bumper above the judgement banner, especially on short phones.
+    camera.zoom = innerWidth > innerHeight ? 0.95 : Math.min(0.815, (innerWidth / innerHeight) * 1.72)
     camera.setViewOffset(
       innerWidth,
       innerHeight,

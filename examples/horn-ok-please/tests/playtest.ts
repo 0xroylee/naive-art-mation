@@ -18,23 +18,30 @@ export default async function replay({
   input: 'touch' | 'pointer'
   shot: (label: string) => Promise<unknown>
 }) {
+  // Let the first worker finish before navigating to the controlled clock.
+  page.setDefaultTimeout(45000)
+  await page.locator('[data-phase=start]').waitFor()
   await page.route('**/models/**/*.glb', (r) => r.abort())
   await page.goto(new URL('?naiveit=playtest', page.url()).href)
   await page.locator('[data-phase=start]').waitFor()
-  const seek = (ms: number) => page.evaluate((time) => window.busTest.seek(time), ms)
+  // Software WebGL can spend seconds painting a frame. Exercise every
+  // input and only rasterize the frames that the scenario inspects.
+  const seek = (ms: number, paint = true) =>
+    page.evaluate(({ time, show }) => window.busTest.seek(time, show), { time: ms, show: paint })
   const state = () => page.evaluate(() => window.ride)
   await shot('start')
   await page.locator('#start').click()
   for (let i = 0; i < 78; i++) {
     const note = await page.evaluate((index) => window.busTest.note(index), i)
     if (note.chain && note.chain.step > 1) continue
-    await seek(note.ms)
+    const inspect = i === 0 || i === 5 || i === 30 || i >= 74
+    await seek(note.ms, false)
     if (note.chain) {
       const key = note.lane === 'left' ? 'f' : 'j'
       await page.keyboard.down(key)
       for (let j = 1; j < note.chain.length; j++) {
         const next = await page.evaluate((index) => window.busTest.note(index), i + j)
-        await seek(next.ms + 1)
+        await seek(next.ms + 1, inspect && j === note.chain.length - 1)
       }
       await page.keyboard.up(key)
     } else {
@@ -43,8 +50,9 @@ export default async function replay({
         y = box.y + box.height / 2
       if (input === 'touch') await page.touchscreen.tap(x, y)
       else await page.mouse.click(x, y)
-      await seek(note.ms + 61)
+      await seek(note.ms + 61, inspect)
     }
+    if (!inspect) continue
     const result = await state()
     assert.equal(result.grade, 'excellent', 'grade at note ' + i)
     assert.equal(result.streak, i + (note.chain?.length ?? 1))

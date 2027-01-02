@@ -155,6 +155,7 @@ export function repairScene(bus: T.Object3D, driver: T.Object3D) {
   }
   return {
     camera,
+    driver,
     frame,
     pose,
     hide() {
