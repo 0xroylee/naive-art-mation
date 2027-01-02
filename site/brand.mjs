@@ -41,9 +41,11 @@ try {
   await page.evaluate(async () => {
     const { mountScenery } = await import('/scenery.ts')
     const { lookAt, times } = await import('/light.ts')
-    const { mountStage } = await import('/stage.ts')
-    mountScenery(document.querySelector('.scenery')).paint(lookAt(times.noon, false))
-    await mountStage(document.querySelector('canvas'))
+    const { mountFlock } = await import('/flock.ts')
+    const look = lookAt(times.noon, false)
+    mountScenery(document.querySelector('.scenery')).paint(look)
+    const flock = await mountFlock(document.querySelector('canvas'))
+    flock.light(look)
     await document.fonts.ready
     await Promise.all([...document.images].map((image) => image.decode()))
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
@@ -51,13 +53,13 @@ try {
   await page.screenshot({ path: 'public/banner.png' })
   const png = await page.evaluate(async () => {
     const canvas = document.querySelector('canvas')
-    canvas.style.cssText = 'width:1536px;height:1024px'
+    canvas.style.cssText = 'width:1200px;height:800px'
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     return canvas.toDataURL()
   })
   await sharp(Buffer.from(png.split(',')[1], 'base64'))
     .webp({ quality: 92 })
-    .toFile('public/cast.webp')
+    .toFile('public/flock.webp')
 } finally {
   await browser.close()
   await server.close()

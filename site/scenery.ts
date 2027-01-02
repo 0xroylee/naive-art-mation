@@ -1,33 +1,11 @@
 // The painting behind the cast. Every colour is an SVG attribute rather than a
-// style rule, so the same drawing can be serialised for clips and the banner.
+// style rule, so the same drawing can be serialised for the banner.
 import { type Look, sunPosition } from './light'
 
 const ink = '#1e2b4f'
 const star = 'l4 11 11 4-11 4-4 11-4-11-11-4 11-4z'
 const small = 'l3 8 8 3-8 3-3 8-3-8-8-3 8-3z'
 const tiny = 'l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'
-const daisies = [
-  [96, 704],
-  [214, 748],
-  [336, 712],
-  [474, 758],
-  [612, 722],
-  [762, 754],
-  [902, 714],
-  [1034, 756],
-  [152, 778],
-  [984, 786],
-]
-const tufts = [
-  [270, 690],
-  [540, 700],
-  [830, 694],
-  [1090, 700],
-  [400, 776],
-  [690, 782],
-]
-const dots = (radius: number) =>
-  daisies.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${radius}"/>`).join('')
 
 const drawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -61,34 +39,6 @@ const drawing = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" 
       <path class="cloud" d="M884 232c-34 2-42-40-10-48 6-32 54-38 66-8 30-16 62 10 44 38 26 10 14 44-14 36-24 12-66 8-86-18z"/>
     </g>
     <path d="M470 212q13-17 26 0q13-17 26 0M738 168q11-14 22 0q11-14 22 0" fill="none" stroke-width="4"/>
-    <path class="hill-back" d="M-20 500C100 410 260 380 430 440c90 30 170 36 260 0 150-62 330-60 530 40v340H-20z"/>
-    <!-- Houses and cypresses on the far hill are as sharp as the front, on purpose. -->
-    <g fill="#2f8f5b">
-      <ellipse cx="66" cy="412" rx="14" ry="44"/><ellipse cx="226" cy="388" rx="13" ry="40"/><ellipse cx="1168" cy="392" rx="13" ry="42"/>
-    </g>
-    <rect x="118" y="388" width="60" height="44" fill="#fff1cf"/>
-    <path d="M108 390l40-34 40 34z" fill="#e8432a"/>
-    <rect x="142" y="408" width="13" height="24" fill="${ink}"/>
-    <rect x="124" y="399" width="12" height="12" fill="#ffc62e" stroke-width="3"/>
-    <rect x="1074" y="384" width="58" height="42" fill="#fff1cf"/>
-    <path d="M1064 386l39-33 39 33z" fill="#e8432a"/>
-    <rect x="1097" y="403" width="13" height="23" fill="${ink}"/>
-    <rect x="1115" y="395" width="11" height="11" fill="#ffc62e" stroke-width="3"/>
-    <path class="hill-mid" d="M-20 560c110-70 250-84 380-36 70 26 120 34 180 38v60H-20z"/>
-    <path class="hill-mid" d="M660 566c140-80 340-100 560-36v100H660z"/>
-    <path class="ground" d="M-20 578c180-20 390 12 620 0 230-12 420 16 620-4v250H-20z"/>
-    <path d="M52 600v-70h14v70z" fill="#b9793f"/>
-    <circle cx="59" cy="494" r="46" fill="#2f8f5b"/>
-    <g fill="#e8432a" stroke-width="3"><circle cx="40" cy="480" r="7"/><circle cx="72" cy="470" r="7"/><circle cx="62" cy="504" r="7"/><circle cx="84" cy="500" r="7"/><circle cx="36" cy="512" r="7"/></g>
-    <g stroke-width="4">
-      <path d="M1128 690v-60M1158 700v-74M1186 690v-56" fill="none" stroke="#2f8f5b" stroke-width="6"/>
-      <path d="M1114 632q14-26 28 0q-14 18-28 0z" fill="#e8432a"/>
-      <path d="M1144 628q14-26 28 0q-14 18-28 0z" fill="#ffc62e"/>
-      <path d="M1172 636q14-26 28 0q-14 18-28 0z" fill="#f9b4c2"/>
-    </g>
-    <g fill="#fffdf4" stroke-width="3">${dots(9)}</g>
-    <g fill="#ffc62e" stroke="none">${dots(3.5)}</g>
-    <path d="${tufts.map(([x, y]) => `M${x} ${y}l-7-16m7 16v-20m0 20 7-16`).join('')}" fill="none" stroke="#2f8f5b" stroke-width="4"/>
   </g>
 </svg>`
 
