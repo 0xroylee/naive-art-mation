@@ -93,7 +93,7 @@ Stay in the same chat and say what you want.
 | Stand it on grass | "Stand it in a meadow." The grass parts around its shoes. |
 | See it on your phone | "Open the phone preview and show me the QR code." Scan it with a phone on the same Wi-Fi. |
 | Save a video | "Save a video of it." This needs FFmpeg. |
-| Try a game style | "Show me the courier in clay, then export it for my game." [Style proofs and GLB exports](docs/commands.md#finish-a-puppet-for-a-game) use Blender. |
+| Try a game style | "Show me the courier in clay, then export it for my game." [Style proofs and GLB exports](docs/commands.md#finish-a-puppet-for-a-game) run locally in your browser for carved wood, clay, felt and vintage toy. |
 
 Next time, open your puppet's folder in your helper. Start your message with `/naiveit` in Claude Code or `$naiveit` in Codex.
 

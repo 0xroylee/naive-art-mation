@@ -30,6 +30,7 @@ type Slot = (typeof slots)[number]
 type Ground = 'boards' | 'meadow'
 type Recipe = typeof library.presets.courier & {
   build?: number
+  style?: string
   finish?: PaintFinish
   impact?: boolean
   ground?: Ground
@@ -118,21 +119,26 @@ function fitPart(source: Object3D, rig: Object3D, coat?: Group) {
 }
 
 // The theatre shares this loader but ships only the original wardrobe.
+export function loadPart(id: string) {
+  return new GLTFLoader().loadAsync(import.meta.env.BASE_URL + 'models/' + id + '.glb')
+}
+
 export async function loadBiped({
   propActions = false,
   fullWardrobe = propActions,
+  load = loadPart,
 }: {
   propActions?: boolean
   fullWardrobe?: boolean
+  load?: typeof loadPart
 } = {}) {
-  const loader = new GLTFLoader()
   const finishes: ReturnType<typeof paintCast>[] = []
   const parts = ['courier', ...extras, 'attendant-face', 'swept-back', 'station-uniform']
   if (propActions) parts.push('bartender-face', 'hands')
   if (fullWardrobe) parts.push('woman-face', 'low-bun', 'kurta', 'sari')
   const scenes = await Promise.all(
     parts.map(async (id) => {
-      const { scene } = await loader.loadAsync(import.meta.env.BASE_URL + 'models/' + id + '.glb')
+      const { scene } = await load(id)
       finishes.push(paintCast(scene))
       scene.traverse((node) => {
         if (node instanceof Mesh && node.name.startsWith('marker')) node.visible = false

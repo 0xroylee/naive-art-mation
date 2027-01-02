@@ -1,3 +1,4 @@
+import { styles } from '../../../examples/studio/src/styles.ts'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 const help = `Naiveit • run naiveit inside your game after creation
@@ -17,7 +18,7 @@ const help = `Naiveit • run naiveit inside your game after creation
   naiveit character compare <id>            Export the reference comparison PNG
   naiveit character proof <id> [--style style] [--out file.png]
   naiveit character export <id> [--style style] [--out file.glb]
-                                            Blender styles: carved-wood, clay, felt, vintage-toy
+                                            Chromium supports ${styles.join(', ')}. Run naiveit browsers to install.
   naiveit model <source.sculta> [--out file.glb]
   naiveit sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
   naiveit dev [--lan] [--port 5173]         Serve preview and optional phone QR
@@ -48,6 +49,7 @@ async function main() {
       'no-install': flag,
       base: arg,
       style: arg,
+      engine: { ...arg, multiple: true },
       out: arg,
       size: arg,
       frames: arg,
@@ -68,7 +70,7 @@ async function main() {
       file === 'create'
         ? ['base', 'no-install']
         : file === 'proof' || file === 'export'
-          ? ['style', 'out']
+          ? ['style', 'out', 'engine']
           : [],
     dev: ['lan', 'port'],
     model: ['out'],
@@ -116,7 +118,10 @@ async function main() {
     if (file === 'create') return createCharacter(id, v.base ?? 'courier', !v['no-install'])
     if (file === 'inspect') return inspectCharacter(id)
     if (file === 'check') return checkCharacter(id)
-    if (file === 'proof' || file === 'export') return sculptCharacter(id, file, v.style, v.out)
+    if (file === 'proof' || file === 'export') {
+      if (v.engine && v.engine.length > 1) throw Error('Only browser generation is supported. Omit --engine.')
+      return sculptCharacter(id, file, v.style, v.out, v.engine?.[0])
+    }
     if (file === 'sheet' || file === 'compare') return captureCharacter(id, file)
   }
   if (verb === 'model' && args.length === 1) return (await import('./assets.ts')).model(file, v.out)
