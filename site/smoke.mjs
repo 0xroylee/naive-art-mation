@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
 import { chromium, webkit } from 'playwright'
 import { preview } from 'vite'
 
@@ -313,6 +314,18 @@ try {
         ])
         assert.equal(archive.suggestedFilename(), zip)
         assert.equal(await archive.failure(), null)
+        // The archive lists its files by hand, so a new import can be left out.
+        const files = unzipSync(await readFile(await archive.path()))
+        for (const [path, bytes] of Object.entries(files)) {
+          if (!/\/src\/[^/]+\.[jt]s$/.test(path)) continue
+          for (const [, target] of strFromU8(bytes).matchAll(/from '(\.{1,2}\/[^']+)'/g)) {
+            const file = new URL(target, 'file:///' + path).pathname.slice(1)
+            assert(
+              [file, file + '.ts', file + '.js'].some((name) => name in files),
+              `${zip}: ${path} imports ${target}, which is not in the archive`,
+            )
+          }
+        }
       }
       if (live) {
         const wardrobe = page.locator('#wardrobe')
