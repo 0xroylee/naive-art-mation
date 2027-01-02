@@ -1,4 +1,5 @@
 import {
+  Box3,
   Color,
   Fog,
   DirectionalLight,
@@ -12,11 +13,10 @@ import {
   PCFShadowMap,
   Vector3,
 } from 'three'
+import type { QuadrupedRecipe } from './dimensions'
 import { loadBiped, readRecipe, type Action } from './character'
 
-export async function sheet(compare: boolean, selection: ReturnType<typeof readRecipe>) {
-  const recipe = selection
-  const actor = await loadBiped({ propActions: recipe.head === 'bartender-face' })
+function proof() {
   const scene = new Scene()
   const renderer = new WebGLRenderer({ antialias: true })
   renderer.setSize(600, 720, false)
@@ -39,7 +39,7 @@ export async function sheet(compare: boolean, selection: ReturnType<typeof readR
   floor.receiveShadow = true
   scene.background = new Color('#243130')
   scene.fog = new Fog(0x243130, 6, 11)
-  scene.add(floor, key, rim, new HemisphereLight('#fff8e9', '#c1ae99', 1.5), actor.model)
+  scene.add(floor, key, rim, new HemisphereLight('#fff8e9', '#c1ae99', 1.5))
   const canvas = document.createElement('canvas')
   canvas.id = 'proof'
   canvas.width = 1200
@@ -49,6 +49,54 @@ export async function sheet(compare: boolean, selection: ReturnType<typeof readR
   ctx.fillRect(0, 0, 1200, 800)
   ctx.fillStyle = '#e9d6b1'
   ctx.font = '18px system-ui'
+  function finish() {
+    renderer.dispose()
+    document.body.className = 'proof'
+    document.body.replaceChildren(canvas)
+    document.body.dataset.ready = 'true'
+  }
+  return { scene, renderer, camera, ctx, finish }
+}
+
+export async function terrierSheet(recipe: QuadrupedRecipe) {
+  const { loadTerrier, terrierPose } = await import('./quadruped-view')
+  const { bind } = await loadTerrier(recipe)
+  const actor = bind(recipe)
+  const { scene, renderer, camera, ctx, finish } = proof()
+  scene.add(actor.model)
+  function view(index: number, label: string, angle: number, action = 'rest', ms = 0) {
+    actor.model.rotation.y = angle
+    actor.pose(terrierPose(action, ms))
+    actor.model.updateMatrixWorld(true)
+    const bounds = new Box3().setFromObject(label === 'Face' ? actor.head : actor.model, true)
+    const center = bounds.getCenter(new Vector3())
+    const size = bounds.getSize(new Vector3())
+    camera.zoom = 0.83 * Math.min(1.5 / size.x, 1.8 / size.y)
+    camera.position.copy(center).add(new Vector3(0, 0.45, 5))
+    camera.lookAt(center)
+    camera.updateProjectionMatrix()
+    renderer.render(scene, camera)
+    const x = (index % 4) * 300
+    const y = Math.floor(index / 4) * 400
+    ctx.drawImage(renderer.domElement, x, y, 300, 360)
+    ctx.fillText(label, x + 14, y + 386)
+  }
+  view(0, 'Front', 0)
+  view(1, 'Profile', Math.PI / 2)
+  view(2, 'Three-quarter', -0.68)
+  view(3, 'Back', Math.PI)
+  view(4, 'Face', 0)
+  view(5, 'Stride', 1.1, 'walk', 250)
+  view(6, 'Sit', -0.86, 'sit')
+  view(7, 'Beg', 0.65, 'beg', 250)
+  finish()
+}
+
+export async function sheet(compare: boolean, selection: ReturnType<typeof readRecipe>) {
+  const recipe = selection
+  const actor = await loadBiped({ propActions: recipe.head === 'bartender-face' })
+  const { scene, renderer, camera, ctx, finish } = proof()
+  scene.add(actor.model)
   function view(label: string, x: number, y: number, angle: number, action: Action = 'rest', zoom = 1) {
     actor.model.rotation.y = angle
     actor.pose(0, action, recipe)
@@ -112,8 +160,5 @@ export async function sheet(compare: boolean, selection: ReturnType<typeof readR
     view('Bow', 600, 400, -0.52, 'bow')
     view('Grip', 900, 400, 0.3, 'offer')
   }
-  renderer.dispose()
-  document.body.className = 'proof'
-  document.body.replaceChildren(canvas)
-  document.body.dataset.ready = 'true'
+  finish()
 }

@@ -10,7 +10,7 @@ If the terminal can't find `naiveit`, see [Other ways to run naiveit](advanced.m
 
 | Command | What it does |
 | --- | --- |
-| `naiveit character create <name>` | Makes a new folder with an editable puppet and its studio. Add `--base clerk` or `--base attendant` to start from another body. The default is `courier`. |
+| `naiveit character create <name>` | Makes a new folder with an editable puppet and its studio. Add `--base clerk`, `--base attendant` or `--base terrier` to start from another body. The default is `courier`. |
 | `naiveit create <folder>` | Copies a whole starter game into a new, empty folder. The default is *The Handoff*. Add `--scene flair` for *The Flair Booth*, or `--2d` / `--3d` for *Chomp!*. See [Starter games](advanced.md#starter-games). |
 | `naiveit init` | Adds the AI helper skills to a folder you already have. |
 

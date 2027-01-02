@@ -17,6 +17,7 @@ export const copies = {
   'dispose.ts': ['studio'],
   'rig.ts': ['skit'],
   'socket.ts': ['skit', 'studio', 'elevator', 'flair'],
+  'quadruped.ts': ['studio'],
 } as const
 
 if (import.meta.main) {

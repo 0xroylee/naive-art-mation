@@ -20,6 +20,33 @@ export default async function test({
   }
   await page.locator('#play:enabled').waitFor()
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (await page.locator('#bodyScale').count()) {
+    assert.equal(await page.locator('#ground').count(), 0, 'Ground has no effect on a terrier')
+    assert.equal(await page.locator('.modular:visible, #open-workshop:visible').count(), 0)
+    const canvas = page.locator('canvas')
+    const rest = await canvas.screenshot()
+    await shot('rest')
+    for (const name of ['Walk', 'Sit', 'Beg', 'Sniff']) {
+      await press(name)
+      await page.locator('#time').fill('250')
+      assert(!(await canvas.screenshot()).equals(rest), name + ' must change the pose')
+      await shot(name.toLowerCase())
+    }
+    await press('Cast')
+    await page.locator('#headScale').fill('80')
+    await page.locator('#bodyScale').fill('120')
+    await page.locator('#legScale').fill('90')
+    await page.selectOption('#finish', 'natural')
+    const [download] = await Promise.all([page.waitForEvent('download'), press('Save recipe')])
+    const saved = JSON.parse(await readFile((await download.path())!, 'utf8'))
+    assert.equal(saved.defaultActor, 'quadruped')
+    assert.deepEqual(
+      [saved.headScale, saved.bodyScale, saved.legScale, saved.finish],
+      [0.8, 1.2, 0.9, 'natural'],
+    )
+    assert(await page.locator('aside').evaluate((panel) => panel.scrollWidth <= panel.clientWidth))
+    return
+  }
   const pageUrl = new URL(page.url())
   await press('Workshop ↗')
   await page.locator('#chapters').waitFor()

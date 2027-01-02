@@ -29,3 +29,9 @@ export {
 } from './skeleton.js'
 export { chainIK, limbIK, springChain, twoBoneIK } from './ik.js'
 export { courierAngles } from './courier.js'
+export {
+  bindQuadruped,
+  quadrupedModules,
+  type QuadrupedPose,
+  type QuadrupedProportions,
+} from './quadruped.js'

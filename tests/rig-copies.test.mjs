@@ -32,3 +32,9 @@ for (const project of ['flair', 'studio']) {
     }
   })
 }
+
+test('the editable Studio terrier matches the Elevator carving', () => {
+  const path = 'examples/studio/art/dog.sculta'
+  assert(lstatSync(path).isFile())
+  assert.deepEqual(readFileSync(path), readFileSync('examples/elevator/art/dog.sculta'))
+})

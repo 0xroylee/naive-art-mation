@@ -31,3 +31,29 @@ export function measurements(recipe: Proportions) {
     neckToCapMm: mm.neckToCap * headScale,
   }
 }
+
+export const quadrupedSizes = ['headScale', 'bodyScale', 'legScale'] as const
+export type QuadrupedRecipe = Record<(typeof quadrupedSizes)[number], number> & {
+  id: string
+  defaultActor: 'quadruped'
+  finish?: string
+}
+
+export function isQuadruped(recipe: { defaultActor: string }): recipe is QuadrupedRecipe {
+  return recipe.defaultActor === 'quadruped'
+}
+
+export function quadrupedMeasurements(recipe: QuadrupedRecipe) {
+  for (const key of quadrupedSizes) {
+    const value = recipe[key]
+    if (!Number.isFinite(value) || value < 0.8 || value > 1.2) {
+      throw new RangeError(`${key} must be between 0.8 and 1.2`)
+    }
+  }
+  // Center distances between the dog.sculta shoulder, hip and paw pivots.
+  return {
+    bodyLengthMm: 276 * recipe.bodyScale,
+    frontLegMm: 152 * recipe.legScale,
+    hindLegMm: 148 * recipe.legScale,
+  }
+}

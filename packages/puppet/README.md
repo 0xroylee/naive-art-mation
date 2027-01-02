@@ -234,3 +234,17 @@ A newer request supersedes a pending one with AbortError. After a timeout or com
 ## Repository maintenance
 
 Run `bun packages/puppet/sync.ts` from the root after changing canonical SDK sources. It overwrites the mapped example files, so inspect local edits first. Run `bun test ./tests/rig-copies.test.mjs` to check parity. Run `bun run test:packages` to test packed installations outside the checkout.
+
+## Pose a terrier
+
+Bind a fresh model from `dog.glb` once. Head size, body length and leg length default to 1 and clamp to 0.8–1.2. Walk and wag count cycles. Sample the pose again at any time to scrub.
+
+```ts
+import { bindQuadruped, limbIK } from '@naiveit/puppet'
+
+const dog = bindQuadruped(model, { head: 1.05, legs: 0.95 })
+dog.pose({ sniff: 0, walk: 0.25, sit: 0, beg: 0, wag: 0.5, tilt: 0 })
+const foreleg = limbIK(dog.skeleton, 'frontL')
+```
+
+`quadrupedModules()` describes the torso, head, tail, iris controls, mouth socket and four chains (`frontL`, `frontR`, `hindL`, `hindR`). Attach a prop to `dog.mouth` to follow the muzzle.

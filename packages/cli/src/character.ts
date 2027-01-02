@@ -13,23 +13,27 @@ import {
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { installSkill, root, runBun } from './project.ts'
 
-type Recipe = {
-  id: string
-  defaultActor: 'ken' | 'biped'
-  head?: string
-  hair?: string
-  outfit?: string
-  headScale: number
-  shoulderScale: number
-  armScale: number
-  legScale: number
-  cap: boolean
-  satchel: boolean
-  parcel: boolean
-  finish?: string
-  impact?: boolean
-  ground?: string
-}
+import type { QuadrupedRecipe } from '../../../examples/studio/src/dimensions.ts'
+
+type Recipe =
+  | QuadrupedRecipe
+  | {
+      id: string
+      defaultActor: 'ken' | 'biped'
+      head?: string
+      hair?: string
+      outfit?: string
+      headScale: number
+      shoulderScale: number
+      armScale: number
+      legScale: number
+      cap: boolean
+      satchel: boolean
+      parcel: boolean
+      finish?: string
+      impact?: boolean
+      ground?: string
+    }
 
 type Manifest = {
   cast: { id: string; archetype: string; source: string }[]
@@ -62,7 +66,8 @@ function characterProject(id: string) {
   const directory = cwd === root ? studio : cwd
   if (existsSync(join(directory, manifestPath)) && existsSync(join(directory, recipePath))) {
     const recipe = readJson<Recipe>(join(directory, recipePath))
-    if (recipe.id === id) return { directory, recipe, actor: 'biped' }
+    if (recipe.id === id)
+      return { directory, recipe, actor: recipe.defaultActor === 'quadruped' ? 'quadruped' : 'biped' }
     if (directory === studio && id === 'attendant') {
       const { presets } = readJson<Manifest>(join(studio, manifestPath))
       return { directory, recipe: presets.attendant, actor: 'attendant' }
@@ -88,7 +93,7 @@ export function createCharacter(id: string, base: string, install: boolean) {
   if (existing && (!existing.isDirectory() || readdirSync(directory).length)) {
     throw Error('Choose an empty directory for the character.')
   }
-  const recipe: Recipe = { ...presets[base], id, defaultActor: 'biped' }
+  const recipe: Recipe = { ...presets[base], id }
   const parent = directory.startsWith(studio + sep) ? dirname(studio) : dirname(directory)
   const staging = mkdtempSync(join(parent, '.naiveit-character-'))
   const copy = join(staging, 'project')
@@ -113,6 +118,17 @@ export function createCharacter(id: string, base: string, install: boolean) {
 }
 
 async function recipeMeasurements(recipe: Recipe, directory: string) {
+  if (
+    recipe.finish !== undefined &&
+    !['classic', 'natural', 'tempera', 'weathered', 'polished'].includes(recipe.finish)
+  ) {
+    throw Error('Unknown paint finish: ' + recipe.finish)
+  }
+  const { measurements, quadrupedMeasurements } = await import(join(studio, 'src', 'dimensions.ts'))
+  if (recipe.defaultActor === 'quadruped') {
+    if ('ground' in recipe) throw Error('A terrier stands on the boards. Remove ground from the recipe.')
+    return quadrupedMeasurements(recipe)
+  }
   const { parts } = readJson<Manifest>(join(directory, manifestPath))
   for (const slot of ['head', 'hair', 'outfit'] as const) {
     const value = recipe[slot]
@@ -124,23 +140,15 @@ async function recipeMeasurements(recipe: Recipe, directory: string) {
     }
   }
   if (recipe.defaultActor !== 'ken' && recipe.defaultActor !== 'biped') {
-    throw Error('defaultActor must be ken or biped.')
+    throw Error('defaultActor must be ken, biped or quadruped.')
   }
   for (const part of ['cap', 'satchel', 'parcel'] as const) {
     if (typeof recipe[part] !== 'boolean') throw Error(`${part} must be true or false.`)
-  }
-  if (
-    recipe.finish !== undefined &&
-    !['classic', 'natural', 'tempera', 'weathered', 'polished'].includes(recipe.finish)
-  ) {
-    throw Error('Unknown paint finish: ' + recipe.finish)
   }
   if (recipe.impact !== undefined && typeof recipe.impact !== 'boolean')
     throw Error('impact must be true or false.')
   if (recipe.ground !== undefined && recipe.ground !== 'boards' && recipe.ground !== 'meadow')
     throw Error('Unknown ground: ' + recipe.ground)
-  const dimensionsPath = join(studio, 'src', 'dimensions.ts')
-  const { measurements } = await import(dimensionsPath)
   return measurements(recipe)
 }
 
@@ -159,6 +167,9 @@ export async function checkCharacter(id: string) {
 export async function captureCharacter(id: string, view: 'sheet' | 'compare') {
   const { directory, actor, recipe } = characterProject(id)
   await recipeMeasurements(recipe, directory)
+  if (actor === 'quadruped' && view === 'compare') {
+    throw Error('Terriers cannot be compared because the reference lineup shows people.')
+  }
   runBun(['run', 'build'], directory)
   const [{ Effect }, { chromium }, { withBrowser }, { routeDist }] = await Promise.all([
     import('effect'),
