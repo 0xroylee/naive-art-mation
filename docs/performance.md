@@ -1,5 +1,7 @@
 # Benchmark the packed SDK
 
+Run benchmarks locally. GitHub Actions does not run these workloads. In a Naiveit checkout, ask the [local benchmark skill](../.agents/skills/naiveit-benchmark/SKILL.md) to choose a comparison and interpret the results. For example, `Use $naiveit-benchmark to compare 64 ordinary and batched puppets and explain what changed.`
+
 Each `bun run bench` or `bun run soak` command has a **15-minute total limit** including setup, warm-up, all workloads and retries. The runner rejects fixed durations that cannot fit before it builds. Dynamic sweeps check the remaining time before each probe. A deadline stops the run with a nonzero exit and leaves any recorded samples in place. Incomplete runs cannot establish capacity.
 
 Run these commands from the checkout root with Bun 1.4.4. The [application soak guide](advanced.md#measure-sustained-playback) covers Studio, Chomp and the flock. The SDK suite creates a separate Three.js app outside the checkout, installs the packed archive and checks that imports resolve inside that app. All measurement code stays in the test build.
@@ -142,7 +144,3 @@ bun run bench phone-report /path/to/puppet-crowd.json
 ```
 
 This local command recalculates active FPS, p95, stutter counts and the first and last minute of playback when at least two minutes are available. It excludes deliberate pauses. A lost context or frozen scene returns a nonzero exit code. Browser heap estimates, where available, are sampled without forced collection. Native process memory, GPU bytes and collected heap stay unavailable. `mobile-test` saves separate Chromium and WebKit exports labelled `emulated` in the run directory. They exercise the controls and simulated background transitions only.
-
-## Automated checks
-
-The [performance workflow](../.github/workflows/performance.yml) runs functional checks on hosted pull request runners. Each job has a 15-minute timeout. The GPU job is opt-in. Register a dedicated trusted runner labelled `naiveit-gpu` and set the repository variable `NAIVEIT_GPU_RUNNER` to `enabled` to use it. The job checks out `develop` on the daily schedule or a manual dispatch from `develop`. It restores the last cached passing archive for that runner, compares the same paths, runs both lifecycle suites, a 90-second rig check and one minute each of Studio, flock and Chomp, and saves a new reference only after success. Without a cache hit, the first run compares the current archive with itself. Download the workflow artifacts for measurements. Investigate failures on the same host before accepting a new baseline.

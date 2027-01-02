@@ -29,6 +29,8 @@ Read [DESIGN.md](DESIGN.md) before changing how a page looks, and copy parts fro
 
 ## Checks
 
+Use the [local benchmark skill](.agents/skills/naiveit-benchmark/SKILL.md) for SDK comparisons, playback, memory and device evidence. Keep benchmarks off GitHub Actions.
+
 Add tests only for end-to-end user workflows and meaningful edge cases. Name the failure each test catches. Skip tests that repeat implementation details, mirror constants or duplicate existing coverage. Prefer one regression check at the user-visible boundary.
 
 Use `rtk` when installed. Test code on `develop` with `bun run test:develop` and checks for the affected workflow. Reserve `main` for releases. See [CLI publishing](docs/advanced.md#release-the-cli) for the version and first-publish steps. Report browser and device evidence separately.

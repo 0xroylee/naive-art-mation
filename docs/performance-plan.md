@@ -104,15 +104,15 @@ Start with [the flock implementation](../examples/zero-to-sheep/src/sheep.js). B
 
 | When | Proposed check | Decision |
 | --- | --- | --- |
-| Each relevant change | Short functional run, budget-check fixtures, copy parity, packed consumer and deterministic render counts | Block broken behavior and resource leaks. Keep shared-runner timings informational. |
-| Nightly on a fixed GPU host | A 15-minute job with five-second samples, teardown cycles and comparison with the last accepted build | Keep raw results and flag regressions. Repeat a failure on the same hardware before updating a baseline. |
+| Each relevant change | Local functional run, budget-check fixtures, copy parity, packed consumer and deterministic render counts | Investigate broken behavior and resource leaks before comparing timings. |
+| Before accepting a new baseline | Run the [local benchmark skill](../.agents/skills/naiveit-benchmark/SKILL.md) on the same GPU with five-second samples, teardown cycles and the last accepted build | Keep raw results and flag regressions. Repeat a failure on the same hardware before updating a baseline. |
 | SDK release candidate | Physical iPhone Safari and mid-range Android Chrome, up to 15 minutes per session on the same scene and a real game, plus pause, resume and repeated swaps | Record model, OS, power conditions, first and last five minutes, stutters and memory warnings. Separate phone results from desktop emulation. |
 
 Use the current 60 Hz budgets for the three reference scenes. Require at least 55 FPS overall and in each adjacent pair of five-second windows, p95 at most 20 ms, at most 1% of frames above 25 ms, and stable WebGL resources. Keep the current 16 MiB collected JS heap cap for these scenes. Calibrate absolute memory budgets separately for larger crowds and phones.
 
 The current runner uses Chromium's debugging protocol. For phones, build a test-only page that measures rendered frames, game progress and resource counts locally and exports a results file. Mark background and resume events separately so a deliberate pause does not count as a slow frame. Check that resuming starts exactly one loop. Record native process footprint and GPU memory where tooling exposes them. Never infer either from JS heap.
 
-Keep sustained runs separate from the [five-minute develop smoke workflow](../.github/workflows/develop.yml). Keep benchmarks and reporting outside the shipped runtime. Follow [ADR 002](adr/002-puppet-sdk.md) and the [SDK specification](specs/puppet-sdk.md). Sync editable copies through [the existing manifest](../packages/puppet/sync.ts), verify external installation, and preserve the host's renderer and clock. Existing exported games remain independent copies.
+Keep all benchmarks local and out of GitHub Actions. The [develop smoke workflow](../.github/workflows/develop.yml) checks starter creation. Keep benchmarks and reporting outside the shipped runtime. Follow [ADR 002](adr/002-puppet-sdk.md) and the [SDK specification](specs/puppet-sdk.md). Sync editable copies through [the existing manifest](../packages/puppet/sync.ts), verify external installation, and preserve the host's renderer and clock. Existing exported games remain independent copies.
 
 ## Routine checks
 
