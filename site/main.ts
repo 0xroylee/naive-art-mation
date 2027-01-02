@@ -1,6 +1,6 @@
 import shake from '../examples/flair/src/shake.ts?raw'
 import hop from '../examples/meadow/src/hop.js?raw'
-import { bindCatch } from './catch'
+import { bindCatch, pokeCaption } from './catch'
 import { bindLight } from './light'
 import { mountScenery } from './scenery'
 
@@ -31,7 +31,10 @@ function showStill() {
 canvas.addEventListener('webglcontextlost', showStill)
 import('./flock')
   .then(async ({ mountFlock }) => {
-    const flock = await mountFlock(canvas, updateCaption)
+    const flock = await mountFlock(canvas, () => {
+      if (canvas.dataset.sheep === 'walking') hint.textContent = 'Walking back. Still asleep.'
+      else updateCaption()
+    })
     if (canvas.hidden) return flock.dispose()
     canvas.addEventListener('webglcontextlost', flock.dispose, { once: true })
     sky.connect(flock.light)
@@ -41,7 +44,7 @@ import('./flock')
     poke.addEventListener(
       'click',
       () => {
-        if (flock.jump() && canvas.dataset.sheep === 'home') hint.textContent = 'They jumped. Still asleep.'
+        if (flock.jump()) hint.textContent = pokeCaption
       },
       { signal: flock.signal },
     )
@@ -64,23 +67,56 @@ for (const button of promptButtons) {
 }
 
 const timers = new Map<HTMLElement, number>()
+const manualCopy = matchMedia('(pointer: coarse)').matches
+  ? 'Text selected'
+  : /Mac|iP(hone|ad)/.test(navigator.userAgent)
+    ? 'Press ⌘C'
+    : 'Press Ctrl+C'
+
+// In-app browsers and plain http pages refuse the Clipboard API but still run the copy command.
+function copyCommand(text: string, button: HTMLElement) {
+  const field = document.createElement('textarea')
+  field.value = text
+  field.readOnly = true
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+  document.body.append(field)
+  field.select()
+  let copied: boolean
+  try {
+    copied = document.execCommand('copy')
+  } catch {
+    copied = false
+  }
+  field.remove()
+  button.focus({ preventScroll: true })
+  return copied
+}
+
 async function copySource(source: HTMLElement, label: HTMLElement, initialText: string) {
   window.clearTimeout(timers.get(label))
+  const text = source.textContent!.trim()
+  let copied = true
   try {
-    await navigator.clipboard.writeText(source.textContent!.trim())
+    await navigator.clipboard.writeText(text)
   } catch {
-    label.textContent = initialText
+    copied = copyCommand(text, label.closest('button')!)
+  }
+  if (copied) {
+    announcement.textContent = 'Copied to clipboard'
+    label.textContent = 'Copied!'
+  } else {
     window.getSelection()?.selectAllChildren(source)
     announcement.textContent = 'Copy unavailable. Copy the selected text manually.'
-    return
+    label.textContent = manualCopy
   }
-  announcement.textContent = 'Copied to clipboard'
-  label.textContent = 'Copied!'
   timers.set(
     label,
-    window.setTimeout(() => {
-      label.textContent = initialText
-    }, 1800),
+    window.setTimeout(
+      () => {
+        label.textContent = initialText
+      },
+      copied ? 1800 : 4000,
+    ),
   )
 }
 

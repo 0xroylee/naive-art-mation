@@ -75,6 +75,8 @@ async function checkWave(browser) {
   await poke.waitFor()
   await poke.press('Enter')
   assert.equal(await canvas.getAttribute('data-flock'), 'jumping', 'keyboard poke did not start a wave')
+  const pokeCaption = 'They jumped. Press and hold one to pick it up.'
+  assert.equal(await hint.textContent(), pokeCaption)
   // Start the frame clock, then skip straight to the end of the wave.
   await page.clock.fastForward(32)
   await page.clock.fastForward(1800)
@@ -103,30 +105,76 @@ async function checkWave(browser) {
   await page.mouse.down()
   assert.equal(await canvas.getAttribute('data-sheep'), 'held')
   assert.equal(await hint.textContent(), 'Caught it. Still asleep.')
+  // Drop Pip on the right and tap a foreground sheep on the left during the walk.
+  const box = await canvas.boundingBox()
+  await page.mouse.move(box.x + 0.75 * box.width, box.y + 0.22 * box.height)
+  await page.clock.fastForward(350)
   await page.mouse.up()
+  await page.clock.fastForward(1000)
+  assert.equal(await hint.textContent(), 'Walking back. Still asleep.')
+  await page.mouse.click(box.x + 0.24 * box.width, box.y + 0.818 * box.height)
+  assert.equal(await canvas.getAttribute('data-sheep'), 'walking')
+  assert.equal(await canvas.getAttribute('data-flock'), 'jumping')
+  assert.equal(await hint.textContent(), pokeCaption)
   await page.clock.resume()
   await page.waitForFunction(({ sheep }) => sheep.at(-1) === 'home', history, { timeout: 15000 })
-  assert.deepEqual(await history.evaluate(({ sheep }) => sheep.slice(0, 4)), [
+  assert.deepEqual(await history.evaluate(({ sheep }) => sheep), [
     'held',
     'flying',
     'held',
     'flying',
+    'walking',
+    'home',
   ])
+  assert.equal(await canvas.getAttribute('data-sheep'), 'home')
   assert.equal(await canvas.getAttribute('data-sheep-at'), null)
   assert.equal(await hint.textContent(), 'Sixty-seven staff. All asleep on the job.')
 
+  await page.locator('canvas[data-flock=awake]').waitFor()
+  await history.evaluate(({ flock }) => flock.splice(0))
   const pip = await sheepPoint(page)
   await page.mouse.click(pip.x, pip.y)
   await page.waitForFunction(({ flock }) => flock.includes('jumping') && flock.at(-1) === 'awake', history, {
     timeout: 30000,
   })
-  assert.equal(await hint.textContent(), 'They jumped. Still asleep.')
+  assert.equal(await hint.textContent(), pokeCaption)
   await page.locator('[data-time=moon]').click()
   await page.locator('canvas[data-flock=asleep]').waitFor({ timeout: 10000 })
   await page.mouse.click(pip.x, pip.y)
   assert.equal(await canvas.getAttribute('data-flock'), 'asleep')
   assert.deepEqual(errors, [])
   await page.close()
+}
+
+// A browser that refuses the Clipboard API (in-app browsers, plain http) still copies the prompt.
+async function checkRefusedClipboard(browser) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto(base)
+  const label = page.locator('#copy-prompt span')
+  await page.locator('[aria-controls=setup]').click()
+  await page.locator('#copy-prompt').click()
+  await page.waitForFunction(() => document.querySelector('#copy-prompt span').textContent === 'Copied!')
+  await context.grantPermissions(['clipboard-read'])
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    (await page.locator('#setup').textContent()).trim(),
+  )
+  // When the copy command fails too, the button says how to copy the selected text.
+  await page.evaluate(() => {
+    document.execCommand = () => false
+  })
+  await page.locator('[aria-controls=hat]').click()
+  await page.locator('#copy-prompt').click()
+  await page.waitForFunction(() =>
+    document.querySelector('#copy-prompt span').textContent.startsWith('Press'),
+  )
+  assert.equal(
+    await page.evaluate(() => String(getSelection()).trim()),
+    (await page.locator('#hat').textContent()).trim(),
+  )
+  assert.match(await label.textContent(), /^Press (⌘C|Ctrl\+C)$/)
+  await context.close()
 }
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -271,6 +319,7 @@ try {
       assert.deepEqual(errors, [])
       await checkKit(browser, width)
       if (engine === chromium) await checkWave(browser)
+      if (engine === chromium) await checkRefusedClipboard(browser)
       console.log(engine.name(), width, 'live and fallback', 'passed')
     } finally {
       await browser.close()

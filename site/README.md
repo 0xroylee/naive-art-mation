@@ -20,15 +20,17 @@ Sixty-seven carved sheep stand on a small round earth.
 - On a phone, a quick vertical swipe over a sheep scrolls the page. Once you hold a sheep, the page stays put.
 - At night the sheep lie down. You can still catch one. Taps do nothing.
 - With reduced motion the flock stays still, time changes are immediate and poking and catching are off.
-- Choose «Make yours» to open «Your first puppet». Copy the Install command for a local starter or paste the Agent prompt into Codex or Claude Code in an empty folder. The other two prompts start a character or add a hat.
+- Choose «Make yours» to open «Your first puppet». Copy the Install command for a local starter or paste the Agent prompt into Codex or Claude Code in an empty folder. The other two prompts start a character or add a hat. Copy also works where the browser refuses the Clipboard API, as in-app browsers and plain http pages do. If copying fails anyway, the text is selected and the button says which keys to press.
 
 Without WebGL, or if a model fails to load, the painting shows a still of the flock and the line «The live flock is unavailable. Reload in a browser with WebGL enabled.»
 
 ## Catch a sheep
 
-Hold for 140 ms to lift a sheep. Moving 7 px also lifts it, in any direction with a mouse or sideways with a finger. A press on a flying sheep catches it at once. Only one sheep can be away from home at a time.
+Hold for 140 ms to lift a sheep. Moving 7 px also lifts it, in any direction with a mouse or sideways with a finger. A press on a flying or walking sheep catches it at once. Several sheep can walk at once while one is held or flying.
 
-Release speed is limited to 8 scene units per second. The sheep drops without a throw if you press Escape, the page loses pointer capture or the window loses focus. After landing it hops home.
+Release speed is limited to 8 scene units per second. The sheep drops without a throw if you press Escape, the page loses pointer capture or the window loses focus.
+
+After landing it squats, turns and walks home along the shortest arc on the globe. It walks at 1.2 units per second, speeding up for long trips to finish walking in 3.4 seconds. Neighbours at home step aside as it passes and slide back into place. Two walking sheep do not avoid each other. At night it stands up for the walk and lies down again at home.
 
 ## Example code
 
@@ -38,7 +40,8 @@ Release speed is limited to 8 scene units per second. The sheep drops without a 
 
 - `main.ts` connects the painting and the flock, handles the fallback and runs the prompts and films.
 - `flock.ts` places the models on the sphere, finds the nearest sheep under the pointer and draws the scene.
-- `flight.ts` keeps the sheep above ground and computes the throw, bounce and hop home.
+- `flight.ts` keeps the sheep above ground and computes the throw, bounce and landing.
+- `walk.ts` turns the sheep, walks it home and moves its neighbours aside.
 - `catch.ts` handles pointer presses, drags, taps and cancellation.
 - `light.ts` connects the sun and time buttons to the sky and the lights on the flock.
 - `scenery.ts` draws the sky, stars, sun, moon, clouds and birds in SVG.
@@ -54,8 +57,8 @@ The renderer measures the mean frame interval over 30 frames after 10 warm-up fr
 | --- | --- |
 | `data-flock` | `awake`, `jumping`, `asleep` |
 | `data-quality` | `full`, `no-shadows`, `low`, `still` |
-| `data-sheep` | `home`, `held`, `flying`, `hopping` |
-| `data-sheep-at` | Body position `x,y` while a sheep is away. Absent at home. |
+| `data-sheep` | `home`, `held`, `flying`, `walking` |
+| `data-sheep-at` | Body position `x,y` of the held or flying sheep, otherwise the most recently landed walker. Absent at home. |
 | `data-pip` | Pip's home position `x,y`. |
 
 Both positions are fractions from 0 to 1, measured right and down from the top left of the canvas.
@@ -76,7 +79,7 @@ Check a design change with `bun run test` here, which includes `bun test ./desig
 
 ## Test and refresh artwork
 
-Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to check lighting and design, then build the site. Chromium and WebKit check the live flock, reduced motion, time controls, prompts, films, downloads, fallback and kit. Chromium also checks clipboard contents, the wave, a throw and a catch in the air. No physical phones are required.
+Install the parent toolkit dependencies and its Playwright browsers first. Run `bun run test` here to check lighting and design, then build the site. Chromium and WebKit check the live flock, reduced motion, time controls, prompts, films, downloads, fallback and kit. Chromium also checks clipboard contents with and without clipboard permission, the wave, a throw and a catch in the air. No physical phones are required.
 
 After changing the flock, logo or scenery, run `bun run brand` with the system zip utility available. Chromium renders the flock at noon for `public/banner.png` and the transparent still `public/flock.webp`. The script rebuilds `public/brand-kit.zip`. Keep the still aligned with the live flock. The scenery is an SVG drawn in `scenery.ts`. Poses and shadows use Three.js.
 

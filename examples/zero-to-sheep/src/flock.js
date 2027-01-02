@@ -19,7 +19,7 @@ export function actor(model) {
   }
 }
 
-export function pose({ body, head, pom, ears, legs }, t, phase, jump, squat, sleep = 0, flick = 0) {
+export function pose({ body, head, pom, ears, legs }, t, phase, jump, squat, sleep = 0, flick = 0, step = 0) {
   const breath = sin(t * 2.2 + phase)
   body.position.y = 0.75 + 0.026 * breath - 0.165 * squat - 0.27 * sleep
   body.scale.y = 1 + 0.02 * breath - 0.105 * squat
@@ -36,6 +36,13 @@ export function pose({ body, head, pom, ears, legs }, t, phase, jump, squat, sle
     leg.position.y = 0.62 - 0.48 * sleep
     leg.rotation.x = (i < 2 ? -1 : 1) * (jump * (i % 2 ? 0.84 : 0.58) + 1.48 * sleep)
   })
+  if (step) {
+    body.position.y += 0.052 * step * step
+    head.rotation.x += 0.095 * step
+    legs.forEach((leg, i) => {
+      leg.rotation.x += (i === 0 || i === 3 ? 1 : -1) * 0.56 * step
+    })
+  }
 }
 export function leap(seconds, height) {
   const { u, jump } = hop(seconds, height)

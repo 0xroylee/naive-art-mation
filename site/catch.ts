@@ -1,5 +1,7 @@
 import type { Flock } from './flock'
 
+export const pokeCaption = 'They jumped. Press and hold one to pick it up.'
+
 export function bindCatch(canvas: HTMLCanvasElement, flock: Flock, hint: HTMLElement) {
   const scene = canvas.closest<HTMLElement>('.scene')!
   const { signal } = flock
@@ -16,7 +18,7 @@ export function bindCatch(canvas: HTMLCanvasElement, flock: Flock, hint: HTMLEle
 
   function lift() {
     if (!drag || drag.held) return
-    const caught = canvas.dataset.sheep !== 'home'
+    const caught = flock.away(drag.index)
     if (!flock.lift(drag.index, point(drag.x, drag.y))) return
     drag.held = true
     scene.style.cursor = 'grabbing'
@@ -33,8 +35,8 @@ export function bindCatch(canvas: HTMLCanvasElement, flock: Flock, hint: HTMLEle
     if (press.held) {
       flock.release(cancel)
       hint.textContent = 'It flies. Still asleep.'
-    } else if (!cancel && flock.jump(press.index) && canvas.dataset.sheep === 'home') {
-      hint.textContent = 'They jumped. Still asleep.'
+    } else if (!cancel && flock.jump(press.index)) {
+      hint.textContent = pokeCaption
     }
   }
 
@@ -54,7 +56,7 @@ export function bindCatch(canvas: HTMLCanvasElement, flock: Flock, hint: HTMLEle
       lastY = y
       drag = { id, index, x, y, held: false }
       scene.setPointerCapture(id)
-      if (canvas.dataset.sheep !== 'home') lift()
+      if (flock.away(drag.index)) lift()
       else timer = window.setTimeout(lift, 140)
     },
     { capture: true, signal },

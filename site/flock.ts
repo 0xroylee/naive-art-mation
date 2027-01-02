@@ -14,6 +14,7 @@ import { disposePuppet } from '../packages/puppet/src/dispose'
 import { meadow } from '../packages/puppet/src/meadow'
 import { liftSheep, type Point } from './flight'
 import { type Look, times } from './light'
+import type { Sheep, Walk } from './walk'
 
 const up = new T.Vector3(0, 1, 0)
 
@@ -21,6 +22,7 @@ export type Flock = {
   light(look: Look): void
   jump(at?: Point | number): boolean
   hit(point: Point): number
+  away(index: number): boolean
   lift(index: number, point: Point): boolean
   move(point: Point): void
   release(cancel: boolean): void
@@ -28,7 +30,7 @@ export type Flock = {
   dispose(): void
 }
 
-export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void): Promise<Flock> {
+export async function mountFlock(canvas: HTMLCanvasElement, onReturn?: () => void): Promise<Flock> {
   const loader = new GLTFLoader()
   const [flock, landscape] = await Promise.all(
     ['flock', 'meadow'].map(
@@ -100,7 +102,15 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   const ray = new T.Raycaster()
   const sphere = new T.Sphere(centre, radius)
   const pointer = new T.Vector2()
+  const walks = new Map<Sheep, Walk>()
+  const returning = new Set<Walk>()
+  const offset = new T.Vector3()
   let flight: ReturnType<typeof liftSheep> | undefined
+  let approach: Walk | undefined
+
+  function away(index: number) {
+    return flight?.animal === sheep[index] || walks.has(sheep[index])
+  }
   canvas.dataset.sheep = 'home'
 
   function projected(position: T.Vector3) {
@@ -133,6 +143,13 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   function lift(index: number, at: Point) {
     const animal = sheep[index]
     if (disposed || reduced || !animal || (flight && flight.animal !== animal)) return false
+    const walk = walks.get(animal) ?? approach
+    if (walk) {
+      walk.cancel(performance.now())
+      returning.add(walk)
+      walks.delete(animal)
+      approach = undefined
+    }
     animal.peak = -Infinity
     flight = liftSheep(animal, at, camera, centre, radius, performance.now())
     canvas.dataset.sheepAt = projected(animal.body.getWorldPosition(point))
@@ -147,7 +164,7 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
 
   function release(cancel: boolean) {
     if (!flight || canvas.dataset.sheep !== 'held') return
-    flight.release(cancel, performance.now())
+    approach = flight.release(cancel, performance.now())
     canvas.dataset.sheep = 'flying'
   }
 
@@ -179,13 +196,26 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
 
   function draw() {
     if (waveEnd && seconds >= waveEnd) waveEnd = 0
-    if (flight) {
-      const state = flight.advance(performance.now())
-      if (canvas.dataset.sheep !== state) canvas.dataset.sheep = state
-      if (state === 'home') {
-        flight = undefined
-        delete canvas.dataset.sheepAt
-        onHome?.()
+    const now = performance.now()
+    if (flight && flight.advance(now) === 'walking' && approach) {
+      walks.set(flight.animal, approach)
+      approach = flight = undefined
+    }
+    approach?.advance(now)
+    let latest: Walk | undefined
+    for (const [animal, walk] of walks) {
+      if (walk.advance(now)) latest = walk
+      else walks.delete(animal)
+    }
+    for (const walk of returning) {
+      if (!walk.advance(now)) returning.delete(walk)
+    }
+    if (!flight) {
+      const state = latest ? 'walking' : 'home'
+      if (canvas.dataset.sheep !== state) {
+        canvas.dataset.sheep = state
+        if (!latest) delete canvas.dataset.sheepAt
+        onReturn?.()
       }
     }
     transition = false
@@ -196,13 +226,26 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
         animal.sleep = reduced ? Number(night) : T.MathUtils.lerp(animal.fromSleep, Number(night), progress)
         transition ||= animal.sleep !== Number(night)
       }
-      if (flight?.animal === animal) {
+      const walk = walks.get(animal)
+      if (walk) {
+        const { gait } = walk
+        pose(animal, clock, phase, gait.jump, gait.squat, animal.sleep * gait.sleep, 0, gait.step)
+      } else if (flight?.animal === animal) {
         pose(animal, clock, phase, 1, 0, animal.sleep)
-        canvas.dataset.sheepAt = projected(animal.body.getWorldPosition(point))
       } else {
         const wave = waveEnd ? leap(seconds - peak, height) : { jump: 0, lift: 0, squat: 0 }
         model.position.copy(home).addScaledVector(normal, wave.lift)
+        if (walks.size || approach || returning.size) {
+          offset.setScalar(0)
+          approach?.sidestep(animal, offset, now)
+          for (const other of walks.values()) other.sidestep(animal, offset, now)
+          for (const other of returning) other.sidestep(animal, offset, now)
+          model.position.add(offset)
+        }
         pose(animal, clock, phase, wave.jump, wave.squat, animal.sleep)
+      }
+      if ((flight ?? latest)?.animal === animal) {
+        canvas.dataset.sheepAt = projected(animal.body.getWorldPosition(point))
       }
     }
     feet.forEach((foot: T.Object3D, i: number) => {
@@ -226,7 +269,11 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
   }
 
   function schedule() {
-    const active = visible && !document.hidden && !reduced && (level < 3 || transition || waveEnd || flight)
+    const active =
+      visible &&
+      !document.hidden &&
+      !reduced &&
+      (level < 3 || transition || waveEnd || flight || walks.size || returning.size)
     if (disposed) return
     if (active && !frame) frame = requestAnimationFrame(tick)
     if (!active) {
@@ -302,7 +349,7 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
     }
     if (!first) return false
     for (const animal of sheep) {
-      if (animal === flight?.animal) continue
+      if (animal === flight?.animal || walks.has(animal)) continue
       const distance = radius * animal.normal.angleTo(first.normal)
       animal.peak = seconds + 0.32 + 0.17 * distance
       waveEnd = Math.max(waveEnd, animal.peak + 2 * Math.sqrt((2 * animal.height) / 10.6))
@@ -340,5 +387,5 @@ export async function mountFlock(canvas: HTMLCanvasElement, onHome?: () => void)
     key.shadow.dispose()
     renderer.dispose()
   }
-  return { light, jump, hit, lift, move, release, signal: lifecycle.signal, dispose }
+  return { light, jump, hit, away, lift, move, release, signal: lifecycle.signal, dispose }
 }

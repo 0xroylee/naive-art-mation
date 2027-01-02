@@ -1,7 +1,7 @@
 import * as T from 'three'
+import { walkHome, type Sheep } from './walk'
 
 export type Point = { x: number; y: number }
-type Sheep = { model: T.Object3D; home: T.Vector3; normal: T.Vector3; facing: T.Quaternion }
 
 export function liftSheep(
   animal: Sheep,
@@ -21,14 +21,12 @@ export function liftSheep(
   position.multiplyScalar(-depth / position.z)
   const velocity = new T.Vector3()
   const radial = new T.Vector3()
-  const landing = new T.Vector3()
+  const trajectory: T.Vector3[] = []
+  const interval = 1000 / 120
   const tilt = new T.Quaternion()
   const offset = position.clone().sub(pointer(at))
   let lastMove = now
-  let lastFrame = now
-  let landed = 0
-  let duration = 0
-  let state: 'held' | 'flying' | 'hopping' = 'held'
+  let released = 0
 
   function pointer({ x, y }: Point) {
     return new T.Vector3((2 * x - 1) * camera.aspect, 1 - 2 * y, 0).multiplyScalar(depth * slope)
@@ -74,49 +72,39 @@ export function liftSheep(
 
   function release(cancel: boolean, time: number) {
     velocity.multiplyScalar(cancel ? 0 : Math.exp(-(time - lastMove) / 70)).clampLength(0, 8)
-    lastFrame = time
-    state = 'flying'
+    // Preview the throw so neighbours can clear the landing before touchdown.
+    released = time
+    trajectory.push(position.clone())
+    do {
+      radial.subVectors(origin, position).normalize()
+      velocity.addScaledVector(radial, 14 / 120)
+      position.addScaledVector(velocity, 1 / 120)
+      walls()
+      trajectory.push(position.clone())
+    } while (position.distanceTo(origin) > radius && trajectory.length < 600)
+    // End the final interpolation on the surface, even when the last step overshoots.
+    const lastPoint = trajectory[trajectory.length - 1]
+    lastPoint.sub(origin).setLength(radius).add(origin)
+    const landing = camera.localToWorld(position.clone()).sub(centre).normalize()
+    return walkHome(animal, landing, centre, radius, time + (trajectory.length - 1) * interval, time)
   }
 
   function advance(time: number) {
-    if (state === 'flying') {
-      while (lastFrame < time) {
-        const ms = Math.min(1000 / 120, time - lastFrame)
-        lastFrame += ms
-        radial.subVectors(origin, position).normalize()
-        velocity.addScaledVector(radial, (14 * ms) / 1000)
-        position.addScaledVector(velocity, ms / 1000)
-        walls()
-        if (position.distanceTo(origin) <= radius) {
-          state = 'hopping'
-          landed = lastFrame
-          camera.localToWorld(landing.copy(position)).sub(centre).normalize()
-          duration = 350 + 150 * radius * landing.angleTo(normal)
-          break
-        }
-      }
+    if (trajectory.length) {
+      const frame = (time - released) / interval
+      const i = Math.floor(frame)
+      if (i >= trajectory.length - 1) return 'walking'
+      position.lerpVectors(trajectory[i], trajectory[i + 1], frame - i)
     }
-    if (state === 'hopping') {
-      const t = (time - landed) / duration
-      if (t >= 1) {
-        model.quaternion.copy(facing)
-        model.position.copy(home)
-        return 'home'
-      }
-      radial.lerpVectors(landing, normal, t).normalize()
-      const height = 4 * t * (1 - t) * 0.32
-      model.position.copy(centre).addScaledVector(radial, radius + height)
-    } else {
-      camera.localToWorld(model.position.copy(position))
-      radial.subVectors(model.position, centre).normalize()
-    }
+    camera.localToWorld(model.position.copy(position))
+    radial.subVectors(model.position, centre).normalize()
     model.quaternion.copy(tilt.setFromUnitVectors(normal, radial)).multiply(facing)
-    if (state === 'held') {
+    if (!trajectory.length) {
       const swing =
         0.08 * Math.sin((time - now) * 0.009) + 0.015 * velocity.x * Math.exp(-(time - lastMove) / 110)
       model.rotateZ(T.MathUtils.clamp(swing, -0.24, 0.24))
     }
-    return state
+    return trajectory.length ? 'flying' : 'held'
   }
 
   return { animal, move, release, advance }
