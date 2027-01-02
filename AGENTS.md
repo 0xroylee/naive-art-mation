@@ -1,12 +1,12 @@
 # Naiveit
 
-Naiveit is a workshop for puppet characters. A creator describes a character and keeps it as a jointed wooden puppet. The puppet's folder holds its recipe, parts and acting. Skits, starter games and the theatre page exist to show characters. Use [glossary](docs/glossary.md) words when writing for creators.
+Naiveit is a workshop for puppet characters. A creator describes a character and keeps it as a jointed wooden puppet. The puppet's folder holds its recipe, parts and acting. Skits, starter games and the landing page exist to show characters. Use [glossary](docs/glossary.md) words when writing for creators.
 
 ## Character workshop
 
 Use [naiveit](skills/naiveit/SKILL.md) for the carved puppet workflow. Ask for missing design details before modeling. Use [character-direction](skills/character-direction/SKILL.md) for cast work. Start with a scoped brief, the reference lineup and selected entries from the [studio manifest](examples/studio/src/manifest.json). Follow the [cast review](docs/art-direction.md) before integrating animation or changing the visual baseline. Keep the same builder through corrections.
 
-Keep Studio’s editable hands, choreography and head modules synchronized with `packages/stage/src/` through `tests/rig-copies.test.mjs`. Add wardrobe variants to manifest parts and preserve the original cast poses. The theatre uses the base wardrobe. Run `bun smoke.mjs` in `site/` after building it when changing the shared loader.
+Keep Studio’s editable hands, choreography and head modules synchronized with `packages/stage/src/` through `tests/rig-copies.test.mjs`. Add wardrobe variants to manifest parts and preserve the original cast poses. Run `bun smoke.mjs` in `site/` after building it when changing the shared loader.
 
 ## Web Game Lab
 

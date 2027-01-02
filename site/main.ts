@@ -1,87 +1,50 @@
 import shake from '../examples/flair/src/shake.ts?raw'
 import hop from '../examples/meadow/src/hop.js?raw'
-import { bindCommentary } from './commentary'
+import { bindCatch } from './catch'
 import { bindLight } from './light'
-import { decodeLook } from './look'
 import { mountScenery } from './scenery'
-import { bindScript } from './script'
-import { bindVerbs } from './verbs'
-import { bindWardrobe, shareLabel } from './wardrobe'
+
 const canvas = document.querySelector('canvas')!
 const cast = document.querySelector<HTMLElement>('#cast')!
-const controls = document.querySelector('fieldset')!
+const poke = document.querySelector<HTMLButtonElement>('.poke')!
+const hint = document.querySelector<HTMLElement>('#play-hint')!
+const day = hint.textContent
 const announcement = document.querySelector<HTMLElement>('[role="status"]')!
-
-const tools = document.querySelector<HTMLElement>('#play-tools')!
-const scenery = mountScenery(document.querySelector<HTMLElement>('.scenery')!)
-bindScript(canvas, controls, copySource)
-const choose = bindVerbs()
 const sky = bindLight({
-  scenery,
+  scenery: mountScenery(document.querySelector<HTMLElement>('.scenery')!),
   buttons: document.querySelectorAll<HTMLButtonElement>('[data-time]'),
-  touch: () => choose('light'),
+  touch: () => {},
 })
+function updateCaption() {
+  if (canvas.dataset.sheep && canvas.dataset.sheep !== 'home') return
+  const caption = document.body.classList.contains('night') ? 'Night shift. Everyone is lying down.' : day
+  if (hint.textContent !== caption) hint.textContent = caption
+}
+document.addEventListener('light', updateCaption)
 
 function showStill() {
-  document.querySelector<HTMLButtonElement>('#toss')!.disabled = true
-  tools.hidden = true
-  // Without a stage only the Make panel has something to offer.
-  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-verb]'))
-    button.disabled = button.dataset.verb !== 'make'
-  choose('make')
-  canvas.closest('.scene')?.classList.remove('live')
   cast.hidden = false
-  canvas.hidden = controls.hidden = true
+  canvas.hidden = poke.hidden = hint.hidden = true
   document.querySelector<HTMLElement>('#stage-error')!.hidden = false
 }
 
 canvas.addEventListener('webglcontextlost', showStill)
-import('./stage')
-  .then(async ({ mountStage }) => {
-    const stage = await mountStage(canvas)
-    if (canvas.hidden) return
+import('./flock')
+  .then(async ({ mountFlock }) => {
+    const flock = await mountFlock(canvas, updateCaption)
+    if (canvas.hidden) return flock.dispose()
+    canvas.addEventListener('webglcontextlost', flock.dispose, { once: true })
+    sky.connect(flock.light)
     cast.hidden = true
-    controls.disabled = false
-    sky.connect(stage.light)
-    const look = decodeLook(new URL(location.href).searchParams.get('look'))
-    if (look) {
-      stage.dress(0, look[0])
-      stage.dress(1, look[1])
-    }
-    bindWardrobe(document.getElementById('wardrobe')!, stage, share)
-    bindCommentary(canvas, controls)
-    tools.hidden = false
-    void import('./record')
-      .then(({ bindRecording }) =>
-        bindRecording(canvas, document.getElementById('record')!, scenery.image, stage.castBounds),
-      )
-      .catch(() => {
-        announcement.textContent = 'Clip recording is unavailable.'
-      })
-    canvas.addEventListener('pickup', () => {
-      controls.querySelector('.playing')?.classList.remove('playing')
-      window.clearTimeout(timer)
-    })
-    let timer: number
-    for (const button of controls.querySelectorAll('button')) {
-      button.addEventListener('click', () => {
-        const action = button.dataset.action
-        if (action === 'reset') stage.reset()
-        else if (action === 'walk' || action === 'bow' || action === 'offer' || action === 'performance') {
-          stage.perform(action)
-        }
-        controls.querySelector('.playing')?.classList.remove('playing')
-        window.clearTimeout(timer)
-        announcement.textContent = 'Puppets: ' + button.textContent!.trim()
-        if (action === 'reset') return
-        button.classList.add('playing')
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        timer = window.setTimeout(
-          () => button.classList.remove('playing'),
-          action === 'performance' ? 6900 : 3300,
-        )
-      })
-    }
+    poke.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (!poke.hidden) bindCatch(canvas, flock, hint)
+    poke.addEventListener(
+      'click',
+      () => {
+        if (flock.jump() && canvas.dataset.sheep === 'home') hint.textContent = 'They jumped. Still asleep.'
+      },
+      { signal: flock.signal },
+    )
   })
   .catch(showStill)
 
@@ -99,49 +62,23 @@ for (const button of promptButtons) {
 }
 
 const timers = new Map<HTMLElement, number>()
-async function copy(
-  text: string,
-  label: HTMLElement,
-  initialText: string,
-  fallback: () => string,
-  success = 'Copied to clipboard',
-) {
+async function copySource(source: HTMLElement, label: HTMLElement, initialText: string) {
+  window.clearTimeout(timers.get(label))
   try {
-    await navigator.clipboard.writeText(text)
+    await navigator.clipboard.writeText(source.textContent!.trim())
   } catch {
-    window.clearTimeout(timers.get(label))
     label.textContent = initialText
-    announcement.textContent = fallback()
+    window.getSelection()?.selectAllChildren(source)
+    announcement.textContent = 'Copy unavailable. Copy the selected text manually.'
     return
   }
-  announcement.textContent = success
-  window.clearTimeout(timers.get(label))
+  announcement.textContent = 'Copied to clipboard'
   label.textContent = 'Copied!'
   timers.set(
     label,
     window.setTimeout(() => {
       label.textContent = initialText
     }, 1800),
-  )
-}
-
-function copySource(source: HTMLElement, label: HTMLElement, initialText: string) {
-  return copy(source.textContent!.trim(), label, initialText, () => {
-    window.getSelection()?.selectAllChildren(source)
-    return 'Copy unavailable. Copy the selected text manually.'
-  })
-}
-
-function share(url: URL, label: HTMLElement) {
-  void copy(
-    url.href,
-    label,
-    shareLabel,
-    () => {
-      history.replaceState(history.state, '', url)
-      return 'Copy unavailable. The link is in the address bar.'
-    },
-    'Link copied',
   )
 }
 

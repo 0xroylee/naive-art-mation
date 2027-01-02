@@ -1,4 +1,4 @@
-name: Publish puppet theatre
+name: Publish landing page
 
 on:
   push:
@@ -8,12 +8,12 @@ on:
       - "!site/**/*.md"
       - "site/BRAND.md"
       - "LICENSE"
+      - "DESIGN.md"
       - "examples/meadow/**"
       - "examples/flair/**"
-      - "DESIGN.md"
-      - "examples/studio/src/**"
-      - "examples/studio/art/**"
-      - "packages/puppet/src/foley.ts"
+      - "examples/zero-to-sheep/src/**"
+      - "packages/puppet/src/meadow.ts"
+      - "packages/puppet/src/dispose.ts"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -41,7 +41,18 @@ jobs:
         uses: actions/cache@v6
         with:
           path: site/dist
-          key: theatre-v1-${{ runner.os }}-${{ hashFiles('site/**', 'examples/studio/src/**', 'examples/studio/art/**', 'examples/meadow/**', 'examples/flair/**', 'LICENSE', 'DESIGN.md', '.github/workflows/pages.yml') }}
+          key: >-
+            flock-v1-${{ runner.os }}-${{ hashFiles(
+              'site/**',
+              'LICENSE',
+              'DESIGN.md',
+              'examples/meadow/**',
+              'examples/flair/**',
+              'examples/zero-to-sheep/src/**',
+              'packages/puppet/src/meadow.ts',
+              'packages/puppet/src/dispose.ts',
+              '.github/workflows/pages.yml'
+            ) }}
       - uses: oven-sh/setup-bun@v2
         if: steps.site.outputs.cache-hit != 'true'
         with:
@@ -50,13 +61,13 @@ jobs:
         if: steps.site.outputs.cache-hit != 'true'
         with:
           path: ~/.bun/install/cache
-          key: theatre-bun-${{ runner.os }}-${{ hashFiles('site/bun.lock') }}
-          restore-keys: theatre-bun-${{ runner.os }}-
+          key: flock-bun-${{ runner.os }}-${{ hashFiles('site/bun.lock') }}
+          restore-keys: flock-bun-${{ runner.os }}-
       - name: Check site interactions and design constraints
         if: steps.site.outputs.cache-hit != 'true'
         run: |
           bun install --frozen-lockfile
-          bun test ./play.test.ts ./light.test.ts ./design.test.ts
+          bun test ./light.test.ts ./design.test.ts
       - run: bun run build
         if: github.ref == 'refs/heads/main' && steps.site.outputs.cache-hit != 'true'
       - uses: actions/upload-pages-artifact@v5

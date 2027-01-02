@@ -33,15 +33,14 @@ nav a:hover {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
-  grid-template-areas: "intro scene" "verbs scene";
-  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro scene";
   align-items: start;
   column-gap: clamp(22px, 3.4vw, 58px);
   padding: clamp(18px, 3.4vh, 44px) 0 clamp(20px, 3vh, 34px);
 }
 .intro {
   grid-area: intro;
-  padding-top: clamp(0px, 2vh, 26px);
+  align-self: center;
 }
 
 .actions {
@@ -52,24 +51,30 @@ nav a:hover {
   margin-top: 1.05em;
 }
 
-.verbs {
-  grid-area: verbs;
-  margin-top: clamp(18px, 3.2vh, 36px);
-}
-
 #playground {
   grid-area: scene;
   min-width: 0;
   scroll-margin-top: 3vh;
 }
 
-#play-tools {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 44px;
-  margin: clamp(16px, 1.8vw, 24px) 4px 0;
+.scene.live,
+.scene.live:active {
+  cursor: auto;
+}
+
+#playground .scene .poke {
+  inset: 38% 12% 6%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+#play-hint {
+  margin: clamp(16px, 1.8vw, 24px) 0 12px;
+  text-align: center;
+}
+
+#playground .toys {
+  justify-content: center;
 }
 
 #stage-error {
@@ -79,12 +84,6 @@ nav a:hover {
   background: var(--card);
   border: 3px solid var(--line);
   border-radius: var(--r3);
-}
-
-#script {
-  padding: clamp(20px, 3.5vh, 44px) 0;
-  margin-top: clamp(14px, 2vh, 24px);
-  scroll-margin-top: 2vh;
 }
 
 #made {
@@ -100,12 +99,11 @@ nav a:hover {
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "scene" "verbs";
-    grid-template-rows: auto;
+    grid-template-areas: "intro" "scene";
   }
   .intro {
     text-align: center;
-    padding-top: 0;
+    align-self: start;
   }
   .lede {
     margin-inline: auto;
@@ -120,15 +118,21 @@ nav a:hover {
   #playground {
     margin-top: 18px;
   }
-  #play-tools {
-    gap: 8px;
-    margin-inline: 0;
-  }
-  .verbs {
-    margin-top: 20px;
-  }
   nav a.wide {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  #playground .toys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #playground .btn {
+    padding-inline: 0;
+    font-size: clamp(14px, 4.4vw, 16px);
+    white-space: nowrap;
   }
 }
 

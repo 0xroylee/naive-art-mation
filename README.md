@@ -2,9 +2,9 @@
 
 *naive it* (verb): to carve it, paint it bright, and throw it across the room.
 
-[![Naiveit puppet theatre](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
+[![Naiveit: a flock of sheep on a small round earth](site/public/banner.png)](https://0xroylee.github.io/naiveit/)
 
-**Try it first.** Open [the puppet theatre](https://0xroylee.github.io/naiveit/) in your browser. Change a puppet's face and coat, pick one up and throw it, or drag the sun across the sky. There is nothing to install.
+**Try it first.** Open [the flock](https://0xroylee.github.io/naiveit/) in your browser. Pick up a sheep and throw it, poke one to start a wave, or drag the sun across the sky. There is nothing to install.
 
 [简体中文](README.zh-CN.md)
 

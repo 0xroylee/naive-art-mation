@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "bun test ./play.test.ts ./light.test.ts ./design.test.ts ./look.test.ts && bun run build && bun smoke.mjs",
+    "test": "bun test ./light.test.ts ./design.test.ts && bun run build && bun smoke.mjs",
     "brand": "bun run assets && bun brand.mjs",
     "assets": "bun models.ts",
     "dev": "bun run assets && vite",
@@ -18,7 +18,6 @@
   "devDependencies": {
     "@types/three": "0.188.0",
     "fflate": "0.8.4",
-    "sculta-3d": "0.6.0",
     "typescript": "7.1.2",
     "vite": "8.4.6"
   }
