@@ -18,7 +18,7 @@ Follow [Install](../docs/advanced.md#install-the-cli-globally). [Starter games](
 For a persistent installation that works across new terminals and coding agents (whose commands run in fresh shells), run this from the **toolkit root** and ensure Bun's global bin directory (`~/.bun/bin`) is on `PATH`:
 
 ```sh
-bun run pack:cli && bun add -g ./naiveit-0.2.0.tgz
+bun run pack:cli && bun add -g ./naiveit-0.3.0.tgz
 naiveit --help
 ```
 
