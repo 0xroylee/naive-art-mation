@@ -5,12 +5,12 @@ Paint a Three.js model, bind rigid joints and attach props. The runtime imports 
 ## Install the SDK
 
 ```sh
-npm install https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.1/naiveit-puppet-0.1.1.tgz three@0.188.0
+npm install https://github.com/0xroylee/naiveit/releases/download/sdk-v0.1.2/naiveit-puppet-0.1.2.tgz three@0.188.0
 ```
 
 ## Install from a checkout
 
-From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naiveit/naiveit-puppet-0.1.1.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
+From the repository root with Bun, Node and npm installed, run `bun install --frozen-lockfile` and `bun run pack:puppet`. In a separate project run `npm install /path/to/naiveit/naiveit-puppet-0.1.2.tgz three@0.188.0`. TypeScript consumers can add `@types/three@0.188.0` as a development dependency.
 
 ## Paint a courier and mark a collision
 

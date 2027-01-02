@@ -236,7 +236,7 @@ Instructions for AI helpers working on the toolkit: [toolkit instructions](../AG
 
 ## Release the CLI
 
-[Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK has its own [versioned GitHub release](https://github.com/0xroylee/naiveit/releases/tag/sdk-v0.1.1) and [installation instructions](../packages/puppet/README.md).
+[Release naiveit CLI](../.github/workflows/release.yml) publishes only the `naiveit` archive. The workspace root and `@naiveit/cli` stay private. The SDK has its own [versioned GitHub release](https://github.com/0xroylee/naiveit/releases/tag/sdk-v0.1.2) and [installation instructions](../packages/puppet/README.md).
 
 1. For the first publish, confirm the npm name is available and configure the repository's `NPM_TOKEN` Actions secret with temporary publish access for the package. Keep the token out of source control. Run **Release naiveit CLI** from **Actions** on `main` to publish the current version.
 2. Once the package exists, [configure npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub Actions, owner `0xroylee`, repository `naiveit`, workflow `release.yml`, no environment. Allow direct `npm publish`. Remove the bootstrap secret and revoke the token when switching to OIDC.
