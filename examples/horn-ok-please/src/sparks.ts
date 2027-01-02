@@ -99,7 +99,8 @@ export function burst(scene: Scene, camera: PerspectiveCamera) {
       })
     }
   })
-  return (ms: number, changes: Change[], matrix: Matrix4, falling: Map<number, Vector3>) => {
-    effects.forEach((draw, i) => draw(ms, changes.at(-i - 1), matrix, falling))
+  function draw(ms: number, changes: Change[], matrix: Matrix4, falling: Map<number, Vector3>) {
+    effects.forEach((effect, i) => effect(ms, changes.at(-i - 1), matrix, falling))
   }
+  return { group, draw }
 }

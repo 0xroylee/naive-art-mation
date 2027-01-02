@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { loadPart } from '../../studio/src/character'
 import { loadModels } from '../src/world/bus'
 import { loadRiders, type Change } from '../src/cast/riders'
+import { articulated } from '../src/cast/seats'
 
 let cast: Awaited<ReturnType<typeof loadRiders>>
 let crowd: typeof cast
@@ -36,7 +37,11 @@ beforeAll(async () => {
   const progress = globalThis.ProgressEvent
   try {
     process.env.BASE_URL = 'http://cast.test/'
-    globalThis.ProgressEvent ??= class extends Event {} as typeof ProgressEvent
+    globalThis.ProgressEvent ??= class extends Event {
+      readonly lengthComputable = false
+      readonly loaded = 0
+      readonly total = 0
+    }
     globalThis.fetch = (async (request: Request) => {
       const { pathname } = new URL(request.url)
       return new Response(await compile(pathname.slice('/models/'.length, -4)))
@@ -141,4 +146,20 @@ test('standing beside a full bus preserves all visible geometry in the batch', (
   if (crowd.counts.ordinary) expect(crowd.counts.ordinary).toBe(33)
   else expect(crowd.counts).toEqual({ roof: 8, cabin: 24, waiting: 1, ordinary: 0 })
   expect(vertices(crowd.group)).toBe(vertices(cast.group))
+})
+
+test('a packed roof keeps every rider and restores upper shadows after the crowd shrinks', () => {
+  for (const [riders, shadows] of [
+    [96, true],
+    [3000, false],
+    [96, true],
+  ] as const) {
+    crowd.seek({ ms: 0, matra: 0, riders })
+    const upper = crowd.prepareUpper()
+    expect(upper.reduce((total, mesh) => total + mesh.count, 0)).toBe(riders - articulated)
+    for (const mesh of upper) {
+      expect(mesh.castShadow).toBe(shadows)
+      expect(mesh.receiveShadow).toBe(true)
+    }
+  }
 })

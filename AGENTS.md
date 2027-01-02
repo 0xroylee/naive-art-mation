@@ -31,6 +31,8 @@ Read [DESIGN.md](DESIGN.md) before changing how a page looks, and copy parts fro
 
 Use the [local benchmark skill](.agents/skills/naiveit-benchmark/SKILL.md) for SDK comparisons, playback, memory and device evidence. Keep benchmarks off GitHub Actions.
 
+For browser game FPS and frame stalls, use the [game performance skill](.agents/skills/game-performance-inspect/SKILL.md). Before changing Tunak tunak bus, review the [issues to prevent](examples/horn-ok-please/PERFORMANCE.md#issues-to-prevent) and run the checks for the affected behavior. Compare startup, active play and game over separately. Record actual canvas resolution alongside FPS, especially for large crowds.
+
 Add tests only for end-to-end user workflows and meaningful edge cases. Name the failure each test catches. Skip tests that repeat implementation details, mirror constants or duplicate existing coverage. Prefer one regression check at the user-visible boundary.
 
 Use `rtk` when installed. Test code on `develop` with `bun run test:develop` and checks for the affected workflow. Reserve `main` for releases. See [CLI publishing](docs/advanced.md#release-the-cli) for the version and first-publish steps. Report browser and device evidence separately.

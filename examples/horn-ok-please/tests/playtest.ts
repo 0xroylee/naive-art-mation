@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert'
 import type { Page } from 'playwright'
 import type { ChartNote } from '../src/music/songpack'
 import { initial } from '../src/pace'
+
 declare global {
   interface Window {
     busTest: { note(index: number): ChartNote; seek(ms: number, paint?: boolean): void }
@@ -22,6 +23,8 @@ export default async function replay({
   page.setDefaultTimeout(45000)
   await page.locator('[data-phase=start]').waitFor()
   await page.route('**/models/**/*.glb', (r) => r.abort())
+  // WebKit sends blob URLs through the CLI static-file route unless exempted.
+  await page.route('blob:**', (route) => route.continue())
   await page.goto(new URL('?naiveit=playtest', page.url()).href)
   await page.locator('[data-phase=start]').waitFor()
   // Software WebGL can spend seconds painting a frame. Exercise every
@@ -63,8 +66,23 @@ export default async function replay({
   assert.equal((await state()).phase, 'result')
   assert.equal((await state()).longest, 78)
   await shot('result')
+  const card = page.locator('#saveCard[href]')
+  await page.clock.runFor(17)
+  await card.waitFor({ state: 'attached' })
+  const previous = await card.getAttribute('href')
   await page.locator('#restart').click()
+  assert.equal(await card.count(), 0, 'restart must clear the last round’s scorecard')
   assert.equal((await state()).riders, initial)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await seek(20000)
   assert.equal((await state()).riders, 0)
+  // The single still result frame must produce a fresh, decodable PNG.
+  await page.clock.runFor(17)
+  await card.waitFor({ state: 'attached' })
+  assert.notEqual(await card.getAttribute('href'), previous)
+  await card.evaluate(async (link) => {
+    const image = new Image()
+    image.src = (link as HTMLAnchorElement).href
+    await image.decode()
+  })
 }

@@ -5,7 +5,10 @@ export function shareResults(
   save: HTMLAnchorElement,
 ) {
   let file: File | undefined
+  let pending = 0
   function clearCard() {
+    round++
+    cancelAnimationFrame(pending)
     file = undefined
     if (save.hasAttribute('href')) URL.revokeObjectURL(save.href)
     save.removeAttribute('href')
@@ -13,11 +16,15 @@ export function shareResults(
   }
   function picture(card: HTMLCanvasElement) {
     const id = round
-    card.toBlob((blob) => {
-      if (id !== round || !blob) return
-      file = new File([blob], 'tunak-bus.png', { type: 'image/png' })
-      save.href = URL.createObjectURL(blob)
-      if (status.textContent) save.hidden = false
+    // WebGL has already been copied into the card. Give the browser a chance
+    // to paint the result before requesting the PNG, even with reduced motion.
+    pending = requestAnimationFrame(() => {
+      card.toBlob((blob) => {
+        if (id !== round || !blob) return
+        file = new File([blob], 'tunak-bus.png', { type: 'image/png' })
+        save.href = URL.createObjectURL(blob)
+        if (status.textContent) save.hidden = false
+      })
     })
   }
   let score = '',
@@ -68,10 +75,9 @@ export function shareResults(
   })
   function prepare(text: string) {
     clearCard()
-    round++
     score = text
     manual.hidden = true
     status.textContent = ''
   }
-  return { prepare, picture }
+  return { prepare, picture, clearCard }
 }

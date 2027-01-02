@@ -1,10 +1,10 @@
-import { Quaternion, Vector3, type Object3D } from 'three'
-import type { Load } from '../models'
-import type { wood } from '../wood'
+import { type Object3D, Quaternion, Vector3 } from 'three'
 import { loadBiped } from '../../../../examples/studio/src/character'
 import { paintCast } from '../../../../examples/studio/src/paint'
 import { bindLimb } from '../../../../examples/studio/src/rig'
-import { recipes, type Instrument } from '../../cast/recipes'
+import { type Instrument, recipes } from '../../cast/recipes'
+import type { Load } from '../models'
+import { type wood, yieldForPaint } from '../wood'
 
 async function accessory(load: Load, name: string) {
   const { scene } = await load('cast/' + name)
@@ -13,7 +13,7 @@ async function accessory(load: Load, name: string) {
 }
 
 export async function loadPuppets(load: Load, finish: ReturnType<typeof wood>) {
-  return Promise.all(
+  const actors = await Promise.all(
     recipes.map(async ({ settings, turban, instrument }) => {
       const actor = await loadBiped({
         load,
@@ -21,6 +21,8 @@ export async function loadPuppets(load: Load, finish: ReturnType<typeof wood>) {
         propActions: settings.head === 'bartender-face',
       })
       if (turban) actor.setCap(await accessory(load, 'turban'))
+      // Recipes often resolve on the same worker message. Give each pose its own task.
+      await yieldForPaint()
       actor.pose(0, 'rest', settings)
       const model = actor.model
       if (instrument) {
@@ -35,10 +37,12 @@ export async function loadPuppets(load: Load, finish: ReturnType<typeof wood>) {
           model.getObjectByName('torso')!.add(prop)
         }
       }
-      finish.puppet(model)
       return actor
     }),
   )
+  await yieldForPaint()
+  await finish.puppets(actors.map((actor) => actor.model))
+  return actors
 }
 
 // The targets are grip positions in the torso frame. The poles keep cuffs outside the coat.
