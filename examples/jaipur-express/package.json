@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "name": "jaipur-express-browser",
+  "type": "module",
+  "dependencies": {
+    "three": "0.188.0",
+    "playwright": "1.58.0"
+  }
+}

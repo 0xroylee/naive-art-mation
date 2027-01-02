@@ -1,3 +1,4 @@
+import type { Page } from 'playwright'
 import {
   cpSync,
   existsSync,
@@ -10,12 +11,13 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, extname, join, resolve, sep } from 'node:path'
 import { installSkill, root, runBun } from './project.ts'
 
+import { isStyle, styles } from '../../../examples/studio/src/styles.ts'
 import type { QuadrupedRecipe } from '../../../examples/studio/src/dimensions.ts'
 
-type Recipe =
+type Recipe = { style?: string } & (
   | QuadrupedRecipe
   | {
       id: string
@@ -35,6 +37,7 @@ type Recipe =
       impact?: boolean
       ground?: string
     }
+)
 
 type Manifest = {
   cast: { id: string; archetype: string; source: string }[]
@@ -119,6 +122,8 @@ export function createCharacter(id: string, base: string, install: boolean) {
 }
 
 async function recipeMeasurements(recipe: Recipe, directory: string) {
+  if (recipe.style !== undefined && !isStyle(recipe.style))
+    throw Error(`Unknown character style "${recipe.style}". Choose ${styles.join(', ')}.`)
   if (
     recipe.finish !== undefined &&
     !['classic', 'natural', 'tempera', 'weathered', 'polished'].includes(recipe.finish)
@@ -172,17 +177,35 @@ export async function captureCharacter(id: string, view: 'sheet' | 'compare') {
   if (actor === 'quadruped' && view === 'compare') {
     throw Error('Terriers cannot be compared because the reference lineup shows people.')
   }
-  runBun(['run', 'build'], directory)
+  const folder = resolve('.scratch', 'characters')
+  mkdirSync(folder, { recursive: true })
+  const image = join(folder, `${id}-${view}.png`)
+  const screenshot = await withCharacterPage(directory, actor, view, async (page) => {
+    await page.locator('body[data-ready=true]').waitFor({ state: 'attached', timeout: 10000 })
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    return page.locator('#proof').screenshot({ timeout: 10000 })
+  })
+  writeFileSync(image, screenshot)
+  return { id, view, image }
+}
+
+async function withCharacterPage<T>(
+  directory: string,
+  actor: string,
+  view: 'sheet' | 'compare' | 'sculpt',
+  work: (page: Page) => Promise<T>,
+  buildDirectory = directory,
+) {
+  const args = view === 'sculpt' ? ['run', 'vite', 'build', '--base', './'] : ['run', 'build']
+  if (buildDirectory !== directory) args.push('--outDir', join(buildDirectory, 'dist'))
+  runBun(args, directory)
   const [{ Effect }, { chromium }, { withBrowser }, { routeDist }] = await Promise.all([
     import('effect'),
     import('playwright'),
     import('./browser.ts'),
     import('./story-browser.ts'),
   ])
-  const folder = resolve('.scratch', 'characters')
-  mkdirSync(folder, { recursive: true })
-  const image = join(folder, `${id}-${view}.png`)
-  await Effect.runPromise(
+  return Effect.runPromise(
     withBrowser(chromium, async (browser) => {
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
       const errors: string[] = []
@@ -190,19 +213,118 @@ export async function captureCharacter(id: string, view: 'sheet' | 'compare') {
       page.on('response', (response) => {
         if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`)
       })
-      const origin = await routeDist(page, directory)
+      const origin = await routeDist(page, buildDirectory)
+      if (view === 'sculpt') {
+        await page.route(/\.glb(?:[?#]|$)/i, (route) => {
+          errors.push('Unexpected prebuilt model request: ' + route.request().url())
+          return route.abort()
+        })
+      }
       try {
-        await page.goto(`${origin}/?${view}&actor=${actor}`)
-        await page.locator('body[data-ready=true]').waitFor({ state: 'attached', timeout: 10000 })
-        await page.evaluate(() => document.fonts.ready.then(() => undefined))
-        if (errors.length) throw Error(errors.join('\n'))
-        await page.locator('#proof').screenshot({ path: image, timeout: 10000 })
+        const query = new URLSearchParams({ [view]: '', actor })
+        if (view === 'sculpt') query.set('naiveit', 'export')
+        await page.goto(`${origin}/?${query}`)
+        const result = await work(page)
+        if (errors.length) throw Error('The studio reported page errors.')
+        return result
       } catch (cause) {
-        throw Error([`Could not capture the character ${view}.`, ...errors, String(cause)].join('\n'), {
+        const message =
+          view === 'sculpt'
+            ? 'Could not finish the character export.'
+            : `Could not capture the character ${view}.`
+        throw Error([message, ...errors, String(cause)].join('\n'), {
           cause,
         })
       }
     }),
   )
-  return { id, view, image }
+}
+
+type SculptPage = typeof window & {
+  naiveitSculpt: Promise<unknown>
+  naiveitBrowser(style: string): Promise<string>
+  naiveitProof(glb: string, render: boolean): Promise<string>
+}
+
+const upgrade =
+  'This Studio lacks browser export support. Create a fresh sibling Studio with naiveit character create and transfer the recipe, artwork and compatible custom parts. Keep the original until you verify the new proof and rig.'
+
+export async function sculptCharacter(
+  id: string,
+  mode: 'proof' | 'export',
+  override?: string,
+  out?: string,
+  engine?: string,
+) {
+  if (engine !== undefined && engine !== 'browser')
+    throw Error('Only browser generation is supported. Omit --engine.')
+  const { directory, actor, recipe } = characterProject(id)
+  const { style: defaultStyle = 'carved-wood' } = recipe
+  const style = override ?? defaultStyle
+  await recipeMeasurements({ ...recipe, style }, directory)
+  if (
+    ['sculpt.ts', 'browser-sculpt.ts', 'proof.ts', 'styles.ts'].some(
+      (file) => !existsSync(join(directory, 'src', file)),
+    )
+  )
+    throw Error(upgrade)
+  const extension = mode === 'proof' ? '.png' : '.glb'
+  const output = resolve(
+    out ??
+      join('.scratch', 'characters', id + '-' + style + (engine === 'browser' ? '-browser' : '') + extension),
+  )
+  if (extname(output).toLowerCase() !== extension) throw Error(`Use a ${extension} output path`)
+  mkdirSync(dirname(output), { recursive: true })
+  const temp = mkdtempSync(join(dirname(output), '.naiveit-sculpt-'))
+  try {
+    const model = join(temp, 'model.glb')
+    const image = join(temp, 'proof.png')
+    const { inspect } = await import('./assets.ts')
+    await withCharacterPage(
+      directory,
+      actor,
+      'sculpt',
+      async (page) => {
+        await page
+          .waitForFunction(
+            () => {
+              const view = window as SculptPage
+              return (
+                !!view.naiveitSculpt &&
+                typeof view.naiveitBrowser === 'function' &&
+                typeof view.naiveitProof === 'function'
+              )
+            },
+            null,
+            { timeout: 10000 },
+          )
+          .catch((cause) => {
+            throw Error(upgrade, { cause })
+          })
+        const modelData = await page.evaluate(
+          (selected) => (window as SculptPage).naiveitBrowser(selected),
+          style,
+        )
+        const bytes = Buffer.from(modelData, 'base64')
+        writeFileSync(model, bytes)
+        await inspect(model, bytes)
+        const png = await page.evaluate(
+          ({ data, render }) => (window as SculptPage).naiveitProof(data, render),
+          { data: modelData, render: mode === 'proof' },
+        )
+        if (mode === 'proof') {
+          const prefix = 'data:image/png;base64,'
+          if (!png.startsWith(prefix)) throw Error('The studio did not return a PNG proof.')
+          writeFileSync(image, Buffer.from(png.slice(prefix.length), 'base64'))
+          await inspect(image)
+        }
+      },
+      // Vite clears its destination. Leave the creator's preview build intact.
+      temp,
+    )
+    renameSync(mode === 'proof' ? image : model, output)
+    return mode === 'proof' ? { id, style, image: output } : { id, style, model: output }
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
 }

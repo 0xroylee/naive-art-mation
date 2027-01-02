@@ -40,6 +40,7 @@ export const quadrupedSizes = ['headScale', 'bodyScale', 'legScale'] as const
 export type QuadrupedRecipe = Record<(typeof quadrupedSizes)[number], number> & {
   id: string
   defaultActor: 'quadruped'
+  style?: string
   finish?: string
 }
 

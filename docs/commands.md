@@ -28,6 +28,27 @@ The [one-command setup](../README.md#install) installs the CLI in your project. 
 
 Run the `character` commands inside the puppet's folder.
 
+## Finish a puppet for a game
+
+Use Studio and `character sheet` to adjust proportions, clothes and poses. These previews use Sculta and Three.js. Save your choices to `src/recipe.json` before making a proof. For a custom cap, save its Sculta source to `art/cap.sculta` too.
+
+In **Cast**, choose **Proof saved recipe** to open the finished puppet in a new tab. You can also append `?sculpt` to the Studio address, or use `?sculpt=felt` to try one style directly. Choose a style, then **Save PNG** for three views or **Save GLB** for a jointed game model. Both run locally in a browser with WebAssembly and WebGL 2.
+
+The four styles are `carved-wood` (default), `clay`, `felt` and `vintage-toy`. Add `"style": "felt"` to the recipe to remember a choice. The separate `finish` setting controls the paint. Changing the style in the proof tab or passing `--style` leaves the saved recipe unchanged.
+
+![The browser renders the courier in carved wood, clay, felt and vintage toy styles](courier-styles.webp)
+
+The CLI uses the same generator in Chromium. Run `naiveit browsers` once, then replace `courier` with the ID in your recipe.
+
+```sh
+naiveit character proof courier --style felt
+naiveit character export courier --style felt --out game/courier.glb
+```
+
+Each command checks the exported joints and pivots against the saved puppet. Without `--out`, look in `.scratch/characters/` for `<id>-<style>.png` or `<id>-<style>.glb`. Older commands that pass `--engine browser` retain the `-browser` filename suffix. The GLB contains the visible puppet at rest with named rigid joints, sockets and embedded textures. Your game supplies the motion.
+
+**Upgrading an older Studio.** If export reports missing browser support, use the current CLI to create a sibling folder with the same base. Copy your recipe, edited Sculta files and compatible custom parts into the new Studio. Keep the new Studio code and merge custom manifest entries. Use the ID in the transferred recipe to run `character check` and `character proof`. Keep your original project until you have checked the proof and tested the exported model in your game.
+
 ## Browse what exists
 
 | Command | What it does |

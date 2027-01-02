@@ -1,3 +1,4 @@
+import { styles } from '../../../examples/studio/src/styles.ts'
 import { parseArgs } from 'node:util'
 import { execFileSync } from 'node:child_process'
 const help = `Naiveit • run naiveit inside your game after creation
@@ -15,6 +16,9 @@ const help = `Naiveit • run naiveit inside your game after creation
   naiveit character check <id>              Run the studio's character checks
   naiveit character sheet <id>              Export the character sheet PNG
   naiveit character compare <id>            Export the reference comparison PNG
+  naiveit character proof <id> [--style style] [--out file.png]
+  naiveit character export <id> [--style style] [--out file.glb]
+                                            Chromium supports ${styles.join(', ')}. Run naiveit browsers to install.
   naiveit model <source.sculta> [--out file.glb]
   naiveit sprites <file.glb> [--frames 8] [--size 256] [--out sheet.png]
   naiveit dev [--lan] [--port 5173]         Serve preview and optional phone QR
@@ -44,6 +48,8 @@ async function main() {
       scene: { ...arg, multiple: true },
       'no-install': flag,
       base: arg,
+      style: arg,
+      engine: { ...arg, multiple: true },
       out: arg,
       size: arg,
       frames: arg,
@@ -60,7 +66,12 @@ async function main() {
   const file = args[0]
   const valid: Record<string, string[]> = {
     create: ['2d', '3d', 'scene', 'no-install'],
-    character: file === 'create' ? ['base', 'no-install'] : [],
+    character:
+      file === 'create'
+        ? ['base', 'no-install']
+        : file === 'proof' || file === 'export'
+          ? ['style', 'out', 'engine']
+          : [],
     dev: ['lan', 'port'],
     model: ['out'],
     sprites: ['frames', 'size', 'out'],
@@ -101,13 +112,16 @@ async function main() {
     return (await import('./character.ts')).listCharacters(verb)
   }
   if (verb === 'character' && args.length === 2) {
-    const { createCharacter, inspectCharacter, checkCharacter, captureCharacter } = await import(
-      './character.ts'
-    )
+    const { createCharacter, inspectCharacter, checkCharacter, captureCharacter, sculptCharacter } =
+      await import('./character.ts')
     const id = args[1]
     if (file === 'create') return createCharacter(id, v.base ?? 'courier', !v['no-install'])
     if (file === 'inspect') return inspectCharacter(id)
     if (file === 'check') return checkCharacter(id)
+    if (file === 'proof' || file === 'export') {
+      if (v.engine && v.engine.length > 1) throw Error('Only browser generation is supported. Omit --engine.')
+      return sculptCharacter(id, file, v.style, v.out, v.engine?.[0])
+    }
     if (file === 'sheet' || file === 'compare') return captureCharacter(id, file)
   }
   if (verb === 'model' && args.length === 1) return (await import('./assets.ts')).model(file, v.out)

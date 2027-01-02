@@ -6,7 +6,7 @@
 
 **Try it first.** Open [the flock](https://0xroylee.github.io/naiveit/) in your browser. Pick up a sheep and throw it, poke one to start a wave, or drag the sun across the sky. There is nothing to install.
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 Naiveit is a workshop for puppet characters.
 
@@ -93,6 +93,7 @@ Stay in the same chat and say what you want.
 | Stand it on grass | "Stand it in a meadow." The grass parts around its shoes. |
 | See it on your phone | "Open the phone preview and show me the QR code." Scan it with a phone on the same Wi-Fi. |
 | Save a video | "Save a video of it." This needs FFmpeg. |
+| Try a game style | "Show me the courier in clay, then export it for my game." [Style proofs and GLB exports](docs/commands.md#finish-a-puppet-for-a-game) run locally in your browser for carved wood, clay, felt and vintage toy. |
 
 Next time, open your puppet's folder in your helper. Start your message with `/naiveit` in Claude Code or `$naiveit` in Codex.
 
